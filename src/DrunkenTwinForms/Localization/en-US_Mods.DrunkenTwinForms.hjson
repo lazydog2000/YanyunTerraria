@@ -1,0 +1,297 @@
+Items: {
+	KilnKnuckles: {
+		DisplayName: Zun Knuckles
+		Tooltip: Land a shoulder charge to prime a four-hit tiger flurry with a flying finisher.
+	}
+
+	CrescentPair: {
+		DisplayName: Zun Twin Blades
+		Tooltip: The larger front blade leads each basic attack, followed by a reverse cut from the smaller rear blade. X marks a hit enemy. An empowered C dives toward the cursor and sends both snakes after the mark.
+	}
+
+	SpringUmbrella: {
+		DisplayName: Dust Umbrella
+		Tooltip: Throw, catch and throw again. Send the umbrella through its afterimage to trigger resonance.
+	}
+
+	CloudRopeDart: {
+		DisplayName: Dust Rope Dart
+		Tooltip: Pull small enemies together so they can be attacked in a line.
+	}
+
+	ThousandJinCharm: {
+		DisplayName: Thousand Jin Charm
+		Tooltip: Tap Down twice in the air to slam downward and strike nearby enemies.
+	}
+
+	LinFan: {
+		DisplayName: Lin Fan
+		Tooltip: Single-target first aid and a traveling healing gust.
+	}
+
+	LinUmbrella: {
+		DisplayName: Lin Umbrella
+		Tooltip: A traveling umbrella that heals nearby teammates.
+	}
+
+	YuFan: {
+		DisplayName: Yu Fan
+		Tooltip: Piercing wind and aimed homing shots.
+	}
+
+	YuUmbrella: {
+		DisplayName: Yu Umbrella
+		Tooltip: A following umbrella that fires homing shots.
+	}
+
+	YiFan: {
+		DisplayName: Yi Fan
+		Tooltip: Lift yourself with wind and lay down a path that speeds up allies.
+	}
+
+	YiDrum: {
+		DisplayName: Yi Drum
+		Tooltip: Knock small enemies away and help the team move together.
+	}
+
+	HongSword: {
+		DisplayName: Hong Sword
+		Tooltip: Tap the special to wind up and launch a sword wave along the locked aim.
+	}
+
+	HongSpear: {
+		DisplayName: Hong Spear
+		Tooltip: Fight at reach and push enemies back as you retreat.
+	}
+
+	DustCodex: {
+		DisplayName: Jianghu Journal
+		Tooltip: Hold and use to see the moves, upgrades, and forging materials for twelve weapons.
+	}
+
+	Eonpour: {
+		DisplayName: Eonpour
+		Tooltip: A book from an older version. Can be kept as a collectible.
+	}
+
+	Skyspeak: {
+		DisplayName: Skyspeak
+		Tooltip: A book from an older version. Can be kept as a collectible.
+	}
+
+	SkyspeakI: {
+		DisplayName: Skyspeak I
+		Tooltip: A book from an older version. Can be kept as a collectible.
+	}
+
+	SkyspeakIII: {
+		DisplayName: Skyspeak III
+		Tooltip: A book from an older version. Can be kept as a collectible.
+	}
+
+	SkyspeakIV: {
+		DisplayName: Skyspeak IV
+		Tooltip: A book from an older version. Can be kept as a collectible.
+	}
+
+	SkyspeakVI: {
+		DisplayName: Skyspeak VI
+		Tooltip: A book from an older version. Can be kept as a collectible.
+	}
+}
+
+Projectiles: {
+	MartialTechnique.DisplayName: Martial Technique
+	MartialTrail.DisplayName: Martial Follow-Up
+	MartialUmbrella.DisplayName: Deployed Umbrella
+	MartialSupportEffect.DisplayName: Martial Effect
+	DustAfterimage.DisplayName: Dust Umbrella Afterimage
+	ZunTigerImpact.DisplayName: Tiger Head Impact
+	CrescentDiveImpact.DisplayName: Scimitar Dive Impact
+	HeavyLandingImpact.DisplayName: Heavy Landing
+	HongSwordWaveImpact.DisplayName: Hong Sword Wave Impact
+	ZunSnakeMarkVisual.DisplayName: Zun Snake Mark Visual
+	ZunSnakeStrike.DisplayName: Zun Snake Strike
+}
+
+WeaponSkills: {
+	KilnKnuckles: {
+		Basic: Punch nearby enemies.
+		Martial: Tap to shoulder-charge forward. A hit primes the next drink attack.
+		Special: Drink and punch. When primed, four tiger strikes grow in size, with the largest tiger head fired along your aim.
+		Dungeon: Drink faster.
+		Plantera: A falcon follows up after the empowered flurry.
+	}
+
+	CrescentPair: {
+		Basic: The front hand leads with the larger curved blade, followed by a reverse cut from the smaller rear blade.
+		Martial: Press X for a front-hand rising cut followed by a rear-hand descending slash. Either hit marks one enemy with a snake seal and primes an empowered C.
+		Special: Without a combo, drink and dash through two cuts. When primed, press C to rise and dive toward the cursor position captured on input. Hitting the marked enemy on the path or at impact sends two snakes from different directions in sequence.
+		Dungeon: The ordinary drink dash travels farther.
+		Plantera: The empowered dive ends with a curved blade wave.
+	}
+
+	SpringUmbrella: {
+		Basic: Throw through terrain. Tap when the returning umbrella flashes gold to speed up the next throw.
+		Martial: Sweep the area around you.
+		Special: Leave an afterimage at the turn. Passing through it on a later throw sends a damaging pulse outward.
+		Dungeon: The return sweep is wider.
+		Plantera: The afterimage strikes the area once when it appears.
+	}
+
+	CloudRopeDart: {
+		Basic: Cast the rope dart along your aim.
+		Martial: Sweep a row of enemies in front of you.
+		Special: Cast the rope dart out and pull it back in a straight line to gather ordinary enemies in front of you.
+		Dungeon: Pull enemies from a wider area.
+		Plantera: Automatically follow the pull with another sweep.
+	}
+
+	LinFan: {
+		Basic: Send a small wind bolt forward.
+		Martial: Tap while aiming at a teammate to give first aid. Defaults to you.
+		Special: Send a healing gust. It heals you and each teammate it passes once.
+		Dungeon: First aid can reach farther.
+		Plantera: The injured target with the lowest health percentage receives one more heal.
+	}
+
+	LinUmbrella: {
+		Basic: Strike nearby enemies with the handle.
+		Martial: Open the umbrella to reduce the next hit.
+		Special: Throw a following umbrella that periodically heals nearby teammates and gives you a small heal.
+		Dungeon: The healing area is larger.
+		Plantera: On a natural return, heal the most injured target by health percentage in range once more.
+	}
+
+	YuFan: {
+		Basic: Shoot wind bolts toward your cursor.
+		Martial: Send a straight piercing wind blade.
+		Special: Fire a volley of homing shots that favor visible enemies near your cursor.
+		Dungeon: Fire one additional homing shot.
+		Plantera: The last homing shot splashes on impact.
+	}
+
+	YuUmbrella: {
+		Basic: Strike nearby enemies with the handle.
+		Martial: Fire a spread along your aim.
+		Special: Throw a following umbrella that automatically fires homing shots at visible enemies nearby.
+		Dungeon: The umbrella fires more often.
+		Plantera: Fire one last volley at the nearest visible enemy before returning naturally.
+	}
+
+	YiFan: {
+		Basic: Send a small wind bolt forward.
+		Martial: Lift yourself with an upward gust.
+		Special: Create a wind path that speeds up teammates who pass through it.
+		Dungeon: The wind path is longer.
+		Plantera: Teammates keep the speed boost briefly after leaving the path.
+	}
+
+	YiDrum: {
+		Basic: Beat the drum to release a short sound wave.
+		Martial: Blast ordinary enemies back with a drumbeat.
+		Special: Immediately speed up yourself and nearby teammates for a short time.
+		Dungeon: Increase the reach of the drumbeat.
+		Plantera: While sped up, the first hit deals less knockback.
+	}
+
+	HongSword: {
+		Basic: Slash enemies at close range.
+		Martial: Cut diagonally upward.
+		Special: Aim and tap to lock the direction. After an automatic brief windup, release a straight piercing wave.
+		Dungeon: The sword wave travels farther.
+		Plantera: Enemies near the far end of the wave take more damage.
+	}
+
+	HongSpear: {
+		Basic: Thrust the spear along your aim.
+		Martial: Make a long forward thrust.
+		Special: Step backward and sweep, pushing away ordinary enemies in front of you.
+		Dungeon: Step back farther.
+		Plantera: Automatically send a spear gust forward after the sweep.
+	}
+}
+
+Keybinds: {
+	Martial.DisplayName: Martial Skill
+	Special.DisplayName: Special Skill
+	Parry.DisplayName: Parry
+	TestItems.DisplayName: Spawn twelve weapons, the journal, and the Thousand Jin Charm (single-player test)
+}
+
+Hud: {
+	Controls: "[{0}] Martial Skill    [{1}] Special Skill    [{2}] Parry"
+	Unbound: Unbound
+	Parry: Parry
+	LeftClick: Left Click
+	UseWeapon: Primary Attack
+	DustCatch: Perfect Catch
+	DustQuickThrow: Quick Throw Ready
+	Skill: "[{0}] {1}"
+	Cooldown: "[{0}] {1} · {2}s"
+	Empowerment: "{0} · {1}s to follow up"
+
+	Skills: {
+		KilnKnuckles: {
+			Martial: Shoulder Charge
+			Special: Drink and Flurry
+			Empowered: Four-Hit Tiger Flurry
+		}
+
+		CrescentPair: {
+			Martial: Rising and Falling Slash
+			Special: Drink and Lunge
+			Empowered: Aerial Dive Slash
+		}
+
+		SpringUmbrella: {
+			Martial: Umbrella Sweep
+			Special: Umbrella Afterimage
+		}
+
+		CloudRopeDart: {
+			Martial: Rope Dart Sweep
+			Special: Gathering Pull
+		}
+
+		LinFan: {
+			Martial: Targeted Heal
+			Special: Healing Wind
+		}
+
+		LinUmbrella: {
+			Martial: Umbrella Guard
+			Special: Healing Umbrella
+		}
+
+		YuFan: {
+			Martial: Piercing Wind Blade
+			Special: Homing Volley
+		}
+
+		YuUmbrella: {
+			Martial: Fan Shot
+			Special: Homing Umbrella
+		}
+
+		YiFan: {
+			Martial: Updraft
+			Special: Wind Lane
+		}
+
+		YiDrum: {
+			Martial: Drum Shock
+			Special: Rally Beat
+		}
+
+		HongSword: {
+			Martial: Rising Cut
+			Special: Charged Sword Wave
+		}
+
+		HongSpear: {
+			Martial: Long Thrust
+			Special: Retreating Sweep
+		}
+	}
+}

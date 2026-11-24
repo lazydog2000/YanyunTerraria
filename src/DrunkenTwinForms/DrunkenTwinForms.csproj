@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TmlTargets Condition="Exists('..\tModLoader.targets')">..\tModLoader.targets</TmlTargets>
+    <TmlTargets Condition="'$(TmlTargets)' == '' And '$(TML_PATH)' != ''">$(TML_PATH)\tMLMod.targets</TmlTargets>
+    <TmlTargets Condition="'$(TmlTargets)' == ''">..\..\.local\tModLoader\tMLMod.targets</TmlTargets>
+  </PropertyGroup>
+  <Import Project="$(TmlTargets)" />
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

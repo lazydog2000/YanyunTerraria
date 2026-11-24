@@ -1,0 +1,46 @@
+Title: 江湖手札 · 武器图鉴
+WorldStage: 世界进度 {0}    修为 Lv.{1}
+SelectedWeapon: "{0} · 锻造档 {1}（当前生效 {2}）· 伤害 {3}"
+Preview: 图鉴预览
+OwnedCopy: 第 {0}/{1} 件 · 背包第 {2} 格
+Basic: 左键  {0}
+Martial: 武学技 [{0}]  {1}
+Special: 特殊技 [{0}]  {1}
+Effect: "{0}档 · {1}  {2}"
+ActiveEffect: 已生效
+LockedEffect: 待锻造
+UpgradeEffect: 本次可获得
+Upgrade: 升级这件武器
+AnvilPrice:
+	'''
+	可锻至 {0}档 · 铁砧或铅砧附近
+	{1}
+	'''
+HardAnvilPrice:
+	'''
+	可锻至 {0}档 · 秘银砧或山铜砧附近
+	{1}
+	'''
+NeedOwnedWeapon: 把这件武器放在背包后即可锻造。
+SyncingItem: 正在同步这件武器的信息，请稍候。
+ForgeAtCap: 这件武器已达到当前世界可锻档位。
+LegacyBookHint: 这是旧版武学书，可继续留在背包或箱子收藏。手持“江湖手札”查看全部十二件武器并进行锻造；可在工作台用任意木材×8和蛛网×2制作。
+WeaponTier: 锻造档 · {0}
+CappedWeaponTier: 锻造档 · {0}（当前世界生效 · {1}）
+ResultForged: 已升级选中的武器。
+ResultNeedMaterials: 背包里的材料不足。
+ResultAtLimit: 这件武器已达到当前世界可锻档位。
+ResultNeedAnvil: 请靠近所需的砧。
+ResultNeedWeapon: 请在手札里重新选择背包中的武器。
+ResultNeedBook: 请手持手札后再升级。
+ResultSelectionChanged: 武器或世界进度已变化，请核对后重试。
+ResultDuplicateRequest: 这项请求已处理或已过期，请核对当前选中的武器。
+Stage0: 入门
+Stage1: 邪恶首领
+Stage2: 地牢
+Stage3: 困难模式
+Stage4: 机械一王
+Stage5: 机械三王
+Stage6: 世花
+Stage7: 石巨人
+Stage8: 月亮领主

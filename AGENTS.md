@@ -1,0 +1,26 @@
+# YanyunTerraria
+
+本项目的正式工作目录为 `D:\Project\YanyunTerraria`。后续在这个目录开发，使用中文沟通，项目、目录和文件使用英文名。
+
+- 游戏模组在 `src/DrunkenTwinForms`，保留内部名称以兼容旧存档。
+- 新增招式时同时更新简体中文和英文本地化。武学资料在 `docs/research`。
+- `art` 存放美术源图，`docs` 存放玩家指南和验证记录。
+- `tools` 存放构建和验证脚本，`validation` 存放引擎回归测试与测试世界。临时构建、验证存档和本机运行时放在 `.local`。
+- `releases/DrunkenTwinForms.tmod` 是唯一的当前安装包，`archive` 保存历史版本。
+
+## 验证
+
+- 常规回归在 PowerShell 7 中执行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/mod-verification`，用各任务自己的沙箱运行无界面专服。
+- 验证界面或特效时用 `./tools/Start-ValidationClient.ps1 -SandboxDirectory .local/client-verification` 启动，将示例目录换成当前任务的验证目录。启动器会在游戏打开前将测试存档的音乐、音效和环境音设为零。
+
+## 打包与发布
+
+- 日常交付源码修改及验证结果。发行打包、独立功能包或替换已安装模组均须用户明确授权。
+- 用户要求发布时，将指定的并行改动整合进同一个 `DrunkenTwinForms`。发布新内容时推进版本号，对固定源码快照运行 `./tools/Build-Mod.ps1 -Verify`，验收后执行 `python -B tools/package_mod.py`。
+- 每次发布只交付一个 `releases/DrunkenTwinForms.tmod`，包含全部流派、饰品与测试快捷键，沿用原内部名称。旧发行包归入 `archive/packages`。
+
+## 说明维护
+
+- 每次项目更新，交付前检查 `README.md`、`AGENTS.md` 和相关 `docs`，同步更新受影响的玩法、键位、开发命令、验证流程及发布说明。
+- 核对 README 中的源码版本、当前安装包版本与待发布改动。版本以构建配置和安装包为准，验证结论以对应源码快照的日志为准。
+- 现行玩家指南只维护在 `docs/weapon-player-guide.md`。每件武器统一列出游戏内名称、获取方式、左键、X、C、地牢档和世花档。旧版指南归档到 `archive/docs/<版本>/`，同时修正安装包、配图、现行指南和研究资料的相对链接。

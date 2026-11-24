@@ -1,0 +1,5187 @@
+{
+  "as_of": "2026-11-23",
+  "timezone": "Asia/Shanghai",
+  "scope": "燕云十六声中国大陆服，常规角色培养为主。国际图鉴用于补条，活动与模式另列。",
+  "version_anchor": "国服2.9.5A·长乐夜未央",
+  "schema_version": 1,
+  "field_notes": {
+    "key": "本资料库稳定标识，不是游戏内部ID。",
+    "catalog_id": "两站可对照的资料条目编号。无同口径编号留空。",
+    "school": "图鉴归类或国服官方流派。不直接代表强制装配限制。",
+    "rank6_reference": "社区逐项图鉴所载六重的自写摘要，只列关键变化。版本移植需再核对。",
+    "null": "来源未列、该项不适用或尚未取得同口径证据。",
+    "terraria_proposal": "模组建议，不属于原作描述。",
+    "guide_group": "为复刻工作整理的功能组。catalog_group保留图鉴分类。"
+  },
+  "counts": {
+    "schools": 12,
+    "martial_arts": 24,
+    "inner_ways": 65,
+    "mystic_reference_entries": 58,
+    "indexed_motion_rows_on_20_detail_pages": 270
+  },
+  "sources": {
+    "平衡": "https://www.yysls.cn/news/official/20260911/37780_1313677.html",
+    "霆演示": "https://www.yysls.cn/news/official/20261101/37780_1318329.html",
+    "11月6日公告": "https://www.yysls.cn/news/update/20261106/40412_1318985.html",
+    "流派心法原图": "https://nie.res.netease.com/r/pic/20261106/3c2c97e7-b103-45e5-8d95-2f5e5ce2a0b3.jpg",
+    "通用心法原图": "https://nie.res.netease.com/r/pic/20261106/cbb80826-c26a-4030-8bab-e4cac88ed414.jpg",
+    "11月20日公告": "https://www.yysls.cn/news/update/20261122/40412_1320269.html",
+    "11月21日修复": "https://www.yysls.cn/news/update/20261106/40412_1319024.html",
+    "樽演示": "https://www.yysls.cn/news/official/20260814/37780_1311206.html",
+    "樽心法公告": "https://www.yysls.cn/news/update/20260814/40412_1311059.html",
+    "尘演示": "https://www.yysls.cn/news/official/20250322/37780_1221494.html",
+    "钧演示": "https://www.yysls.cn/news/official/20250722/37780_1249067.html",
+    "鸢演示": "https://www.yysls.cn/news/official/20251121/37780_1272470.html",
+    "翊演示": "https://www.yysls.cn/news/official/20260429/37780_1298494.html",
+    "藏锋志": "https://www.yysls.cn/news/official/20261106/37780_1319027.html",
+    "九月更新": "https://www.yysls.cn/news/update/20260924/40412_1314982.html",
+    "千灯特效": "https://www.yysls.cn/news/official/20261113/37780_1319525.html",
+    "千灯取得": "https://332yx.com/gl/yan-yun-shi-liu-sheng-qian-deng",
+    "霆取得": "https://www.925g.com/gonglue/325078.html",
+    "霆机制对照": "https://www.wherewindsmeet.fun/wwm-dual-spears",
+    "双枪实战": "https://www.yumoxi.com/gonglue/2579.html",
+    "武学体系": "https://www.yysls.cn/news/official/20230605/37780_1091632.html",
+    "墨洗与百兵技": "https://news.17173.com/content/05292026/175603681.shtml",
+    "武学索引": "https://piglife.tw/where-winds-meet/martial-arts/",
+    "心法索引": "https://piglife.tw/where-winds-meet/inner-arts/",
+    "奇术索引": "https://piglife.tw/where-winds-meet/mystic-skills/",
+    "图鉴版本": "https://piglife.tw/where-winds-meet/",
+    "简中武学": "https://yysls.dvg.cn/catalog.php?type=wuxue",
+    "简中心法": "https://yysls.dvg.cn/catalog.php?type=xinfa",
+    "简中奇术": "https://yysls.dvg.cn/catalog.php?type=qishu",
+    "泰拉进度": "https://terraria.wiki.gg/wiki/Guide%3AGame_progression",
+    "泰拉困难模式": "https://terraria.wiki.gg/wiki/Guide%3AWalkthrough/Hardmode",
+    "网络同步": "https://github.com/tModLoader/tModLoader/wiki/Basic-Netcode",
+    "ModPlayer": "https://docs.tmodloader.net/docs/stable/class_mod_player.html",
+    "ExampleMod": "https://github.com/tModLoader/tModLoader/tree/1.4.4/ExampleMod"
+  },
+  "schools": [
+    {
+      "name": "鸣金·虹",
+      "attribute": "鸣金",
+      "weapon_pair": [
+        "无名剑法",
+        "无名枪法"
+      ],
+      "keywords": [
+        "剑气",
+        "长风",
+        "蓄力"
+      ],
+      "loop": "以枪调息，给剑留出蓄力空当。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      }
+    },
+    {
+      "name": "鸣金·影",
+      "attribute": "鸣金",
+      "weapon_pair": [
+        "积矩九剑",
+        "九曲惊神枪"
+      ],
+      "keywords": [
+        "流血",
+        "连击",
+        "结算"
+      ],
+      "loop": "枪舞不停连，剑招选择爆血时机。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      }
+    },
+    {
+      "name": "鸣金·霆",
+      "attribute": "鸣金",
+      "weapon_pair": [
+        "决狱悬锋枪",
+        "拨山取月枪"
+      ],
+      "keywords": [
+        "枪势",
+        "架势",
+        "锋锐"
+      ],
+      "loop": "同一杆枪走轻重两套门路，连续派生进锋锐。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20261101/37780_1318329.html"
+      }
+    },
+    {
+      "name": "裂石·威",
+      "attribute": "裂石",
+      "weapon_pair": [
+        "嗟夫刀法",
+        "八方风雷枪"
+      ],
+      "keywords": [
+        "战意",
+        "护盾",
+        "仇恨"
+      ],
+      "loop": "长枪吸引敌人，陌刀挡住攻击后重斩。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      }
+    },
+    {
+      "name": "裂石·钧",
+      "attribute": "裂石",
+      "weapon_pair": [
+        "斩雪刀法",
+        "十方破阵"
+      ],
+      "keywords": [
+        "刀势",
+        "卸势",
+        "蓄劈"
+      ],
+      "loop": "横刀找反手机会，陌刀用刀势换重击。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20250722/37780_1249067.html"
+      }
+    },
+    {
+      "name": "牵丝·玉",
+      "attribute": "牵丝",
+      "weapon_pair": [
+        "青山执笔",
+        "九重春色"
+      ],
+      "keywords": [
+        "滞骨",
+        "繁花",
+        "浮伞"
+      ],
+      "loop": "先布置滞骨或浮空，再让追击与伞弹命中。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      }
+    },
+    {
+      "name": "牵丝·霖",
+      "attribute": "牵丝",
+      "weapon_pair": [
+        "明川药典",
+        "千香引魂蛊"
+      ],
+      "keywords": [
+        "露水",
+        "水人",
+        "治疗"
+      ],
+      "loop": "扇照顾点名目标，浮伞维持持续治疗与辅助。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      }
+    },
+    {
+      "name": "牵丝·翊",
+      "attribute": "牵丝",
+      "weapon_pair": [
+        "杏游草野",
+        "文动霓裳"
+      ],
+      "keywords": [
+        "流风",
+        "扶风",
+        "击鼓"
+      ],
+      "loop": "先铺扶风，再借舞绫鼓把增益送给队伍。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20260429/37780_1298494.html"
+      }
+    },
+    {
+      "name": "破竹·风",
+      "attribute": "破竹",
+      "weapon_pair": [
+        "泥犁三垢",
+        "粟子游尘"
+      ],
+      "keywords": [
+        "嗔焰",
+        "恩字牌",
+        "仇杀令"
+      ],
+      "loop": "绳镖点名与蓄势，双刀进入嗔焰后贴身快打。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      }
+    },
+    {
+      "name": "破竹·尘",
+      "attribute": "破竹",
+      "weapon_pair": [
+        "醉梦游春",
+        "粟子行云"
+      ],
+      "keywords": [
+        "接伞",
+        "幻影",
+        "失魂"
+      ],
+      "loop": "绳镖布状态，回旋伞和幻影在怪群之间来回。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20250322/37780_1221494.html"
+      }
+    },
+    {
+      "name": "破竹·鸢",
+      "attribute": "破竹",
+      "weapon_pair": [
+        "天志垂象",
+        "千机索天"
+      ],
+      "keywords": [
+        "天志",
+        "鹰隼",
+        "牵引"
+      ],
+      "loop": "索天接近或聚怪，鹰隼协攻，重拳蓄势终结。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20251121/37780_1272470.html"
+      }
+    },
+    {
+      "name": "破竹·樽",
+      "attribute": "破竹",
+      "weapon_pair": [
+        "悬身拳法",
+        "断水双诀"
+      ],
+      "keywords": [
+        "狂饮",
+        "酩酊",
+        "招后接酒"
+      ],
+      "loop": "双刀开场、拳脚接酒，浓醺时选拳追或刀收。",
+      "sources": {
+        "国服": "https://www.yysls.cn/news/official/20260814/37780_1311206.html"
+      }
+    }
+  ],
+  "martial_arts": [
+    {
+      "key": "martial.10102",
+      "catalog_id": "10102",
+      "name": "无名剑法",
+      "weapon": "剑",
+      "school": "鸣金·虹",
+      "mechanic": "飞剑起手后突进，连续接剑，再借护盾窗口蓄剑气。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "出畏之"
+        },
+        {
+          "input": "蓄力技",
+          "name": "无以为家"
+        },
+        {
+          "input": "武学技",
+          "name": "执讯连连"
+        },
+        {
+          "input": "特殊技",
+          "name": "退亦有方"
+        }
+      ],
+      "terraria_proposal": "飞剑先遇墙停下，冲刺落点取剑与玩家之间的可达位置。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=10102",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/10102/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "起始武学，随角色前期教学取得。",
+        "source": "https://www.gamersky.com/handbook/202412/1865062.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "出畏之",
+          "source_id": "20201101"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "无以为家",
+          "source_id": "20201102"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "执讯连连",
+          "source_id": "20201108"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "退亦有方",
+          "source_id": "20201110"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "剑·闪避",
+          "source_id": "20201010"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "剑·跳跃",
+          "source_id": "20201019"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "技能 20201018",
+          "source_id": "20201018"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "剑·空中轻击",
+          "source_id": "20201012"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "剑·跳劈",
+          "source_id": "20201013"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "剑·处决",
+          "source_id": "20201014"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "剑·突进",
+          "source_id": "20201105"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "剑·起身",
+          "source_id": "20201020"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23717001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "剑·易武",
+          "source_id": "20201107"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.10202",
+      "catalog_id": "10202",
+      "name": "无名枪法",
+      "weapon": "枪",
+      "school": "鸣金·虹",
+      "mechanic": "乾坤定回复耐力并给长风，长按扫连山以耐力换持续攻击。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "乾坤定"
+        },
+        {
+          "input": "蓄力技",
+          "name": "扫连山"
+        },
+        {
+          "input": "强化突进",
+          "name": "奔云势"
+        }
+      ],
+      "terraria_proposal": "用枪回耐、出枪扫近身群怪，切剑承接蓄力窗口。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=10202",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/10202/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "前期教学取得。早期攻略列为初始武学。",
+        "source": "https://www.gamersky.com/handbook/202412/1865062_2.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "乾坤定",
+          "source_id": "20102101"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "扫连山",
+          "source_id": "20102102"
+        },
+        {
+          "group": "武学技",
+          "input": "强化突进",
+          "name": "奔云势",
+          "source_id": "20102105"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·闪避",
+          "source_id": "20101013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·跳跃",
+          "source_id": "20101021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·防御",
+          "source_id": "20101011"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "枪·空中轻击",
+          "source_id": "20101017"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "枪·跳劈",
+          "source_id": "20101020"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "枪·处决",
+          "source_id": "20101008"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "枪·突进",
+          "source_id": "20101103"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "枪·起身",
+          "source_id": "20101030"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "卸势",
+          "source_id": "23707001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "枪·易武",
+          "source_id": "20102107"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.10101",
+      "catalog_id": "10101",
+      "name": "积矩九剑",
+      "weapon": "剑",
+      "school": "鸣金·影",
+      "mechanic": "突刺与后续连斩累积流血，专属心法让收招接纵横剑。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "内一衡径数"
+        },
+        {
+          "input": "蓄力技",
+          "name": "次二衡径数"
+        },
+        {
+          "input": "特殊技",
+          "name": "次三衡径数"
+        }
+      ],
+      "terraria_proposal": "血层按玩家记账，换武器保留，在 Boss 身上也能看见自己的引爆时机。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=10101",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/10101/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "可走偷师线。武学与孤云相关。",
+        "source": "https://www.gamersky.com/handbook/202412/1865062_3.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "内一衡径数",
+          "source_id": "20202101"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "次二衡径数",
+          "source_id": "20202102"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "次三衡径数",
+          "source_id": "20202109"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "剑·闪避",
+          "source_id": "20201010"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "剑·跳跃",
+          "source_id": "20201019"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "技能 20201018",
+          "source_id": "20201018"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "剑·空中轻击",
+          "source_id": "20201012"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "剑·跳劈",
+          "source_id": "20201013"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "剑·处决",
+          "source_id": "20201014"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "剑·突进",
+          "source_id": "20201105"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "剑·起身",
+          "source_id": "20201020"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23717001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "剑·易武",
+          "source_id": "20201107"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.10201",
+      "catalog_id": "10201",
+      "name": "九曲惊神枪",
+      "weapon": "枪",
+      "school": "鸣金·影",
+      "mechanic": "旋枪的命中次数决定收招增益，蓄力及特殊技承接持续压制。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "愁无酒"
+        },
+        {
+          "input": "蓄力技",
+          "name": "断蓬飞"
+        },
+        {
+          "input": "特殊技",
+          "name": "扫千军"
+        }
+      ],
+      "terraria_proposal": "枪负责维持连击，剑决定何时引爆。蠕虫的多节共用首领计数。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=10201",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/10201/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "在清河不伏马场一带偷师。",
+        "source": "https://news.17173.com/content/01042026/025055807.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "愁无酒",
+          "source_id": "20101101"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "断蓬飞",
+          "source_id": "20101102"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "扫千军",
+          "source_id": "20101107"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·闪避",
+          "source_id": "20101013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·跳跃",
+          "source_id": "20101021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·防御",
+          "source_id": "20101011"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "枪·空中轻击",
+          "source_id": "20101017"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "枪·跳劈",
+          "source_id": "20101020"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "枪·处决",
+          "source_id": "20101008"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "枪·突进",
+          "source_id": "20101103"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "枪·起身",
+          "source_id": "20101030"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "卸势",
+          "source_id": "23707001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "枪·易武",
+          "source_id": "20101105"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.thunder-light",
+      "catalog_id": null,
+      "name": "决狱悬锋枪",
+      "weapon": "枪",
+      "school": "鸣金·霆",
+      "mechanic": "轻枪掷枪追身或旋枪聚敌，武学、蓄力、易武都能接听雨断罪。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "金科尽诏"
+        },
+        {
+          "input": "特殊技",
+          "name": "玉京崩腾"
+        },
+        {
+          "input": "派生",
+          "name": "听雨断罪"
+        }
+      ],
+      "terraria_proposal": "轻枪作主动抢位姿态，击中后提示可衔接的两种派生。",
+      "sources": {
+        "官演": "https://www.yysls.cn/news/official/20261101/37780_1318329.html",
+        "版本公告": "https://www.yysls.cn/news/update/20261106/40412_1318985.html"
+      },
+      "learning_route": {
+        "method": "在开封与丁远切磋获胜，再听他讲友人的故事。",
+        "source": "https://www.yysls.cn/news/update/20261106/40412_1318985.html"
+      },
+      "motion_index": [
+        {
+          "group": "公开资料代表动作",
+          "input": "武学技",
+          "name": "金科尽诏",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "特殊技",
+          "name": "玉京崩腾",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "派生",
+          "name": "听雨断罪",
+          "source_id": null
+        }
+      ],
+      "motion_index_note": "仅收录有来源的代表动作。此处未对招式树全量或数据编号作推断。"
+    },
+    {
+      "key": "martial.thunder-heavy",
+      "catalog_id": null,
+      "name": "拨山取月枪",
+      "weapon": "枪",
+      "school": "鸣金·霆",
+      "mechanic": "重枪架势格挡、反打，另可转身旋冲。与轻枪共用枪势与锋锐派生。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "英布列甲"
+        },
+        {
+          "input": "特殊技",
+          "name": "龙胆巡坡"
+        },
+        {
+          "input": "派生",
+          "name": "平风扫宝"
+        }
+      ],
+      "terraria_proposal": "同一杆枪切重架，用预判换回合，减少快捷栏占用。",
+      "sources": {
+        "官演": "https://www.yysls.cn/news/official/20261101/37780_1318329.html",
+        "版本公告": "https://www.yysls.cn/news/update/20261106/40412_1318985.html"
+      },
+      "learning_route": {
+        "method": "探索开封勾栏瓦肆的鱼龙曼延区域。",
+        "source": "https://www.yysls.cn/news/update/20261106/40412_1318985.html"
+      },
+      "motion_index": [
+        {
+          "group": "公开资料代表动作",
+          "input": "武学技",
+          "name": "英布列甲",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "特殊技",
+          "name": "龙胆巡坡",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "派生",
+          "name": "平风扫宝",
+          "source_id": null
+        }
+      ],
+      "motion_index_note": "仅收录有来源的代表动作。此处未对招式树全量或数据编号作推断。"
+    },
+    {
+      "key": "martial.20401",
+      "catalog_id": "20401",
+      "name": "嗟夫刀法",
+      "weapon": "陌刀",
+      "school": "裂石·威",
+      "mechanic": "起盾并增加战意，在队友与敌人之间承击，再蓄陌刀反打。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "鹰扬虎视"
+        },
+        {
+          "input": "蓄力技",
+          "name": "风卷残云"
+        },
+        {
+          "input": "特殊技",
+          "name": "逐日追风"
+        }
+      ],
+      "terraria_proposal": "格挡看朝向和时机，给自身可见的盾量，重斩有明确收招。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20401",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20401/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "可进天泉，也可在开封承恩镇一带偷师。",
+        "source": "https://news.17173.com/content/01042026/025055807.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "鹰扬虎视",
+          "source_id": "20401101"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "风卷残云",
+          "source_id": "20401102"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "逐日追风",
+          "source_id": "20401107"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "陌刀·闪避",
+          "source_id": "20401106"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "陌刀·跳跃",
+          "source_id": "20401026"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "陌刀·防御",
+          "source_id": "20401025"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "陌刀·空中轻击",
+          "source_id": "20401017"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "陌刀·跳劈",
+          "source_id": "20401020"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "陌刀·处决",
+          "source_id": "20401010"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "陌刀·突进",
+          "source_id": "20401021"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23737001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "陌刀·易武",
+          "source_id": "20401109"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20103",
+      "catalog_id": "20103",
+      "name": "八方风雷枪",
+      "weapon": "枪",
+      "school": "裂石·威",
+      "mechanic": "枪吼积战意并嘲讽，配陌刀还能获得减伤和联动状态。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "风雷啸"
+        },
+        {
+          "input": "蓄力技",
+          "name": "战八方"
+        },
+        {
+          "input": "特殊技",
+          "name": "惊雷震"
+        }
+      ],
+      "terraria_proposal": "普通怪接受仇恨引导，首领只走已有仇恨逻辑，枪手守队友的射击线。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20103",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20103/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "早期资料记录过新手赠送以及门派商店来源，现行赠送入口待核。",
+        "source": "https://www.gamersky.com/handbook/202412/1865062_6.shtml",
+        "additional_source": "https://www.18183.com/gonglue/202502/pnnc6vsd.html"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "风雷啸",
+          "source_id": "20103101"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "战八方",
+          "source_id": "20103102"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "惊雷震",
+          "source_id": "20103104"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·闪避",
+          "source_id": "20101013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·跳跃",
+          "source_id": "20101021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "枪·防御",
+          "source_id": "20101011"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "枪·空中轻击",
+          "source_id": "20101017"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "枪·跳劈",
+          "source_id": "20101020"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "枪·处决",
+          "source_id": "20101008"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "枪·突进",
+          "source_id": "20101103"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "枪·起身",
+          "source_id": "20101030"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "卸势",
+          "source_id": "23707001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "枪·易武",
+          "source_id": "20102107"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20801",
+      "catalog_id": "20801",
+      "name": "斩雪刀法",
+      "weapon": "横刀",
+      "school": "裂石·钧",
+      "mechanic": "用滑铲近身接横斩，成功卸势后可凭心法消耗刀势追斩。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "白刃杀将"
+        },
+        {
+          "input": "特殊技",
+          "name": "飞鸿踏雪"
+        }
+      ],
+      "terraria_proposal": "低位短滑接转身横斩，面对飞行首领可在平台上等待它的下一轮俯冲。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20801",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20801/",
+        "流派对照": "https://www.yysls.cn/news/official/20250722/37780_1249067.html"
+      },
+      "learning_route": {
+        "method": "完成凉州不平事「世俗之欲」。",
+        "source": "https://news.17173.com/content/07252025/132110684.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "白刃杀将",
+          "source_id": "20801101"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "飞鸿踏雪",
+          "source_id": "20801105"
+        },
+        {
+          "group": "基础技能",
+          "input": "闪避",
+          "name": "横刀·闪避",
+          "source_id": "20801013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "横刀·防御",
+          "source_id": "20801091"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "横刀·跳跃",
+          "source_id": "20801092"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "横刀·空中轻击",
+          "source_id": "20801011"
+        },
+        {
+          "group": "派生技能",
+          "input": "跳劈",
+          "name": "横刀·跳劈",
+          "source_id": "20801012"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "横刀·处决",
+          "source_id": "20801090"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "横刀·突进",
+          "source_id": "20801010"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "横刀·起身",
+          "source_id": "20801096"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23777001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "横刀·易武",
+          "source_id": "20801110"
+        },
+        {
+          "group": "蓄力技",
+          "input": "重击",
+          "name": "横刀·重击",
+          "source_id": "20801006"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20402",
+      "catalog_id": "20402",
+      "name": "十方破阵",
+      "weapon": "陌刀",
+      "school": "裂石·钧",
+      "mechanic": "蓄力跳劈依赖刀势。冲锋可中途转向并接横扫。",
+      "moves": [
+        {
+          "input": "蓄力技",
+          "name": "焚此心"
+        },
+        {
+          "input": "武学技",
+          "name": "燃此魂"
+        },
+        {
+          "input": "特殊技",
+          "name": "唤千军"
+        }
+      ],
+      "terraria_proposal": "用横刀攒出的时机落重刀，落地点决定攻击范围。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20402",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20402/",
+        "流派对照": "https://www.yysls.cn/news/official/20250722/37780_1249067.html"
+      },
+      "learning_route": {
+        "method": "完成凉州奇遇「一葫不归」，资料也记录狂澜门派途径。",
+        "source": "https://news.17173.com/content/07252025/132110684.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "焚此心",
+          "source_id": "20402001"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "燃此魂",
+          "source_id": "20402101"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "唤千军",
+          "source_id": "20402102"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "陌刀·闪避",
+          "source_id": "20401106"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "陌刀·跳跃",
+          "source_id": "20401026"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "陌刀·防御",
+          "source_id": "20401030"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "陌刀·空中轻击",
+          "source_id": "20401017"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "陌刀·跳劈",
+          "source_id": "20401020"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "陌刀·处决",
+          "source_id": "20401010"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "陌刀·突进",
+          "source_id": "20401021"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23737001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "陌刀·易武",
+          "source_id": "20401109"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.10302",
+      "catalog_id": "10302",
+      "name": "青山执笔",
+      "weapon": "扇",
+      "school": "牵丝·玉",
+      "mechanic": "扇风墙后撤，滞骨或浮空目标开启空中追击。",
+      "moves": [
+        {
+          "input": "蓄力技",
+          "name": "明月相照"
+        },
+        {
+          "input": "追击技",
+          "name": "月出惊春"
+        },
+        {
+          "input": "武学技",
+          "name": "屏山断翠"
+        }
+      ],
+      "terraria_proposal": "后撤保持射界，滞骨标记让无法浮空的首领也能被追击。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=10302",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/10302/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "清河来生岸一带可偷师。",
+        "source": "https://news.17173.com/content/01042026/025055807.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "明月相照",
+          "source_id": "20302104"
+        },
+        {
+          "group": "武学技",
+          "input": "追击技",
+          "name": "来了！契",
+          "source_id": "20302105"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "屏山断翠",
+          "source_id": "20302116"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·闪避",
+          "source_id": "20301013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·跳跃",
+          "source_id": "20301021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·防御",
+          "source_id": "20301011"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "扇·空中轻击",
+          "source_id": "20301017"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "扇·跳劈",
+          "source_id": "20301020"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "扇·处决",
+          "source_id": "20301008"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "扇·突进",
+          "source_id": "20301103"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "扇·起身",
+          "source_id": "20301030"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23727001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "扇·易武",
+          "source_id": "20301105"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20601",
+      "catalog_id": "20601",
+      "name": "九重春色",
+      "weapon": "伞",
+      "school": "牵丝·玉",
+      "mechanic": "积繁花，伞留空持续射击，持袖剑时可以切另一件武器。",
+      "moves": [
+        {
+          "input": "蓄力技",
+          "name": "杏花天"
+        },
+        {
+          "input": "特殊技",
+          "name": "不谢花"
+        },
+        {
+          "input": "武学技",
+          "name": "抛春恨"
+        }
+      ],
+      "terraria_proposal": "伞射弹共用一个控制实体，切扇后继续耗繁花。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20601",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20601/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "由开封时楼的线索进入偷师流程。",
+        "source": "https://www.gamersky.com/handbook/202412/1865062_9.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "杏花天",
+          "source_id": "20601102"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "不谢花",
+          "source_id": "20601103"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "抛春恨",
+          "source_id": "20601113"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "伞·闪避",
+          "source_id": "20601013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "伞·跳跃",
+          "source_id": "20601021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "技能 20601022",
+          "source_id": "20601022"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "伞·空中轻击",
+          "source_id": "20601108"
+        },
+        {
+          "group": "派生技能",
+          "input": "跳劈",
+          "name": "伞·跳劈",
+          "source_id": "20601107"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "伞·处决",
+          "source_id": "20601010"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "伞·突进",
+          "source_id": "20601015"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "伞·起身",
+          "source_id": "20601023"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23757001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "伞·易武",
+          "source_id": "20601016"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.10301",
+      "catalog_id": "10301",
+      "name": "明川药典",
+      "weapon": "扇",
+      "school": "牵丝·霖",
+      "mechanic": "治疗回露水，水人持续照顾队友，技能可集中照看受伤目标。",
+      "moves": [
+        {
+          "input": "治疗技",
+          "name": "点翠沾衣"
+        },
+        {
+          "input": "武学技",
+          "name": "坐看云起"
+        },
+        {
+          "input": "特殊技",
+          "name": "朝雨轻尘"
+        }
+      ],
+      "terraria_proposal": "瞄准队友可指定治疗，单人将露水用在短时自护与输出。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=10301",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/10301/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "前期五音启太平可选，也有青溪门派／偷师途径。",
+        "source": "https://www.gamersky.com/handbook/202412/1865062_10.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "治疗技",
+          "name": "点翠沾衣",
+          "source_id": "20301055"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "坐看云起",
+          "source_id": "20301101"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "朝雨轻尘",
+          "source_id": "20301125"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·闪避",
+          "source_id": "20301013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·跳跃",
+          "source_id": "20301021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·防御",
+          "source_id": "20301011"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "扇·空中轻击",
+          "source_id": "20301017"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "扇·跳劈",
+          "source_id": "20301020"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "扇·处决",
+          "source_id": "20301008"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "扇·突进",
+          "source_id": "20301103"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "扇·起身",
+          "source_id": "20301030"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23727001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "扇·易武",
+          "source_id": "20301130"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20602",
+      "catalog_id": "20602",
+      "name": "千香引魂蛊",
+      "weapon": "伞",
+      "school": "牵丝·霖",
+      "mechanic": "浮伞照看低血目标，投伞给周围友方治疗与增益。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "一念浮生"
+        },
+        {
+          "input": "蓄力技",
+          "name": "百露凋残"
+        },
+        {
+          "input": "特殊技",
+          "name": "千莳余响"
+        }
+      ],
+      "terraria_proposal": "远近友军按可见范围选取，治疗共享节流，保留喝药时机。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20602",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20602/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "开封隐雾林一带可偷师。",
+        "source": "https://news.17173.com/content/01042026/025055807.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "一念浮生",
+          "source_id": "20602101"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "百露凋残",
+          "source_id": "20602102"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "千莳余响",
+          "source_id": "20602103"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "伞·闪避",
+          "source_id": "20601013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "伞·跳跃",
+          "source_id": "20601021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "技能 20601022",
+          "source_id": "20601022"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "伞·空中轻击",
+          "source_id": "20601108"
+        },
+        {
+          "group": "派生技能",
+          "input": "跳劈",
+          "name": "伞·跳劈",
+          "source_id": "20601107"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "伞·处决",
+          "source_id": "20601010"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "伞·突进",
+          "source_id": "20601015"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "伞·起身",
+          "source_id": "20601023"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23757001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "伞·易武",
+          "source_id": "20602050"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.10306",
+      "catalog_id": "10306",
+      "name": "杏游草野",
+      "weapon": "扇",
+      "school": "牵丝·翊",
+      "mechanic": "一扇生息铺出扶风，已有流风时能换起手并衔接强化技。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "一扇生息"
+        },
+        {
+          "input": "特殊技",
+          "name": "北风卷地"
+        }
+      ],
+      "terraria_proposal": "把风场放在平台交汇处，单人也能利用站位获取增益。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=10306",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/10306/",
+        "流派对照": "https://www.yysls.cn/news/official/20260429/37780_1298494.html"
+      },
+      "learning_route": {
+        "method": "完成青州侠迹「夜台良辰」。",
+        "source": "https://www.yysls.cn/news/update/20260430/40412_1298683.html"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "技能 20303101",
+          "source_id": "20303101"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "技能 20303105",
+          "source_id": "20303105"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·闪避",
+          "source_id": "20301013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·跳跃",
+          "source_id": "20301021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "扇·防御",
+          "source_id": "20301011"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "扇·空中轻击",
+          "source_id": "20301017"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "扇·跳劈",
+          "source_id": "20301020"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "扇·处决",
+          "source_id": "20301008"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "扇·突进",
+          "source_id": "20301103"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "扇·起身",
+          "source_id": "20301030"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23727001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "扇·易武",
+          "source_id": "20301105"
+        },
+        {
+          "group": "蓄力技",
+          "input": "蓄力技",
+          "name": "技能 20303006",
+          "source_id": "20303006"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.21001",
+      "catalog_id": "21001",
+      "name": "文动霓裳",
+      "weapon": "舞绫鼓",
+      "school": "牵丝·翊",
+      "mechanic": "舞绡追击并施加罗缠，击鼓与扶风互相配合。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "鸾鹤舞翅"
+        },
+        {
+          "input": "特殊技",
+          "name": "凌波滴露"
+        }
+      ],
+      "terraria_proposal": "用鼓点提示支援窗口，重叠风场限于同类最强效果。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=21001",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/21001/",
+        "流派对照": "https://www.yysls.cn/news/official/20260429/37780_1298494.html"
+      },
+      "learning_route": {
+        "method": "完成青州侠迹「八仙过海咩」。",
+        "source": "https://www.yysls.cn/news/update/20260430/40412_1298683.html"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "技能 21001101",
+          "source_id": "21001101"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "技能 21001105",
+          "source_id": "21001105"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "技能 21001013",
+          "source_id": "21001013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "技能 21001091",
+          "source_id": "21001091"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "技能 21001092",
+          "source_id": "21001092"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "技能 21001011",
+          "source_id": "21001011"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "技能 21001012",
+          "source_id": "21001012"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "技能 21001090",
+          "source_id": "21001090"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "技能 21001010",
+          "source_id": "21001010"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "技能 21001096",
+          "source_id": "21001096"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "技能 23797001",
+          "source_id": "23797001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "技能 21001110",
+          "source_id": "21001110"
+        },
+        {
+          "group": "蓄力技",
+          "input": "蓄力技",
+          "name": "技能 21001006",
+          "source_id": "21001006"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20501",
+      "catalog_id": "20501",
+      "name": "泥犁三垢",
+      "weapon": "双刀",
+      "school": "破竹·风",
+      "mechanic": "双刀轻击有收刀接段时机，嗔焰改变轻击与突进节奏。",
+      "moves": [
+        {
+          "input": "嗔焰轻击",
+          "name": "天怒刀法"
+        },
+        {
+          "input": "武学技",
+          "name": "痴障"
+        },
+        {
+          "input": "特殊技",
+          "name": "贪祸"
+        },
+        {
+          "input": "强化技",
+          "name": "嗔焰"
+        }
+      ],
+      "terraria_proposal": "让起火前后的连段手感可辨，避免高攻速跳过收势。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20501",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20501/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "前期五音启太平自选、三更天门派或偷师。",
+        "source": "https://www.gamersky.com/handbook/202412/1865062_7.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "嗔焰轻击",
+          "name": "天怒刀法",
+          "source_id": "20501011"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "痴障",
+          "source_id": "20502001"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "贪祸",
+          "source_id": "20502002"
+        },
+        {
+          "group": "武学技",
+          "input": "强化技",
+          "name": "嗔焰",
+          "source_id": "20502006"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "双刀·闪避",
+          "source_id": "20501201"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "双刀·跳跃",
+          "source_id": "20501202"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "双刀·防御",
+          "source_id": "20501203"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中攻击",
+          "name": "技能 20501301",
+          "source_id": "20501301"
+        },
+        {
+          "group": "派生技能",
+          "input": "跳劈",
+          "name": "双刀·跳劈",
+          "source_id": "20501305"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "双刀·处决",
+          "source_id": "20501605"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "双刀·突进",
+          "source_id": "20501401"
+        },
+        {
+          "group": "派生技能",
+          "input": "起身技",
+          "name": "双刀·起身",
+          "source_id": "20501402"
+        },
+        {
+          "group": "派生技能",
+          "input": "防反技",
+          "name": "卸势",
+          "source_id": "20501204"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "双刀·易武",
+          "source_id": "20501403"
+        },
+        {
+          "group": "卸势技",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23747001"
+        },
+        {
+          "group": "突进技",
+          "input": "突进技",
+          "name": "双刀·突进",
+          "source_id": "20501405"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20701",
+      "catalog_id": "20701",
+      "name": "粟子游尘",
+      "weapon": "绳镖",
+      "school": "破竹·风",
+      "mechanic": "绳镖标敌，蓄势强化鼠鼠追击，支持双刀窗口。",
+      "moves": [
+        {
+          "input": "蓄力姿态",
+          "name": "伏鼠之缚"
+        },
+        {
+          "input": "特殊技",
+          "name": "鼠鼠生威"
+        },
+        {
+          "input": "武学技",
+          "name": "牵绳引刃"
+        }
+      ],
+      "terraria_proposal": "绳镖选定一个目标后换刀，鼠鼠跟随目标并在目标失效时收回。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20701",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20701/",
+        "流派对照": "https://www.yysls.cn/news/official/20260911/37780_1313677.html"
+      },
+      "learning_route": {
+        "method": "走九流门绳镖偷师线，可借乔装接近演示者。",
+        "source": "https://www.douyin.com/video/7459771828454690100"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "蓄力姿态",
+          "name": "伏鼠之缚",
+          "source_id": "20700101"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "鼠鼠生威",
+          "source_id": "20701001"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "牵绳引刃",
+          "source_id": "20701002"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·闪避",
+          "source_id": "20700201"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·跳跃",
+          "source_id": "20700202"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·防御",
+          "source_id": "20700203"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "绳镖·空中轻击",
+          "source_id": "20700301"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "绳镖·跳劈",
+          "source_id": "20700305"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "绳镖·处决",
+          "source_id": "20700605"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "绳镖·突进",
+          "source_id": "20700401"
+        },
+        {
+          "group": "派生技能",
+          "input": "起身技",
+          "name": "绳镖·起身",
+          "source_id": "20700402"
+        },
+        {
+          "group": "派生技能",
+          "input": "防反技",
+          "name": "卸势",
+          "source_id": "20700204"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "绳镖·易武",
+          "source_id": "20700403"
+        },
+        {
+          "group": "卸势技",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23767001"
+        },
+        {
+          "group": "突进技",
+          "input": "突进技",
+          "name": "绳镖·突进",
+          "source_id": "20700405"
+        },
+        {
+          "group": "蓄力技",
+          "input": "蓄力技",
+          "name": "伏鼠之缚",
+          "source_id": "20700102"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20603",
+      "catalog_id": "20603",
+      "name": "醉梦游春",
+      "weapon": "伞",
+      "school": "破竹·尘",
+      "mechanic": "回旋伞能接回，幻影伞可换位，再以转伞聚怪。",
+      "moves": [
+        {
+          "input": "特殊技",
+          "name": "流风回雪"
+        },
+        {
+          "input": "蓄力技",
+          "name": "玲珑泡影"
+        },
+        {
+          "input": "武学技",
+          "name": "红消香断"
+        }
+      ],
+      "terraria_proposal": "掷伞留下空间锚点，让接伞与换位成为独立可练的操作。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20603",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20603/",
+        "流派对照": "https://www.yysls.cn/news/official/20250322/37780_1221494.html"
+      },
+      "learning_route": {
+        "method": "先完成探游「偷师·取之有道」，再完成醉梦游春密窟。",
+        "source": "https://m.ali213.net/news/gl2503/1639743.html"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "流风回雪",
+          "source_id": "20603102"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力技",
+          "name": "玲珑泡影",
+          "source_id": "20603201"
+        },
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "红消香断",
+          "source_id": "20603202"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "伞·闪避",
+          "source_id": "20601013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "伞·跳跃",
+          "source_id": "20601021"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "技能 20601022",
+          "source_id": "20601022"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "伞·空中轻击",
+          "source_id": "20601108"
+        },
+        {
+          "group": "派生技能",
+          "input": "跳劈",
+          "name": "伞·跳劈",
+          "source_id": "20601107"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "伞·处决",
+          "source_id": "20601010"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "伞·突进",
+          "source_id": "20601015"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "伞·起身",
+          "source_id": "20601023"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23757001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "伞·易武",
+          "source_id": "20601016"
+        },
+        {
+          "group": "蓄力技",
+          "input": "重击",
+          "name": "伞·重击",
+          "source_id": "20603005"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20702",
+      "catalog_id": "20702",
+      "name": "粟子行云",
+      "weapon": "绳镖",
+      "school": "破竹·尘",
+      "mechanic": "摄魂横扫叠失魂，焚巢捣穴按已有状态结算。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "履虚扫尘"
+        },
+        {
+          "input": "特殊技",
+          "name": "焚巢捣穴"
+        },
+        {
+          "input": "蓄力姿态",
+          "name": "镖鸣彻野"
+        }
+      ],
+      "terraria_proposal": "先镖标记怪群，再切伞收拢，群攻收益随命中数封顶。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20702",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20702/",
+        "流派对照": "https://www.yysls.cn/news/official/20250322/37780_1221494.html"
+      },
+      "learning_route": {
+        "method": "先完成探游「偷师·取之有道」，再完成粟子行云密窟。",
+        "source": "https://m.ali213.net/news/gl2503/1639743.html"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "履虚扫尘",
+          "source_id": "20702001"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "焚巢捣穴",
+          "source_id": "20702002"
+        },
+        {
+          "group": "武学技",
+          "input": "蓄力姿态",
+          "name": "镖鸣彻野",
+          "source_id": "20702101"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·闪避",
+          "source_id": "20700201"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·跳跃",
+          "source_id": "20700202"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·防御",
+          "source_id": "20700203"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "绳镖·空中轻击",
+          "source_id": "20700301"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "绳镖·跳劈",
+          "source_id": "20700305"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "绳镖·处决",
+          "source_id": "20700605"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "绳镖·突进",
+          "source_id": "20700401"
+        },
+        {
+          "group": "派生技能",
+          "input": "起身技",
+          "name": "绳镖·起身",
+          "source_id": "20700402"
+        },
+        {
+          "group": "派生技能",
+          "input": "防反技",
+          "name": "卸势",
+          "source_id": "20700204"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "绳镖·易武",
+          "source_id": "20700403"
+        },
+        {
+          "group": "卸势技",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23767001"
+        },
+        {
+          "group": "突进技",
+          "input": "突进技",
+          "name": "绳镖·突进",
+          "source_id": "20700405"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20901",
+      "catalog_id": "20901",
+      "name": "天志垂象",
+      "weapon": "手甲",
+      "school": "破竹·鸢",
+      "mechanic": "近处起拳砸地，远处借鹰靠近。天志为强化重拳蓄势。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "我有天志"
+        },
+        {
+          "input": "特殊技",
+          "name": "天下归义"
+        }
+      ],
+      "terraria_proposal": "拳击落点和是否有可达地面分开判定，对空另外给命中段。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20901",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20901/",
+        "流派对照": "https://www.yysls.cn/news/official/20251121/37780_1272470.html"
+      },
+      "learning_route": {
+        "method": "墨山道门派商店可购。其他门派可在兼爱商店寻找。",
+        "source": "https://www.gamersky.com/handbook/202511/2050291.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "武学技",
+          "name": "我有天志",
+          "source_id": "20901101"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "天下归义",
+          "source_id": "20901108"
+        },
+        {
+          "group": "基础技能",
+          "input": "闪避",
+          "name": "手甲·闪避",
+          "source_id": "20901013"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "手甲·防御",
+          "source_id": "20901091"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "手甲·跳跃",
+          "source_id": "20901092"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "手甲·空中轻击",
+          "source_id": "20901011"
+        },
+        {
+          "group": "派生技能",
+          "input": "跳劈",
+          "name": "手甲·跳劈",
+          "source_id": "20901012"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "手甲·处决",
+          "source_id": "20901090"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "手甲·突进",
+          "source_id": "20901010"
+        },
+        {
+          "group": "派生技能",
+          "input": "派生技能",
+          "name": "手甲·起身",
+          "source_id": "20901096"
+        },
+        {
+          "group": "派生技能",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23787001"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "手甲·易武",
+          "source_id": "20901110"
+        },
+        {
+          "group": "蓄力技",
+          "input": "重击",
+          "name": "有义则治",
+          "source_id": "20901006"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20703",
+      "catalog_id": "20703",
+      "name": "千机索天",
+      "weapon": "绳镖",
+      "school": "破竹·鸢",
+      "mechanic": "借绳接近敌人再下踢，索天势聚拢小怪，单人首领有条件派生。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "飞来势"
+        },
+        {
+          "input": "特殊技",
+          "name": "索天势"
+        }
+      ],
+      "terraria_proposal": "给抓取距离、穿墙与免拉目标分别设规则，免控首领只牵引玩家。",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=wuxue&id=20703",
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20703/",
+        "流派对照": "https://www.yysls.cn/news/official/20251121/37780_1272470.html"
+      },
+      "learning_route": {
+        "method": "在不见山·天陉挑战林芊芊。",
+        "source": "https://www.gamersky.com/handbook/202511/2050291.shtml"
+      },
+      "motion_index": [
+        {
+          "group": "武学技",
+          "input": "谷工匠",
+          "name": "飞来势",
+          "source_id": "20703101"
+        },
+        {
+          "group": "武学技",
+          "input": "特殊技",
+          "name": "索天势",
+          "source_id": "20703105"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·闪避",
+          "source_id": "20700201"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·跳跃",
+          "source_id": "20700202"
+        },
+        {
+          "group": "基础技能",
+          "input": "基础技能",
+          "name": "绳镖·防御",
+          "source_id": "20700203"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中轻击",
+          "name": "绳镖·空中轻击",
+          "source_id": "20700301"
+        },
+        {
+          "group": "派生技能",
+          "input": "空中重击",
+          "name": "绳镖·跳劈",
+          "source_id": "20700305"
+        },
+        {
+          "group": "派生技能",
+          "input": "处决",
+          "name": "绳镖·处决",
+          "source_id": "20700605"
+        },
+        {
+          "group": "派生技能",
+          "input": "突进技",
+          "name": "绳镖·突进",
+          "source_id": "20700401"
+        },
+        {
+          "group": "派生技能",
+          "input": "起身技",
+          "name": "绳镖·起身",
+          "source_id": "20700402"
+        },
+        {
+          "group": "派生技能",
+          "input": "防反技",
+          "name": "卸势",
+          "source_id": "20700204"
+        },
+        {
+          "group": "易武技",
+          "input": "易武技",
+          "name": "绳镖·易武",
+          "source_id": "20700403"
+        },
+        {
+          "group": "卸势技",
+          "input": "卸势",
+          "name": "卸势",
+          "source_id": "23767001"
+        },
+        {
+          "group": "突进技",
+          "input": "突进技",
+          "name": "绳镖·突进",
+          "source_id": "20700405"
+        },
+        {
+          "group": "蓄力技",
+          "input": "重击",
+          "name": "纵横势",
+          "source_id": "20703006"
+        }
+      ],
+      "motion_index_note": "简中详情页按武学技、基础、派生、易武等组列出的记录，保留该来源的编号。"
+    },
+    {
+      "key": "martial.20902",
+      "catalog_id": "20902",
+      "name": "悬身拳法",
+      "weapon": "手甲",
+      "school": "破竹·樽",
+      "mechanic": "拳脚命中留印，招后接酒攒狂饮，浅醉开醉卧，浓醺可接饮龙。",
+      "moves": [
+        {
+          "input": "武学技",
+          "name": "颓山"
+        },
+        {
+          "input": "特殊技",
+          "name": "醉里挑灯·醉卧"
+        },
+        {
+          "input": "饮酒",
+          "name": "长鲸吸川"
+        },
+        {
+          "input": "浓醺派生",
+          "name": "饮龙·酩酊"
+        }
+      ],
+      "terraria_proposal": "现版可试点将、地趟、接酒和饮龙。将这些输入贯穿各阶段。",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20902/",
+        "流派对照": "https://www.yysls.cn/news/official/20260814/37780_1311206.html",
+        "国服演示": "https://www.yysls.cn/news/official/20260814/37780_1311206.html",
+        "国服修复": "https://www.yysls.cn/news/update/20261106/40412_1319024.html"
+      },
+      "learning_route": {
+        "method": "在不见山切磋胜过酒千岁，听完他的故事。",
+        "source": "https://www.yysls.cn/news/update/20260814/40412_1311059.html"
+      },
+      "motion_index": [
+        {
+          "group": "公开资料代表动作",
+          "input": "饮酒",
+          "name": "长鲸吸川",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "浅醉普攻",
+          "name": "醉折花",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "武学技",
+          "name": "颓山",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "武学技派生",
+          "name": "抛杯连环",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "特殊技",
+          "name": "醉里挑灯·醉卧",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "醉卧派生",
+          "name": "醉里挑灯·点将",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "醉卧派生",
+          "name": "醉里挑灯·地趟",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "浓醺重击",
+          "name": "饮龙·酩酊",
+          "source_id": null
+        }
+      ],
+      "motion_index_note": "仅收录有来源的代表动作。此处未对招式树全量或数据编号作推断。"
+    },
+    {
+      "key": "martial.20503",
+      "catalog_id": "20503",
+      "name": "断水双诀",
+      "weapon": "双刀",
+      "school": "破竹·樽",
+      "mechanic": "突进与上挑建立进攻窗口，下劈后可前追或后撤。浓醺配心法打出八斩。",
+      "moves": [
+        {
+          "input": "轻击",
+          "name": "双刀·轻击"
+        },
+        {
+          "input": "重击",
+          "name": "寄身锋刃"
+        },
+        {
+          "input": "武学技",
+          "name": "醉戏俗尘"
+        },
+        {
+          "input": "特殊技",
+          "name": "碧血为迎"
+        },
+        {
+          "input": "酩酊重击",
+          "name": "死生同樽"
+        }
+      ],
+      "terraria_proposal": "保留刀起手、拳攒酒、刀收尾的共同资源，而非拆成两个独立冷却。",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/martial-arts/20503/",
+        "流派对照": "https://www.yysls.cn/news/official/20260814/37780_1311206.html",
+        "国服演示": "https://www.yysls.cn/news/official/20260814/37780_1311206.html",
+        "国服修复": "https://www.yysls.cn/news/update/20261106/40412_1319024.html"
+      },
+      "learning_route": {
+        "method": "完成清河侠迹「河山如故」，再听李雁归讲旧事。",
+        "source": "https://www.yysls.cn/news/update/20260814/40412_1311059.html"
+      },
+      "motion_index": [
+        {
+          "group": "公开资料代表动作",
+          "input": "重击",
+          "name": "寄身锋刃",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "酩酊重击",
+          "name": "死生同樽",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "武学技",
+          "name": "醉戏俗尘",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "空中派生",
+          "name": "醉戏天地",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "落地派生",
+          "name": "抽刀断水",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "落地派生",
+          "name": "倾杯逐浪",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "特殊技",
+          "name": "碧血为迎",
+          "source_id": null
+        },
+        {
+          "group": "公开资料代表动作",
+          "input": "浓醺特殊技",
+          "name": "碧血为迎·酩酊",
+          "source_id": null
+        }
+      ],
+      "motion_index_note": "仅收录有来源的代表动作。此处未对招式树全量或数据编号作推断。"
+    }
+  ],
+  "inner_ways": [
+    {
+      "key": "inner.81",
+      "catalog_id": "81",
+      "name": "易水歌",
+      "school": "通用",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "增益",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "攻击和治疗都有机会叠加自身的伤害与治疗加成。",
+      "rank6_reference": "满层时追加伤害或治疗，控制状态可强化追加效果。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=81",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/81/"
+      }
+    },
+    {
+      "key": "inner.82",
+      "catalog_id": "82",
+      "name": "四时无常",
+      "school": "通用",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "增益",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "完成易武技可抽取四时效果之一，有触发间隔。",
+      "rank6_reference": "易武有机会同时得到多种季节效果。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=82",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/82/"
+      }
+    },
+    {
+      "key": "inner.moon",
+      "catalog_id": null,
+      "name": "月涌方圆",
+      "school": "通用",
+      "quality": "金色",
+      "type": null,
+      "tags": [],
+      "max_rank": null,
+      "base_mechanic": "官方写明装配后产生增益及伤害类效果，清河商人唐宝出售。逐重词条待核。",
+      "rank6_reference": null,
+      "evidence": "国服官图确认名称、归类及品质。效果依据见各条说明",
+      "sources": {
+        "通用心法原图": "https://nie.res.netease.com/r/pic/20261106/cbb80826-c26a-4030-8bab-e4cac88ed414.jpg",
+        "11月6日公告": "https://www.yysls.cn/news/update/20261106/40412_1318985.html"
+      }
+    },
+    {
+      "key": "inner.41",
+      "catalog_id": "41",
+      "name": "征人归",
+      "school": "通用",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "增益",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "保持无伤可享输出与治疗增益，受击会失去增益并短暂变脆。",
+      "rank6_reference": "主动标记的敌人回击时，无伤收益也能保留。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=41",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/41/"
+      }
+    },
+    {
+      "key": "inner.42",
+      "catalog_id": "42",
+      "name": "所恨年年",
+      "school": "通用",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "减益",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "攻击概率上毒，毒素同时削减目标外防。",
+      "rank6_reference": "满层毒额外压低敌方外功抗性。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=42",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/42/"
+      }
+    },
+    {
+      "key": "inner.43",
+      "catalog_id": "43",
+      "name": "归燕经",
+      "school": "通用",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "追击",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "用气竭处决造成伤害时，按伤害回收气血。",
+      "rank6_reference": "攻击气竭目标时，普通输出也能回血。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=43",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/43/"
+      }
+    },
+    {
+      "key": "inner.44",
+      "catalog_id": "44",
+      "name": "怒斩马",
+      "school": "通用",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "奇术",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "部分精元回复有额外收益，普通攻防与卸势回元另算。",
+      "rank6_reference": "施展奇术后可退回部分近期花费的精元。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=44",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/44/"
+      }
+    },
+    {
+      "key": "inner.45",
+      "catalog_id": "45",
+      "name": "长生无相",
+      "school": "通用",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "反击",
+        "增益",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "成功卸势后抽取一次攻击强化，触发受冷却约束。",
+      "rank6_reference": "成功卸势同时取得固定强化和另一种强化。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=45",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/45/"
+      }
+    },
+    {
+      "key": "inner.46",
+      "catalog_id": "46",
+      "name": "婆娑影",
+      "school": "通用",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "减耗",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "完美闪避成功时，有机会退还耐力。",
+      "rank6_reference": "延长闪避判定。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=46",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/46/"
+      }
+    },
+    {
+      "key": "inner.47",
+      "catalog_id": "47",
+      "name": "明晦同尘",
+      "school": "通用",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "增益",
+        "减伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "直接伤害增幅随目标已损失的气血提高。",
+      "rank6_reference": "明、晦分支消失，归义与鏖战获强化。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=47",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/47/"
+      }
+    },
+    {
+      "key": "inner.48",
+      "catalog_id": "48",
+      "name": "丹心篆",
+      "school": "通用",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "防御",
+        "减伤",
+        "反击"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "低血触发应急回复与短暂减伤，两次触发有间隔。",
+      "rank6_reference": "诘问的减伤加强，惕心中也能触发凿刺。",
+      "evidence": "简中另一资料同编号名称异常。采用国际图鉴名称，国服实装名待核",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/48/"
+      }
+    },
+    {
+      "key": "inner.1",
+      "catalog_id": "1",
+      "name": "生龙活虎",
+      "school": "通用",
+      "quality": "蓝色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "奇术",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "改善燕朝梁的冲刺续航，并在击败敌人后回血。",
+      "rank6_reference": "冲刺结束后，其他耗耐动作也有短暂折扣。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=1",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/1/"
+      }
+    },
+    {
+      "key": "inner.2",
+      "catalog_id": "2",
+      "name": "晚雪间",
+      "school": "通用",
+      "quality": "蓝色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "开战初期血线过低可触发一段持续自疗，有触发间隔。",
+      "rank6_reference": "触发雪见时，下两次技能锁定会心。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=2",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/2/"
+      }
+    },
+    {
+      "key": "inner.3",
+      "catalog_id": "3",
+      "name": "铁身诀",
+      "school": "通用",
+      "quality": "蓝色",
+      "type": "被动心法",
+      "tags": [
+        "防御",
+        "减控"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "承受普通敌方攻击时较难被打出硬直。",
+      "rank6_reference": "受击概率开启受击反伤窗口。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=3",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/3/"
+      }
+    },
+    {
+      "key": "inner.4",
+      "catalog_id": "4",
+      "name": "山月无影",
+      "school": "通用",
+      "quality": "蓝色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "奇术",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "延伸凌虚一指的背袭距离，并让成功背袭回血。",
+      "rank6_reference": "背袭得手会进入隐匿。",
+      "evidence": "国际图鉴收录，国服当前获取与启用待核",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/4/"
+      }
+    },
+    {
+      "key": "inner.5",
+      "catalog_id": "5",
+      "name": "极乐泣血",
+      "school": "通用",
+      "quality": "蓝色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "伤害",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "攻击概率累积泣血，累满转成一次刺伤。",
+      "rank6_reference": "引爆泣血后能留下部分层数。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=5",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/5/"
+      }
+    },
+    {
+      "key": "inner.6",
+      "catalog_id": "6",
+      "name": "沙摆尾",
+      "school": "通用",
+      "quality": "蓝色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "减耗",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "变成锦鲤滑沙时，冲刺和跳跃更省耐力。",
+      "rank6_reference": "锦鲤或清风形态采集时可能得双份。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=6",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/6/"
+      }
+    },
+    {
+      "key": "inner.104",
+      "catalog_id": "104",
+      "name": "无名心法",
+      "school": "鸣金·虹",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "武学",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "无名剑的真气盾存续时改变蓄力剑气，可追加耗耐换伤害。",
+      "rank6_reference": "多道剑气之后回耐，并有短窗可免蓄再放一次。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=104",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/104/"
+      }
+    },
+    {
+      "key": "inner.101",
+      "catalog_id": "101",
+      "name": "千山法",
+      "school": "鸣金·虹",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "武学",
+        "减耗"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "延长无名枪的长风，降低移动或蓄力所需耐力。",
+      "rank6_reference": "命中被标记或真气失衡的敌人时，蓄力攻击可回耐力。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=101",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/101/"
+      }
+    },
+    {
+      "key": "inner.102",
+      "catalog_id": "102",
+      "name": "燎原星火",
+      "school": "鸣金·虹",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "消耗耐力时会退回一部分，利于连续蓄力。",
+      "rank6_reference": "大幅耐力变化可累计提高回耐速度。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=102",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/102/"
+      }
+    },
+    {
+      "key": "inner.103",
+      "catalog_id": "103",
+      "name": "威猛歌",
+      "school": "鸣金·虹",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "加强蓄力招式对首领的伤害。",
+      "rank6_reference": "蓄力对玩家按耐力差、对首领按自身已耗耐力追加收益。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=103",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/103/"
+      }
+    },
+    {
+      "key": "inner.154",
+      "catalog_id": "154",
+      "name": "剑气纵横",
+      "school": "鸣金·影",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "武学",
+        "追击"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "九剑技能收招可接纵横剑，满层流血时追加高额结算。",
+      "rank6_reference": "满足剑意条件时，高额流血结算可留层。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=154",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/154/"
+      }
+    },
+    {
+      "key": "inner.151",
+      "catalog_id": "151",
+      "name": "逐狼心经",
+      "school": "鸣金·影",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "增益"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "降低九曲枪连击增益门槛，命中自有流血目标有额外计数机会。",
+      "rank6_reference": "枪舞附加更多惊神，多次击中同一目标还可施酒蛊。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=151",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/151/"
+      }
+    },
+    {
+      "key": "inner.152",
+      "catalog_id": "152",
+      "name": "移经易武",
+      "school": "鸣金·影",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "辅助",
+        "增益"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "按当前刃类武器授予相应武艺效果。",
+      "rank6_reference": "易武后的旧武艺会短暂保留。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=152",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/152/"
+      }
+    },
+    {
+      "key": "inner.153",
+      "catalog_id": "153",
+      "name": "凝神章",
+      "school": "鸣金·影",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "增伤",
+        "减伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "造成会意伤害后强化会意，并有机会削减承伤。",
+      "rank6_reference": "看破同时放大持续伤害及其联动结算。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=153",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/153/"
+      }
+    },
+    {
+      "key": "inner.divine-verdict",
+      "catalog_id": null,
+      "name": "神断青锋",
+      "school": "鸣金·霆",
+      "quality": "金色",
+      "type": null,
+      "tags": [],
+      "max_rank": null,
+      "base_mechanic": "双枪派生联动的核心。官网确认配适合心法可双派生，具体书名由实战资料对照。",
+      "rank6_reference": null,
+      "evidence": "国服官图确认名称、归类及品质。效果依据见各条说明",
+      "sources": {
+        "流派心法原图": "https://nie.res.netease.com/r/pic/20261106/3c2c97e7-b103-45e5-8d95-2f5e5ce2a0b3.jpg",
+        "霆演示": "https://www.yysls.cn/news/official/20261101/37780_1318329.html",
+        "双枪实战": "https://www.yumoxi.com/gonglue/2579.html"
+      }
+    },
+    {
+      "key": "inner.fuliang",
+      "catalog_id": null,
+      "name": "浮梁一夜",
+      "school": "鸣金·霆",
+      "quality": "紫色",
+      "type": null,
+      "tags": [],
+      "max_rank": null,
+      "base_mechanic": "社区将其对应重枪防反。触发细节及每重收益待国服技能面板校对。",
+      "rank6_reference": null,
+      "evidence": "国服官图确认名称、归类及品质。效果依据见各条说明",
+      "sources": {
+        "流派心法原图": "https://nie.res.netease.com/r/pic/20261106/3c2c97e7-b103-45e5-8d95-2f5e5ce2a0b3.jpg",
+        "霆机制对照": "https://www.wherewindsmeet.fun/wwm-dual-spears",
+        "霆取得": "https://www.925g.com/gonglue/325078.html"
+      }
+    },
+    {
+      "key": "inner.magistrate",
+      "catalog_id": null,
+      "name": "明非通判",
+      "school": "鸣金·霆",
+      "quality": "紫色",
+      "type": null,
+      "tags": [],
+      "max_rank": null,
+      "base_mechanic": "有社区资料将其与听雨断罪关联。原图确认未央城特产商可购其心得，派生条件待核。",
+      "rank6_reference": null,
+      "evidence": "国服官图确认名称、归类及品质。效果依据见各条说明",
+      "sources": {
+        "流派心法原图": "https://nie.res.netease.com/r/pic/20261106/3c2c97e7-b103-45e5-8d95-2f5e5ce2a0b3.jpg",
+        "霆机制对照": "https://www.wherewindsmeet.fun/wwm-dual-spears",
+        "霆取得": "https://www.925g.com/gonglue/325078.html"
+      }
+    },
+    {
+      "key": "inner.peach-star",
+      "catalog_id": null,
+      "name": "岁星窃桃",
+      "school": "鸣金·霆",
+      "quality": "紫色",
+      "type": null,
+      "tags": [],
+      "max_rank": null,
+      "base_mechanic": "社区资料指向易武衔接。攻略记录可用摄星拿月取书，逐重触发值待核。",
+      "rank6_reference": null,
+      "evidence": "国服官图确认名称、归类及品质。效果依据见各条说明",
+      "sources": {
+        "流派心法原图": "https://nie.res.netease.com/r/pic/20261106/3c2c97e7-b103-45e5-8d95-2f5e5ce2a0b3.jpg",
+        "霆机制对照": "https://www.wherewindsmeet.fun/wwm-dual-spears",
+        "霆取得": "https://www.925g.com/gonglue/325078.html"
+      }
+    },
+    {
+      "key": "inner.401",
+      "catalog_id": "401",
+      "name": "山河绝韵",
+      "school": "裂石·威",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "防御",
+        "武学",
+        "反击"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "陌刀成功防御后可跳过重击蓄力，进入高档反击。",
+      "rank6_reference": "高档蓄力和派生可以多花战意换取伤害。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=401",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/401/"
+      }
+    },
+    {
+      "key": "inner.402",
+      "catalog_id": "402",
+      "name": "困兽心经",
+      "school": "裂石·威",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "防御",
+        "增益",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "低血时再次受伤可触发紧急护盾，冷却较长。",
+      "rank6_reference": "护盾被提前击破，会缩短下一次触发的等待。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=402",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/402/"
+      }
+    },
+    {
+      "key": "inner.403",
+      "catalog_id": "403",
+      "name": "抗造大法",
+      "school": "裂石·威",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "防御",
+        "增益"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "延长自己施加的气血盾及相伴效果。",
+      "rank6_reference": "持盾增伤增疗，护盾自然到期按剩余量回血。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=403",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/403/"
+      }
+    },
+    {
+      "key": "inner.404",
+      "catalog_id": "404",
+      "name": "磐石诀",
+      "school": "裂石·威",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "防御",
+        "武学",
+        "减伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "风雷啸嘲讽成功提高防护和仇恨，以部分输出为代价。",
+      "rank6_reference": "风雷啸减伤期间，命中可按招式耗掉的战意回血。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=404",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/404/"
+      }
+    },
+    {
+      "key": "inner.551",
+      "catalog_id": "551",
+      "name": "霜天白夜",
+      "school": "裂石·钧",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "进攻",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "斩雪成功卸势能以刀势发动拨雪寻春。",
+      "rank6_reference": "拨雪寻春后出现免蓄接塚上霜的短窗。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=551",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/551/"
+      }
+    },
+    {
+      "key": "inner.552",
+      "catalog_id": "552",
+      "name": "孤忠不辞",
+      "school": "裂石·钧",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "增伤",
+        "减耗"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "十方破阵的焚此心增加第三档蓄力，并与铁衣戍魂联动。",
+      "rank6_reference": "焚此心击中气竭敌人后，可为后续蓄力跳劈储备强化。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=552",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/552/"
+      }
+    },
+    {
+      "key": "inner.553",
+      "catalog_id": "553",
+      "name": "穿喉诀",
+      "school": "裂石·钧",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "进攻",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "轻重击派生命中后叠穿喉，直接伤害获得破抗与会心收益。",
+      "rank6_reference": "成功卸势能获得多层穿喉，协战触发亦有收益。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=553",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/553/"
+      }
+    },
+    {
+      "key": "inner.554",
+      "catalog_id": "554",
+      "name": "燎原踏",
+      "school": "裂石·钧",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "减伤",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "强韧期间增伤，身边敌人越多，额外收益越高。",
+      "rank6_reference": "附近活敌带来的增伤、减伤提高。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=554",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/554/"
+      }
+    },
+    {
+      "key": "inner.304",
+      "catalog_id": "304",
+      "name": "花上月令",
+      "school": "牵丝·玉",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "武学",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "抛春恨可储存两次，命中后让目标更怕自己的弹道攻击。",
+      "rank6_reference": "抛春恨的充能上限提高，打中有连中标记的敌人可回繁花并减调息。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=304",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/304/"
+      }
+    },
+    {
+      "key": "inner.301",
+      "catalog_id": "301",
+      "name": "葫芦飞飞",
+      "school": "牵丝·玉",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "辅助"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "青山执笔的春尽山空可存两次，换来更长调息。",
+      "rank6_reference": "春尽山空造成浮空或滞骨可返调息，刷新月出惊春。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=301",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/301/"
+      }
+    },
+    {
+      "key": "inner.302",
+      "catalog_id": "302",
+      "name": "春雷篇",
+      "school": "牵丝·玉",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "增益"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "武学技收招后存下春雷，随后以普攻、追击或弹道消耗。",
+      "rank6_reference": "目标真气很低或已气竭时，合适的攻击能补春雷。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=302",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/302/"
+      }
+    },
+    {
+      "key": "inner.303",
+      "catalog_id": "303",
+      "name": "纵地摘星",
+      "school": "牵丝·玉",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "追击",
+        "增益"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "施加滞骨或把目标打浮空，可增加外功攻击。",
+      "rank6_reference": "攻击浮空或自有滞骨目标时，按血线获得增伤或回血。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=303",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/303/"
+      }
+    },
+    {
+      "key": "inner.351",
+      "catalog_id": "351",
+      "name": "君臣药",
+      "school": "牵丝·霖",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "武学",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "加强明川水人的治疗，并多回露水。",
+      "rank6_reference": "明川降低非玩家来伤，自己重伤时可留下供队友施救的水人。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=351",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/351/"
+      }
+    },
+    {
+      "key": "inner.352",
+      "catalog_id": "352",
+      "name": "杏花不见",
+      "school": "牵丝·霖",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "增益",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "会心治疗让受治者随后获得更高治疗收益。",
+      "rank6_reference": "会心治疗危血目标时，养心与凝心叠得更快。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=352",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/352/"
+      }
+    },
+    {
+      "key": "inner.353",
+      "catalog_id": "353",
+      "name": "指玄篇注",
+      "school": "牵丝·霖",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "增益",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "用千金朝玉施救时，获救者恢复更多气血。",
+      "rank6_reference": "复活队友后可为其分担伤害。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=353",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/353/"
+      }
+    },
+    {
+      "key": "inner.354",
+      "catalog_id": "354",
+      "name": "千丝蛊",
+      "school": "牵丝·霖",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "辅助",
+        "增益",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "浮伞招式可回露水，持续花露水又能治疗自己。",
+      "rank6_reference": "浮伞能同时照顾自己与一名低血友军。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=354",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/354/"
+      }
+    },
+    {
+      "key": "inner.651",
+      "catalog_id": "651",
+      "name": "相和歌",
+      "school": "牵丝·翊",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "增伤",
+        "辅助"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "扶风中击出凌波滴露可给队友烁鼓，提高攻击和移速。",
+      "rank6_reference": "烁鼓增强，击鼓分支能追加连击或队伍增益。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/651/"
+      }
+    },
+    {
+      "key": "inner.652",
+      "catalog_id": "652",
+      "name": "风知意",
+      "school": "牵丝·翊",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "增伤",
+        "辅助"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "扇风命中后能感知煞尽东风，穿梭多个目标间追击。",
+      "rank6_reference": "扶风和烁鼓的施加者本人取得额外攻击收益。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/652/"
+      }
+    },
+    {
+      "key": "inner.653",
+      "catalog_id": "653",
+      "name": "弦墨篇",
+      "school": "牵丝·翊",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "身带进攻增益时，血线高则增伤增疗，血线低则获得吸取。",
+      "rank6_reference": "伤害与治疗均获穿透提升，击鼓系列另有加成。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/653/"
+      }
+    },
+    {
+      "key": "inner.654",
+      "catalog_id": "654",
+      "name": "寸草心",
+      "school": "牵丝·翊",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "进攻",
+        "减益",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "派生或击鼓同时命中多目标可施寸草，玩家与怪物效果有别。",
+      "rank6_reference": "对满层寸草的玩家追加禁足，受目标触发间隔限制。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/654/"
+      }
+    },
+    {
+      "key": "inner.451",
+      "catalog_id": "451",
+      "name": "忘川绝响",
+      "school": "破竹·风",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "追击",
+        "武学",
+        "减益"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "常态与嗔焰轻击各留一种印记，双刀利用印记改善穿透。",
+      "rank6_reference": "嗔焰轻击能同时留下两种印记，五段终击另有追加效果。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=451",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/451/"
+      }
+    },
+    {
+      "key": "inner.452",
+      "catalog_id": "452",
+      "name": "心弥泥鱼",
+      "school": "破竹·风",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "增益",
+        "恢复"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "延长仇杀令与鼠鼠存在时间，并补充恩字牌。",
+      "rank6_reference": "鼠鼠打上仇杀令的敌人更疼，还能削弱对方受疗。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=452",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/452/"
+      }
+    },
+    {
+      "key": "inner.453",
+      "catalog_id": "453",
+      "name": "断石之构",
+      "school": "破竹·风",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "追击",
+        "增益",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "会心命中气竭目标时叠崩解，强化外功穿透与会心伤害。",
+      "rank6_reference": "完美闪避可以直接补足多层崩解。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=453",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/453/"
+      }
+    },
+    {
+      "key": "inner.454",
+      "catalog_id": "454",
+      "name": "沧浪剑诀",
+      "school": "破竹·风",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "控制",
+        "增益"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "控制技命中可缩短当前武学技的调息，有内置间隔。",
+      "rank6_reference": "武学技命中自己的控制或蚀骨目标可叠削骨。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=454",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/454/"
+      }
+    },
+    {
+      "key": "inner.501",
+      "catalog_id": "501",
+      "name": "千营一呼",
+      "school": "破竹·尘",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "进攻",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "回旋伞可按次数生成幻影，完美接伞或再造幻影可共鸣。",
+      "rank6_reference": "每次回旋伞都生成幻影，生成时即发生共鸣。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=501",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/501/"
+      }
+    },
+    {
+      "key": "inner.502",
+      "catalog_id": "502",
+      "name": "绳舟行木",
+      "school": "破竹·尘",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "增伤",
+        "减耗"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "履虚扫尘回恩字牌，绳镖追加失魂并有拉近目标的机会。",
+      "rank6_reference": "响指可刷新回魂，提前结算并刷新附近的失魂落魄。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=502",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/502/"
+      }
+    },
+    {
+      "key": "inner.503",
+      "catalog_id": "503",
+      "name": "灯儿亮",
+      "school": "破竹·尘",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "控制",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "同时命中至少三名敌人可叠烛影，让目标减速并更易受伤。",
+      "rank6_reference": "对满层烛影目标增伤，远距离打击收益更高。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=503",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/503/"
+      }
+    },
+    {
+      "key": "inner.504",
+      "catalog_id": "504",
+      "name": "大唐歌",
+      "school": "破竹·尘",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "叠层",
+        "增伤",
+        "追击"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "武学技命中赋予唐歌，收益按自身血线区分。",
+      "rank6_reference": "唐歌的效果摆脱血线限制。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=504",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/504/"
+      }
+    },
+    {
+      "key": "inner.601",
+      "catalog_id": "601",
+      "name": "扶摇直上",
+      "school": "破竹·鸢",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "进攻",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "天志积满可换成范围更大的强化蓄力拳。",
+      "rank6_reference": "四格天志可全部投入强化终拳。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=601",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/601/"
+      }
+    },
+    {
+      "key": "inner.602",
+      "catalog_id": "602",
+      "name": "擒天势",
+      "school": "破竹·鸢",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "增伤",
+        "追击"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "飞来势给目标挂天威，鹰隼与无义当诛可以据此追伤。",
+      "rank6_reference": "蓄力打天威首领会将部分命中伤害转成额外持续结算。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=602",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/602/"
+      }
+    },
+    {
+      "key": "inner.603",
+      "catalog_id": "603",
+      "name": "三穷致知",
+      "school": "破竹·鸢",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "进攻",
+        "叠层"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "武学触发伤害叠格物，提高后续触发效果的属攻穿透。",
+      "rank6_reference": "格物进一步加强触发类伤害的穿透。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=603",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/603/"
+      }
+    },
+    {
+      "key": "inner.604",
+      "catalog_id": "604",
+      "name": "天行健",
+      "school": "破竹·鸢",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "减伤",
+        "反击"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "完美闪避后短时增伤增疗，对身边目标还有额外收益。",
+      "rank6_reference": "不息按距离生效的攻、防、疗收益增加。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=xinfa&id=604",
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/604/"
+      }
+    },
+    {
+      "key": "inner.701",
+      "catalog_id": "701",
+      "name": "一醉千秋",
+      "school": "破竹·樽",
+      "quality": "金色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "进攻",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "酩酊提高樽系伤害，浓醺允许手甲接饮龙。",
+      "rank6_reference": "强化浓醺伤害，颓山命中气竭首领可施步乱。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/701/",
+        "流派公告": "https://www.yysls.cn/news/update/20260814/40412_1311059.html"
+      }
+    },
+    {
+      "key": "inner.702",
+      "catalog_id": "702",
+      "name": "飞仙醉言",
+      "school": "破竹·樽",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "武学",
+        "进攻",
+        "增伤"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "浓醺开放双刀专属八斩，突破进一步改变醉态循环。",
+      "rank6_reference": "普通碧血为迎标记醉杀，结算自身强化醉招积下的额外伤害。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/702/",
+        "流派公告": "https://www.yysls.cn/news/update/20260814/40412_1311059.html"
+      }
+    },
+    {
+      "key": "inner.703",
+      "catalog_id": "703",
+      "name": "燕别云岫",
+      "school": "破竹·樽",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "增伤",
+        "进攻",
+        "增益"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "目标损血越多，自身伤害结算可获得越多外功穿透。",
+      "rank6_reference": "醉态下强化固定穿透，敌人掉血较少即可吃满收益。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/703/",
+        "流派公告": "https://www.yysls.cn/news/update/20260814/40412_1311059.html"
+      }
+    },
+    {
+      "key": "inner.704",
+      "catalog_id": "704",
+      "name": "大卷微身",
+      "school": "破竹·樽",
+      "quality": "紫色",
+      "type": "被动心法",
+      "tags": [
+        "减伤",
+        "增益",
+        "奇术"
+      ],
+      "max_rank": 6,
+      "base_mechanic": "醉酒或酩酊时承受的直接伤害减少，持续伤害增加。",
+      "rank6_reference": "醉饮状态中，血线高时强化输出，血线低时进一步降低直接伤害。",
+      "evidence": "图鉴条目。效果为资料所载版本",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/inner-arts/704/",
+        "流派公告": "https://www.yysls.cn/news/update/20260814/40412_1311059.html"
+      }
+    }
+  ],
+  "mystic_reference": [
+    {
+      "key": "mystic.1",
+      "catalog_id": "1",
+      "name": "凌虚一指",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "通用",
+      "catalog_tag": "暗杀",
+      "mechanic": "绕身从背后发起突袭，对弱敌有特殊收益。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=1",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/1/"
+      }
+    },
+    {
+      "key": "mystic.2",
+      "catalog_id": "2",
+      "name": "神龙吐火",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "灼烧",
+      "mechanic": "喷出火焰并留下爆燃，能和醉月联动。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=2",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/2/"
+      }
+    },
+    {
+      "key": "mystic.3",
+      "catalog_id": "3",
+      "name": "太白醉月",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "伤害",
+      "mechanic": "以醉态连击，多次点按延伸攻击段数。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=3",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/3/"
+      }
+    },
+    {
+      "key": "mystic.4",
+      "catalog_id": "4",
+      "name": "狮吼正声",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "击退",
+      "mechanic": "落钟后向前方发出多段声浪，施展期间有防护。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=4",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/4/"
+      }
+    },
+    {
+      "key": "mystic.6",
+      "catalog_id": "6",
+      "name": "红尘障目",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "暗杀",
+      "mechanic": "用迷雾遮蔽视线，可为背袭制造机会。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=6",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/6/"
+      }
+    },
+    {
+      "key": "mystic.10",
+      "catalog_id": "10",
+      "name": "百鬼打穴手",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "控制",
+      "mechanic": "闪到敌侧，对多个目标点穴并可破罩门。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=10",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/10/"
+      }
+    },
+    {
+      "key": "mystic.11",
+      "catalog_id": "11",
+      "name": "金蟾腾跃",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "伤害",
+      "mechanic": "连续扑袭并退回，终段跃起压地。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=11",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/11/"
+      }
+    },
+    {
+      "key": "mystic.13",
+      "catalog_id": "13",
+      "name": "鹰爪连凿",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "破防",
+      "mechanic": "爪击破防后接连续追击。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=13",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/13/"
+      }
+    },
+    {
+      "key": "mystic.14",
+      "catalog_id": "14",
+      "name": "韦陀正法",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "伤害",
+      "mechanic": "以落地重击打出范围伤害。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=14",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/14/"
+      }
+    },
+    {
+      "key": "mystic.17",
+      "catalog_id": "17",
+      "name": "萤光晖夜",
+      "aliases": [],
+      "guide_group": "江湖与探索",
+      "catalog_group": "逐寇",
+      "catalog_tag": "光照",
+      "mechanic": "招出跟随自身的萤火照亮周围。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=17",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/17/"
+      }
+    },
+    {
+      "key": "mystic.27",
+      "catalog_id": "27",
+      "name": "听风辨位",
+      "aliases": [],
+      "guide_group": "江湖与探索",
+      "catalog_group": "通用",
+      "catalog_tag": "观察",
+      "mechanic": "观察目标弱点，调查场景痕迹。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=27",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/27/"
+      }
+    },
+    {
+      "key": "mystic.31",
+      "catalog_id": "31",
+      "name": "回风照影",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "通用",
+      "catalog_tag": "反击",
+      "mechanic": "防住玩家攻击后反击，与止戈规则相关。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=31",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/31/"
+      }
+    },
+    {
+      "key": "mystic.32",
+      "catalog_id": "32",
+      "name": "清风霁月",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "解控",
+      "mechanic": "受控时可用来解控，反击会影响对手耐力恢复。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=32",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/32/"
+      }
+    },
+    {
+      "key": "mystic.33",
+      "catalog_id": "33",
+      "name": "药叉破魔",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "破防",
+      "mechanic": "前冲破防，命中合适目标时击飞。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=33",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/33/"
+      }
+    },
+    {
+      "key": "mystic.34",
+      "catalog_id": "34",
+      "name": "杳无形",
+      "aliases": [],
+      "guide_group": "江湖与探索",
+      "catalog_group": "逐寇",
+      "catalog_tag": "潜行",
+      "mechanic": "短时隐匿，正面交战时效果有限。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=34",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/34/"
+      }
+    },
+    {
+      "key": "mystic.35",
+      "catalog_id": "35",
+      "name": "移星换斗",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "通用",
+      "catalog_tag": "辅助卸势",
+      "mechanic": "耗洞识值辅助卸势，需要在攻击到达前发动。",
+      "max_rank_in_catalog": 3,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=35",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/35/"
+      }
+    },
+    {
+      "key": "mystic.36",
+      "catalog_id": "36",
+      "name": "自在无碍",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "连段",
+      "mechanic": "连环腿挑空、追打，最后用范围打击收招。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=36",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/36/"
+      }
+    },
+    {
+      "key": "mystic.37",
+      "catalog_id": "37",
+      "name": "狗嘴夺食",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "连段",
+      "mechanic": "以棒击倒目标，再接后续攻势。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=37",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/37/"
+      }
+    },
+    {
+      "key": "mystic.38",
+      "catalog_id": "38",
+      "name": "骑龙回马",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "位移",
+      "mechanic": "突刺后回马再刺，附带减疗。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=38",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/38/"
+      }
+    },
+    {
+      "key": "mystic.39",
+      "catalog_id": "39",
+      "name": "流星坠火",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "伤害",
+      "mechanic": "跃起掷出火刀，在落点爆炸。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=39",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/39/"
+      }
+    },
+    {
+      "key": "mystic.40",
+      "catalog_id": "40",
+      "name": "无相金身",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "护盾",
+      "mechanic": "短期提供护盾和真气回复。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=40",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/40/"
+      }
+    },
+    {
+      "key": "mystic.41",
+      "catalog_id": "41",
+      "name": "叶龙骧首",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "伤害",
+      "mechanic": "聚成龙首打出范围冲击并击飞。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=41",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/41/"
+      }
+    },
+    {
+      "key": "mystic.42",
+      "catalog_id": "42",
+      "name": "阴阳迷踪步",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "闪避",
+      "mechanic": "迷踪状态强化地面闪避的续航与规避窗口。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=42",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/42/"
+      }
+    },
+    {
+      "key": "mystic.44",
+      "catalog_id": "44",
+      "name": "以鹅之鸣",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "逐寇",
+      "catalog_tag": "屏息",
+      "mechanic": "用鹅鸣打范围并制造屏息时机。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=44",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/44/"
+      }
+    },
+    {
+      "key": "mystic.45",
+      "catalog_id": "45",
+      "name": "箫吟千浪",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "伤害",
+      "mechanic": "奏箫牵引音律作战，可形成跟随的声漪。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=45",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/45/"
+      }
+    },
+    {
+      "key": "mystic.46",
+      "catalog_id": "46",
+      "name": "黄金膝",
+      "aliases": [
+        "鹅之膝"
+      ],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "特殊",
+      "mechanic": "特定镇守中有概率特别通关，国服官方亦称黄金膝。",
+      "max_rank_in_catalog": 1,
+      "availability_note": "区域或社交/活动条件，非通用战斗解锁",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=46",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/46/",
+        "官称": "https://www.yysls.cn/news/official/20261101/37780_1318329.html"
+      }
+    },
+    {
+      "key": "mystic.47",
+      "catalog_id": "47",
+      "name": "鹅童诀",
+      "aliases": [],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "特殊",
+      "mechanic": "非战斗时变成孩童，进战后解除。图鉴记为限时。",
+      "max_rank_in_catalog": 1,
+      "availability_note": "图鉴记录为限时。国服当前开放需查活动日历",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=47",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/47/"
+      }
+    },
+    {
+      "key": "mystic.48",
+      "catalog_id": "48",
+      "name": "不凉人",
+      "aliases": [],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "娱戏",
+      "mechanic": "给玩家解暑，可与同伴合作扩大作用范围。游戏资料注明限时。",
+      "max_rank_in_catalog": null,
+      "availability_note": "图鉴记录为限时。国服当前开放需查活动日历",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=48"
+      }
+    },
+    {
+      "key": "mystic.49",
+      "catalog_id": "49",
+      "name": "相携照影",
+      "aliases": [],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "特殊",
+      "mechanic": "侠缘结伴传到队友附近，限指定组队场景。",
+      "max_rank_in_catalog": 1,
+      "availability_note": "区域或社交/活动条件，非通用战斗解锁",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=49",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/49/"
+      }
+    },
+    {
+      "key": "mystic.50",
+      "catalog_id": "50",
+      "name": "风火抡",
+      "aliases": [],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "特殊",
+      "mechanic": "师徒组队组合动作，需相应关系等级。",
+      "max_rank_in_catalog": 1,
+      "availability_note": "区域或社交/活动条件，非通用战斗解锁",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=50",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/50/"
+      }
+    },
+    {
+      "key": "mystic.51",
+      "catalog_id": "51",
+      "name": "同心术",
+      "aliases": [],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "娱戏",
+      "mechanic": "邀请同伴做两次默契选择，配合成功可完成动作。",
+      "max_rank_in_catalog": null,
+      "availability_note": "区域或社交/活动条件，非通用战斗解锁",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=51"
+      }
+    },
+    {
+      "key": "mystic.52",
+      "catalog_id": "52",
+      "name": "衍九矢",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "异常",
+      "mechanic": "铜箭散开成箭雨，附断筋。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=52",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/52/"
+      }
+    },
+    {
+      "key": "mystic.53",
+      "catalog_id": "53",
+      "name": "万物为锋",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "溢出治疗",
+      "mechanic": "随身古剑把过量治疗积成可释放的气刃。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=53",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/53/"
+      }
+    },
+    {
+      "key": "mystic.54",
+      "catalog_id": "54",
+      "name": "化身为墩",
+      "aliases": [],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "特殊",
+      "mechanic": "凉州区域变成雪墩墩，使用变身本领。",
+      "max_rank_in_catalog": 1,
+      "availability_note": "区域或社交/活动条件，非通用战斗解锁",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=54",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/54/"
+      }
+    },
+    {
+      "key": "mystic.56",
+      "catalog_id": "56",
+      "name": "财多多",
+      "aliases": [],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "娱戏",
+      "mechanic": "特定多人场景撒出钱堆供拾取，与活动道具相关。",
+      "max_rank_in_catalog": null,
+      "availability_note": "区域或社交/活动条件，非通用战斗解锁",
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=56"
+      }
+    },
+    {
+      "key": "mystic.58",
+      "catalog_id": "58",
+      "name": "墨洗翰华",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "伤害",
+      "mechanic": "以笔突进连攻。脱战且附近无敌时可泼墨。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/58/",
+        "报道": "https://news.17173.com/content/05292026/175603681.shtml"
+      }
+    },
+    {
+      "key": "mystic.59",
+      "catalog_id": "59",
+      "name": "梦幻泡影",
+      "aliases": [],
+      "guide_group": "娱戏与社交",
+      "catalog_group": "逐寇",
+      "catalog_tag": "特殊",
+      "mechanic": "特定镇守用泡泡封住首领，受活动与关卡限制。",
+      "max_rank_in_catalog": 1,
+      "availability_note": "图鉴记录为限时。国服当前开放需查活动日历",
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/59/"
+      }
+    },
+    {
+      "key": "mystic.60",
+      "catalog_id": "60",
+      "name": "对剑如晤",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": "逐寇",
+      "catalog_tag": "伤害",
+      "mechanic": "剑扇多段命中积剑魄，以出鞘剑气收束。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/60/"
+      }
+    },
+    {
+      "key": "mystic.101",
+      "catalog_id": "101",
+      "name": "太极",
+      "aliases": [],
+      "guide_group": "江湖与探索",
+      "catalog_group": "逐寇",
+      "catalog_tag": "太极",
+      "mechanic": "战时借力转投敌人，战外可震鱼或操纵特定机关。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=101",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/101/"
+      }
+    },
+    {
+      "key": "mystic.102",
+      "catalog_id": "102",
+      "name": "金玉手",
+      "aliases": [],
+      "guide_group": "江湖与探索",
+      "catalog_group": "逐寇",
+      "catalog_tag": "点穴",
+      "mechanic": "非战斗点穴触发不同反应，入战后用于定身或破罩门。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=102",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/102/"
+      }
+    },
+    {
+      "key": "mystic.103",
+      "catalog_id": "103",
+      "name": "摄星拿月",
+      "aliases": [],
+      "guide_group": "江湖与探索",
+      "catalog_group": "逐寇",
+      "catalog_tag": "取物",
+      "mechanic": "隔空取物可用于机关或拾取。战斗有不同用法。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=103",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/103/"
+      }
+    },
+    {
+      "key": "mystic.106",
+      "catalog_id": "106",
+      "name": "凌云踏",
+      "aliases": [],
+      "guide_group": "江湖与探索",
+      "catalog_group": "逐寇",
+      "catalog_tag": "轻功",
+      "mechanic": "借力高跳或踩踏对手，可接指定地形点。",
+      "max_rank_in_catalog": 6,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=106",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/106/"
+      }
+    },
+    {
+      "key": "mystic.107",
+      "catalog_id": "107",
+      "name": "缩骨功",
+      "aliases": [],
+      "guide_group": "江湖与探索",
+      "catalog_group": "逐寇",
+      "catalog_tag": "缩骨",
+      "mechanic": "缩小身体通过狭处，形态限制攻击和移动方式。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=107",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/107/"
+      }
+    },
+    {
+      "key": "mystic.301",
+      "catalog_id": "301",
+      "name": "燕三叠",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "连续跳跃，最多三次。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=301",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/301/"
+      }
+    },
+    {
+      "key": "mystic.302",
+      "catalog_id": "302",
+      "name": "燕朝梁",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "起跳后向行进方向作空中冲刺。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=302",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/302/"
+      }
+    },
+    {
+      "key": "mystic.303",
+      "catalog_id": "303",
+      "name": "千斤坠",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "在空中主动下坠，结束身法。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=303",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/303/"
+      }
+    },
+    {
+      "key": "mystic.304",
+      "catalog_id": "304",
+      "name": "万钧坠",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "强化千斤坠落地，提供相应防护。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=304",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/304/"
+      }
+    },
+    {
+      "key": "mystic.305",
+      "catalog_id": "305",
+      "name": "一剑千里",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "剑系长距离大轻功，受区域探索条件限制。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=305",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/305/"
+      }
+    },
+    {
+      "key": "mystic.306",
+      "catalog_id": "306",
+      "name": "飒沓流星",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "御枪远行的大轻功，受区域许可限制。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=306",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/306/"
+      }
+    },
+    {
+      "key": "mystic.307",
+      "catalog_id": "307",
+      "name": "玉扇游山",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "用扇远行的大轻功，受区域许可限制。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=307",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/307/"
+      }
+    },
+    {
+      "key": "mystic.310",
+      "catalog_id": "310",
+      "name": "冯虚御风",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "御风远行的大轻功，受区域许可限制。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=310",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/310/"
+      }
+    },
+    {
+      "key": "mystic.311",
+      "catalog_id": "311",
+      "name": "飞檐·步仞",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "沿墙面和屋檐通行，与区域探索有关。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=311",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/311/"
+      }
+    },
+    {
+      "key": "mystic.312",
+      "catalog_id": "312",
+      "name": "飞檐·逐影",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "轻功",
+      "mechanic": "利用地势高速奔行。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=312",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/312/"
+      }
+    },
+    {
+      "key": "mystic.314",
+      "catalog_id": "314",
+      "name": "鱼翔潜底",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "潜水",
+      "mechanic": "在特定水域潜游。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=314",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/314/"
+      }
+    },
+    {
+      "key": "mystic.315",
+      "catalog_id": "315",
+      "name": "锦鳞逐月",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "滑沙",
+      "mechanic": "化为锦鲤在河西沙地行进。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=315",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/315/"
+      }
+    },
+    {
+      "key": "mystic.316",
+      "catalog_id": "316",
+      "name": "闲风追月",
+      "aliases": [],
+      "guide_group": "轻功与地形",
+      "catalog_group": "御风",
+      "catalog_tag": "化风",
+      "mechanic": "在秦川区域化风穿行。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=316",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/316/"
+      }
+    },
+    {
+      "key": "mystic.401",
+      "catalog_id": "401",
+      "name": "停渊止水",
+      "aliases": [],
+      "guide_group": "攻防与控制",
+      "catalog_group": "通用",
+      "catalog_tag": "强化",
+      "mechanic": "耗耐短时缓慢环境节奏，联机改编需单独处理。",
+      "max_rank_in_catalog": 1,
+      "availability_note": null,
+      "sources": {
+        "简中": "https://yysls.dvg.cn/detail.php?type=qishu&id=401",
+        "条目": "https://piglife.tw/where-winds-meet/mystic-skills/401/"
+      }
+    },
+    {
+      "key": "mystic.thousand-lamps",
+      "catalog_id": null,
+      "name": "千灯一月",
+      "aliases": [],
+      "guide_group": "伤害与连段",
+      "catalog_group": null,
+      "catalog_tag": "范围伤害",
+      "mechanic": "放飞孔明灯，战斗中可作范围打击。原招和外观灯宵浮锦分别记录。",
+      "max_rank_in_catalog": null,
+      "availability_note": null,
+      "sources": {
+        "国服公告": "https://www.yysls.cn/news/update/20260924/40412_1314982.html",
+        "国服外观公告": "https://www.yysls.cn/news/official/20261113/37780_1319525.html",
+        "取得": "https://332yx.com/gl/yan-yun-shi-liu-sheng-qian-deng"
+      }
+    }
+  ],
+  "mode_examples": [
+    {
+      "mode": "藏锋志",
+      "kind": "玩法专用武学",
+      "examples": [
+        "无名枪法·凛",
+        "九曲惊神枪·狂"
+      ],
+      "note": "玩法内强化、单独培养，记录为常驻招式的变体。",
+      "source": "https://www.yysls.cn/news/official/20261106/37780_1319027.html"
+    },
+    {
+      "mode": "觉障林",
+      "kind": "模式心法",
+      "examples": [
+        "气血·珍",
+        "九曲惊神"
+      ],
+      "note": "在本模式的成长与平衡规则内解释。",
+      "source": "https://www.yysls.cn/news/update/20260924/40412_1314982.html",
+      "additional_source": "https://www.yysls.cn/news/update/20261106/40412_1318985.html"
+    },
+    {
+      "mode": "觉障林",
+      "kind": "模式奇术",
+      "examples": [
+        "无相有相",
+        "啸鸢弄影",
+        "诡影迷踪"
+      ],
+      "note": "九月版本在觉障林体验优化中单列，未纳入常规奇术目录数量。",
+      "source": "https://www.yysls.cn/news/update/20260924/40412_1314982.html"
+    },
+    {
+      "mode": "百业战",
+      "kind": "模式技艺",
+      "examples": [
+        "九曲惊神枪·绝",
+        "明川药典·绝",
+        "八方风雷枪·绝"
+      ],
+      "note": "专用团队玩法条目。",
+      "source": "https://www.yysls.cn/news/update/20260924/40412_1314982.html"
+    },
+    {
+      "mode": "百兵技",
+      "kind": "探索与兵器技艺",
+      "examples": [
+        "踏水绫音"
+      ],
+      "note": "舞绫鼓相关水上轻功，归入兵器探索技艺。",
+      "source": "https://news.17173.com/content/05292026/175603681.shtml"
+    },
+    {
+      "mode": "奇术分支与外观",
+      "kind": "分支或外观",
+      "examples": [
+        "阴阳迷踪步·影",
+        "灯宵浮锦"
+      ],
+      "note": "前者为招式分支，后者为千灯一月外观。",
+      "source": "https://www.yysls.cn/news/update/20261106/40412_1319024.html",
+      "additional_source": "https://www.yysls.cn/news/official/20261113/37780_1319525.html"
+    }
+  ]
+}

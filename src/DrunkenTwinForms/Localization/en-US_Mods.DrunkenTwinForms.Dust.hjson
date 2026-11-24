@@ -1,0 +1,46 @@
+Title: Jianghu Journal · Weapon Guide
+WorldStage: World stage {0}    Martial practice Lv. {1}
+SelectedWeapon: "{0} · Forging tier {1} (active {2}) · {3} damage"
+Preview: Weapon preview
+OwnedCopy: Copy {0}/{1} · Inventory slot {2}
+Basic: Left click  {0}
+Martial: Martial [{0}]  {1}
+Special: Special [{0}]  {1}
+Effect: "{0} · {1}  {2}"
+ActiveEffect: Active
+LockedEffect: Forging required
+UpgradeEffect: Unlocked by this upgrade
+Upgrade: Upgrade this weapon
+AnvilPrice:
+	'''
+	Forge to {0} at an Iron or Lead Anvil
+	{1}
+	'''
+HardAnvilPrice:
+	'''
+	Forge to {0} at a Mythril or Orichalcum Anvil
+	{1}
+	'''
+NeedOwnedWeapon: Place this weapon in your inventory to upgrade it.
+SyncingItem: Synchronizing this weapon. Please wait.
+ForgeAtCap: This weapon has reached the current world's forging tier.
+LegacyBookHint: This is an older martial arts book and can remain in your inventory or a chest as a keepsake. Hold the Jianghu Journal to browse all twelve weapons and forge them. Craft one at a Work Bench with any 8 Wood and 2 Cobwebs.
+WeaponTier: Forging tier · {0}
+CappedWeaponTier: Forging tier · {0} (active in this world · {1})
+ResultForged: The selected weapon was upgraded.
+ResultNeedMaterials: There are not enough materials in your inventory.
+ResultAtLimit: This weapon has reached the current world's forging tier.
+ResultNeedAnvil: Move closer to the required anvil.
+ResultNeedWeapon: Choose a weapon from your inventory again.
+ResultNeedBook: Hold the journal to upgrade a weapon.
+ResultSelectionChanged: The weapon or world stage changed. Check the selection and try again.
+ResultDuplicateRequest: This request was already processed or has expired. Check the selected weapon.
+Stage0: Starter
+Stage1: Evil Boss
+Stage2: Dungeon
+Stage3: Hardmode
+Stage4: First Mech
+Stage5: Three Mechs
+Stage6: Plantera
+Stage7: Golem
+Stage8: Moon Lord

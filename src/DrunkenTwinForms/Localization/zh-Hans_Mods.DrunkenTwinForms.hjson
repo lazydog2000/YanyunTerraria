@@ -1,0 +1,297 @@
+Items: {
+	KilnKnuckles: {
+		DisplayName: 樽拳
+		Tooltip: 肩撞命中后接酒，打出虎头四连击，末击射出虎头。
+	}
+
+	CrescentPair: {
+		DisplayName: 樽双刀
+		Tooltip: 普攻由大刀前手先斩、小刀后手反斩。X 命中挂蛇印，强化 C 冲向准星，冲斩或落点命中蛇印时引出双蛇追击。
+	}
+
+	SpringUmbrella: {
+		DisplayName: 尘伞
+		Tooltip: 左键掷出穿墙回旋伞，可完美接伞。掷伞穿过残影会共鸣。
+	}
+
+	CloudRopeDart: {
+		DisplayName: 尘绳镖
+		Tooltip: 先把小怪聚在面前，再沿一条线打击。
+	}
+
+	ThousandJinCharm: {
+		DisplayName: 千斤坠挂坠
+		Tooltip: 空中分开点按两次下键，向下坠击并震开附近敌人。
+	}
+
+	LinFan: {
+		DisplayName: 霖扇
+		Tooltip: 单点急救和沿途治疗。
+	}
+
+	LinUmbrella: {
+		DisplayName: 霖伞
+		Tooltip: 投出后随行，周期性治疗附近的队友。
+	}
+
+	YuFan: {
+		DisplayName: 玉扇
+		Tooltip: 直线穿透风刃与瞄准式追踪弹。
+	}
+
+	YuUmbrella: {
+		DisplayName: 玉伞
+		Tooltip: 投出后自动跟随并发射追踪伞弹。
+	}
+
+	YiFan: {
+		DisplayName: 翊扇
+		Tooltip: 以风托起自己，为队友铺设加速路线。
+	}
+
+	YiDrum: {
+		DisplayName: 翊鼓
+		Tooltip: 震开小怪，给队友加速转移。
+	}
+
+	HongSword: {
+		DisplayName: 虹剑
+		Tooltip: 点按特殊技，自动短蓄并按锁定的方向发出剑气。
+	}
+
+	HongSpear: {
+		DisplayName: 虹枪
+		Tooltip: 长刺控距，后撤时扫开近敌。
+	}
+
+	DustCodex: {
+		DisplayName: 江湖手札
+		Tooltip: 手持并使用，查看十二件武器的招式、强化效果和锻造材料。
+	}
+
+	Eonpour: {
+		DisplayName: 一醉千秋
+		Tooltip: 旧版藏书，可留在背包或箱子里收藏。
+	}
+
+	Skyspeak: {
+		DisplayName: 飞仙醉言
+		Tooltip: 旧版藏书，可留在背包或箱子里收藏。
+	}
+
+	SkyspeakI: {
+		DisplayName: 飞仙醉言·一重
+		Tooltip: 旧版藏书，可留在背包或箱子里收藏。
+	}
+
+	SkyspeakIII: {
+		DisplayName: 飞仙醉言·三重
+		Tooltip: 旧版藏书，可留在背包或箱子里收藏。
+	}
+
+	SkyspeakIV: {
+		DisplayName: 飞仙醉言·四重
+		Tooltip: 旧版藏书，可留在背包或箱子里收藏。
+	}
+
+	SkyspeakVI: {
+		DisplayName: 飞仙醉言·六重
+		Tooltip: 旧版藏书，可留在背包或箱子里收藏。
+	}
+}
+
+Projectiles: {
+	MartialTechnique.DisplayName: 武学招式
+	MartialTrail.DisplayName: 武学追击
+	MartialUmbrella.DisplayName: 离手伞
+	MartialSupportEffect.DisplayName: 武学效果
+	DustAfterimage.DisplayName: 尘伞残影
+	ZunTigerImpact.DisplayName: 虎头冲击
+	CrescentDiveImpact.DisplayName: 弧刀落点冲击
+	HeavyLandingImpact.DisplayName: 千斤坠落地
+	HongSwordWaveImpact.DisplayName: 虹剑气冲击
+	// ZunSnakeMarkVisual.DisplayName: Zun Snake Mark Visual
+	// ZunSnakeStrike.DisplayName: Zun Snake Strike
+}
+
+WeaponSkills: {
+	KilnKnuckles: {
+		Basic: 向前打出近身拳击。
+		Martial: 点按后向前肩撞。命中时准备下一次接酒。
+		Special: 喝酒后连拳。接酒就绪时打出四连击，虎头逐击变大，第四击向准星方向射出最大虎头。
+		Dungeon: 缩短喝酒起手。
+		Plantera: 强化连拳结束时，鹰隼自动补击。
+	}
+
+	CrescentPair: {
+		Basic: 前手大弯刀先斩，后手小弯刀反向跟斩。
+		Martial: 点按 X，前手上挑，后手自动下劈。任一段命中一名敌人即可挂蛇印并准备强化 C。
+		Special: 未接酒时自动饮酒、前冲并各挥一刀。接酒就绪时按 C 腾空冲向按下时的准星位置，路径或落点命中蛇印会让两条蛇从不同方向先后追击。
+		Dungeon: 普通接酒突斩的位移更远。
+		Plantera: 强化突进收招时向前发出一道弧形刀气。
+	}
+
+	SpringUmbrella: {
+		Basic: 掷出穿墙回旋伞。返手亮金时点按接伞，下一掷加快。
+		Martial: 旋扫身边的敌人。
+		Special: 掷伞并在折返点留下残影。后续真伞飞过残影时共鸣，伤及周围敌人。
+		Dungeon: 回程的扫击范围更宽。
+		Plantera: 释放残影时，自动扫击周围一次。
+	}
+
+	CloudRopeDart: {
+		Basic: 沿瞄准方向甩出绳镖。
+		Martial: 横扫前方一排敌人。
+		Special: 沿直线甩出绳镖再拉回，把前方的普通怪聚到面前。
+		Dungeon: 扩大聚怪范围。
+		Plantera: 拉拽后自动补一记横扫。
+	}
+
+	LinFan: {
+		Basic: 向前发出一枚扇风弹。
+		Martial: 对准队友点按进行急救，默认治疗自己。
+		Special: 扇出向前的治疗风，自己和沿途的队友各回复一次。
+		Dungeon: 急救能触及更远的队友。
+		Plantera: 治疗风给命中的受伤目标中血量比例最低的一位多补一次。
+	}
+
+	LinUmbrella: {
+		Basic: 用伞柄短打近敌。
+		Martial: 撑伞减轻接下来的一次受击。
+		Special: 投伞后自动跟随持伞人，周期性治疗伞周围的队友，也给自己少量回血。
+		Dungeon: 扩大伞的治疗范围。
+		Plantera: 自然收伞时，再治疗范围内血量比例最低的受伤目标一次。
+	}
+
+	YuFan: {
+		Basic: 朝准星发出扇风弹。
+		Martial: 发出一道直线穿透风刃。
+		Special: 发射数枚追踪弹，优先追向准星附近看得见的敌人。
+		Dungeon: 多发一枚追踪弹。
+		Plantera: 最后一枚追踪弹命中时溅射周围敌人。
+	}
+
+	YuUmbrella: {
+		Basic: 用伞柄短打近敌。
+		Martial: 朝瞄准方向扇形散射。
+		Special: 投伞后随行，自动向附近看得见的敌人发射追踪伞弹。
+		Dungeon: 发射间隔缩短。
+		Plantera: 自然收伞前，朝附近看得见的最近敌人齐射一次。
+	}
+
+	YiFan: {
+		Basic: 向前发出一枚扇风弹。
+		Martial: 用上升风托起自己。
+		Special: 铺下风道，队友经过时加速。
+		Dungeon: 风道更长。
+		Plantera: 走出风道后，仍可保持片刻加速。
+	}
+
+	YiDrum: {
+		Basic: 敲出短距离声波。
+		Martial: 以鼓震击退身边的普通怪。
+		Special: 让自己和附近队友立刻获得短暂加速。
+		Dungeon: 扩大鼓声范围。
+		Plantera: 加速期间第一次受击时减轻击退。
+	}
+
+	HongSword: {
+		Basic: 挥剑近身斩击。
+		Martial: 向斜上方挑斩。
+		Special: 朝准星点按，锁定按键时的方向。自动短蓄后，发出直线贯穿剑气。
+		Dungeon: 剑气飞得更远。
+		Plantera: 剑气远端的命中伤害更高。
+	}
+
+	HongSpear: {
+		Basic: 沿瞄准方向挺枪刺击。
+		Martial: 向前打出长刺。
+		Special: 后撤一步并横扫，推开面前的普通怪。
+		Dungeon: 后撤距离增加。
+		Plantera: 横扫后自动向前补一道枪风。
+	}
+}
+
+Keybinds: {
+	Martial.DisplayName: 武学技
+	Special.DisplayName: 特殊技
+	Parry.DisplayName: 卸势
+	TestItems.DisplayName: 发放十二件武器、手札和千斤坠挂坠（单人测试）
+}
+
+Hud: {
+	Controls: "[{0}] 武学技    [{1}] 特殊技    [{2}] 卸势"
+	Unbound: 未绑定
+	Parry: 卸势
+	LeftClick: 左键
+	UseWeapon: 普攻
+	DustCatch: 完美接伞
+	DustQuickThrow: 快掷就绪
+	Skill: "[{0}] {1}"
+	Cooldown: "[{0}] {1} · {2}秒"
+	Empowerment: "{0} · 接酒剩 {1}秒"
+
+	Skills: {
+		KilnKnuckles: {
+			Martial: 肩撞
+			Special: 喝酒连拳
+			Empowered: 虎头四连击
+		}
+
+		CrescentPair: {
+			Martial: 上挑落斩
+			Special: 喝酒突斩
+			Empowered: 腾空冲斩
+		}
+
+		SpringUmbrella: {
+			Martial: 旋伞扫击
+			Special: 掷伞留影
+		}
+
+		CloudRopeDart: {
+			Martial: 绳镖横扫
+			Special: 拽怪聚拢
+		}
+
+		LinFan: {
+			Martial: 指向急救
+			Special: 治疗风
+		}
+
+		LinUmbrella: {
+			Martial: 撑伞挡击
+			Special: 随行治疗伞
+		}
+
+		YuFan: {
+			Martial: 穿透风刃
+			Special: 追踪连射
+		}
+
+		YuUmbrella: {
+			Martial: 扇形散射
+			Special: 随行追踪伞
+		}
+
+		YiFan: {
+			Martial: 上升风
+			Special: 加速风道
+		}
+
+		YiDrum: {
+			Martial: 鼓震
+			Special: 范围加速
+		}
+
+		HongSword: {
+			Martial: 斜上挑斩
+			Special: 短蓄剑气
+		}
+
+		HongSpear: {
+			Martial: 长刺
+			Special: 后撤横扫
+		}
+	}
+}

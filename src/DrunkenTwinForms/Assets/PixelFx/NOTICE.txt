@@ -1,0 +1,16 @@
+These transparent sprite sheets are adapted from Patch's PixelFX at revision
+5294518ce7c72e48b6100a744596e0acf57f2826.
+https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f2826
+
+HeavyLanding uses the dust rings, cracks and debris of impacts/heavy-landing.
+CatchSpark uses the sparks and star of impacts/parry.
+Resonance uses the gathering motes and rings of arcane/mana-burst.
+HitSpark uses impacts/hit-spark and CriticalHit uses impacts/crit-hit.
+ThrustTip uses the tip of melee/thrust. HealRing uses holy/heal-aoe.
+IceLance uses the wake of ice/ice-lance. FeatherBurst uses holy/feather-burst.
+
+The palettes, timing, anchors and framing are adapted for Yanyun Martial Arts.
+The sheets use premultiplied alpha for Terraria's world drawing pass.
+Some of these effects and the PixelFX particle simulation adapt Hugo Duprez's
+open-source Sprite Fusion pixel art VFX under the MIT license.
+https://www.spritefusion.com/pixel-art-vfx

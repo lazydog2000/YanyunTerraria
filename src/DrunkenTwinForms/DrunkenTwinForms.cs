@@ -1,0 +1,40 @@
+using System.IO;
+using DrunkenTwinForms.Common;
+using Terraria.ModLoader;
+
+namespace DrunkenTwinForms;
+
+public sealed class DrunkenTwinForms : Mod
+{
+    public static ModKeybind MartialKey { get; private set; }
+    public static ModKeybind SpecialKey { get; private set; }
+    public static ModKeybind ParryKey { get; private set; }
+    public static ModKeybind TestItemsKey { get; private set; }
+
+    public override void Load()
+    {
+        MartialKey = KeybindLoader.RegisterKeybind(this, "Martial", "X");
+        SpecialKey = KeybindLoader.RegisterKeybind(this, "Special", "C");
+        ParryKey = KeybindLoader.RegisterKeybind(this, "Parry", "V");
+        TestItemsKey = KeybindLoader.RegisterKeybind(this, "TestItems", "F6");
+    }
+
+    public override void Unload()
+    {
+        MartialKey = null;
+        SpecialKey = null;
+        ParryKey = null;
+        TestItemsKey = null;
+    }
+
+    public override void HandlePacket(BinaryReader reader, int whoAmI)
+    {
+        byte opcode = reader.ReadByte();
+        if (opcode is >= 64 and <= 66)
+            DustTraining.Receive(opcode, reader, whoAmI);
+        else if (opcode is >= 80 and <= 95)
+            MartialCombatPlayer.Receive(opcode, reader, whoAmI);
+        else if (opcode is 96 or 97)
+            HeavyLandingPlayer.Receive(opcode, reader, whoAmI);
+    }
+}

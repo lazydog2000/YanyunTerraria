@@ -1,0 +1,11 @@
+.local/
+**/bin/
+**/obj/
+**/__pycache__/
+*.user
+*.suo
+# 本地历史归档包含测试世界、日志和构建产物
+/archive/project-history.zip
+/archive/verification-builds.zip
+# 私人开发笔记
+/灵感.txt

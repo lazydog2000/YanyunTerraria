@@ -1,0 +1,21 @@
+using System.Collections.Generic;
+using DrunkenTwinForms.Content.Items;
+using Terraria;
+using Terraria.Localization;
+using Terraria.ModLoader;
+
+namespace DrunkenTwinForms.Common;
+
+public sealed class WeaponControls : GlobalItem
+{
+    public override bool AppliesToEntity(Item entity, bool lateInstantiation) => entity.ModItem is MartialWeapon;
+
+    public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
+    {
+        var line = Language.GetTextValue("Mods.DrunkenTwinForms.Hud.Controls",
+            DrunkenHudSystem.Binding(global::DrunkenTwinForms.DrunkenTwinForms.MartialKey),
+            DrunkenHudSystem.Binding(global::DrunkenTwinForms.DrunkenTwinForms.SpecialKey),
+            DrunkenHudSystem.Binding(global::DrunkenTwinForms.DrunkenTwinForms.ParryKey));
+        tooltips.Add(new TooltipLine(Mod, "Controls", line));
+    }
+}
