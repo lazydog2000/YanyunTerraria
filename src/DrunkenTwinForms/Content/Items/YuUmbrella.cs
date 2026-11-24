@@ -1,4 +1,6 @@
+using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace DrunkenTwinForms.Content.Items;
 
@@ -12,6 +14,8 @@ public sealed class YuUmbrella : MartialWeapon
         Item.width = Item.height = 44;
         Item.damage = 15;
         Item.knockBack = 2.1f;
+        Item.DamageType = DamageClass.Magic;
+        Item.mana = 0;
     }
 
     public override void AddRecipes() => CreateRecipe()

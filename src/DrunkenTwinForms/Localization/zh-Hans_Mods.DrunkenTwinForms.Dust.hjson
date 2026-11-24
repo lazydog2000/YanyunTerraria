@@ -6,6 +6,7 @@ OwnedCopy: 第 {0}/{1} 件 · 背包第 {2} 格
 Basic: 左键  {0}
 Martial: 武学技 [{0}]  {1}
 Special: 特殊技 [{0}]  {1}
+FollowUp: 派生技 [{0}]  {1}
 Effect: "{0}档 · {1}  {2}"
 ActiveEffect: 已生效
 LockedEffect: 待锻造

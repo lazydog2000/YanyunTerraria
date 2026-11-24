@@ -25,7 +25,7 @@ public sealed class MartialUmbrella : ModProjectile
     private const float LinRadius = 155f;
     private const float LinDungeonRadius = 228f;
     private const float YuReach = 420f;
-    private const float YuFinaleReach = 310f;
+    private const int YuShotInterval = 42;
 
     private readonly HashSet<int> outboundHits = new();
     private readonly HashSet<int> returnHits = new();
@@ -49,6 +49,7 @@ public sealed class MartialUmbrella : ModProjectile
     private int Tier => (int)Projectile.ai[1] >> 4;
     private bool Dungeon => Tier >= DustTempering.DungeonTier;
     private bool Plantera => Tier >= DustTempering.PlanteraTier;
+    internal int TemperingTier => Tier;
     private float HealRadius => Dungeon ? LinDungeonRadius : LinRadius;
     private int DustOutboundTicks => Cast switch
     {
@@ -90,7 +91,8 @@ public sealed class MartialUmbrella : ModProjectile
         if ((uint)index >= Main.maxProjectiles || Main.projectile[index].ModProjectile is not MartialUmbrella next)
             return false;
 
-        combat.DeployedUmbrella?.Projectile.Kill();
+        MartialUmbrella replaced = combat.DeployedUmbrella;
+        replaced?.Projectile.Kill();
         next.attack = attack;
         if (kind == MartialUmbrellaKind.Dust)
         {
@@ -101,6 +103,8 @@ public sealed class MartialUmbrella : ModProjectile
         }
         next.observed = true;
         combat.ObserveUmbrella(next);
+        if (kind == MartialUmbrellaKind.Yu)
+            owner.GetModPlayer<YuUmbrellaPlayer>().OnUmbrellaDeployed(next);
         return true;
     }
 
@@ -150,6 +154,8 @@ public sealed class MartialUmbrella : ModProjectile
             FollowOwner(owner);
             if (authority)
                 UpdateHover(owner);
+            if (Kind == MartialUmbrellaKind.Yu)
+                Projectile.timeLeft = 2;
         }
 
         if (!Projectile.active)
@@ -237,12 +243,10 @@ public sealed class MartialUmbrella : ModProjectile
 
     private void UpdateHover(Player owner)
     {
-        if (age >= HoverDuration)
+        if (Kind == MartialUmbrellaKind.Lin && age >= HoverDuration)
         {
             if (Plantera && Kind == MartialUmbrellaKind.Lin)
                 MartialCombatMath.MostWounded(owner, Projectile.Center, HealRadius)?.GetModPlayer<MartialCombatPlayer>().Heal(32);
-            else if (Plantera && Kind == MartialUmbrellaKind.Yu)
-                FireYu(owner, finale: true);
 
             Projectile.Kill();
             return;
@@ -256,29 +260,40 @@ public sealed class MartialUmbrella : ModProjectile
                     ally.GetModPlayer<MartialCombatPlayer>().Heal(ally == owner ? 9 : 14);
             }
         }
-        else if (Kind == MartialUmbrellaKind.Yu && age % (Dungeon ? 29 : 42) == 0)
-            FireYu(owner, finale: false);
+        else if (Kind == MartialUmbrellaKind.Yu && age % YuShotInterval == 0)
+            FireYu(owner);
     }
 
-    private void FireYu(Player owner, bool finale)
+    private void FireYu(Player owner)
     {
         Vector2 center = Projectile.Center;
-        NPC target = MartialCombatMath.NearestEnemy(center, finale ? YuFinaleReach : YuReach, center);
+        NPC target = MartialCombatMath.NearestEnemy(center, YuReach, center);
         if (target == null)
             return;
 
         IEntitySource source = Projectile.GetSource_FromAI();
         Vector2 direction = (target.Center - center).SafeNormalize(Vector2.UnitX * owner.direction);
-        int spread = finale ? 2 : 0;
-        for (int i = -spread; i <= spread; i++)
-            MartialSupportEffect.Spawn(source, owner, MartialSupportEffectKind.YuUmbrellaHomingBolt, center,
-                direction.RotatedBy(i * .17f) * 16f, attack, target.whoAmI + 1);
+        YuUmbrellaAttack.SpawnHoverBolt(source, owner, center, direction * 16f, attack, target);
     }
 
     public override void OnKill(int timeLeft)
     {
         if (observed && (uint)OwnerId < Main.maxPlayers)
+        {
             Main.player[OwnerId].GetModPlayer<MartialCombatPlayer>().ClearUmbrella(this);
+            if (Kind == MartialUmbrellaKind.Yu)
+                Main.player[OwnerId].GetModPlayer<YuUmbrellaPlayer>().OnUmbrellaRemoved(this);
+        }
+    }
+
+    internal void CloseForBlossomExhaustion()
+    {
+        if (!MartialCombatMath.Authority || Kind != MartialUmbrellaKind.Yu
+            || (uint)OwnerId >= Main.maxPlayers)
+            return;
+
+        Main.player[OwnerId].GetModPlayer<YuUmbrellaPlayer>().CompleteNaturalReturn(this);
+        Projectile.Kill();
     }
 
     public override void SendExtraAI(BinaryWriter writer)

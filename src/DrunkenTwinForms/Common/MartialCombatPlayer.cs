@@ -4,6 +4,7 @@ using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -12,7 +13,7 @@ namespace DrunkenTwinForms.Common;
 
 public sealed class MartialCombatPlayer : ModPlayer
 {
-    private enum Action : byte { Primary, Martial, Special, Parry }
+    private enum Action : byte { Primary, Martial, Special, Parry, FollowUp }
 
     private const byte Request = 80;
     private const byte State = 81;
@@ -22,6 +23,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     private const byte WindHaste = 85;
     private const byte DustCatch = 86;
     private const byte MovementPosition = 87;
+    private const byte YuMana = 88;
     private const byte ParryDefense = 1;
     private const byte UmbrellaDefense = 2;
     private const byte DrumDefense = 4;
@@ -61,6 +63,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     public int ZunEmpowerTicks { get; private set; }
     public int ParryWindowTicks { get; private set; }
     public int ShieldTicks { get; private set; }
+    public int YuInvulnerabilityTicks { get; private set; }
     public int WindHasteTicks { get; private set; }
     public int DrumHasteTicks { get; private set; }
     public bool DrumKnockbackReady { get; private set; }
@@ -96,6 +99,11 @@ public sealed class MartialCombatPlayer : ModPlayer
     public bool TryUseMartial(Vector2 aim) => Submit(Action.Martial, aim);
     public bool TryUseSpecial(Vector2 aim) => Submit(Action.Special, aim);
     public bool TryUseParry(Vector2 aim) => Submit(Action.Parry, aim);
+    public bool TryUseYuFollowUp(Vector2 aim) => Submit(Action.FollowUp, aim);
+
+    internal bool CanUseYuFollowUpAt(Vector2 worldTarget) => !Player.mouseInterface && !Main.mapFullscreen
+        && CanAct() && IsReady(Action.FollowUp) && MartialCombatMath.Finite(worldTarget)
+        && YuFanCombat.CanFollowUp(Player, worldTarget);
 
     public override bool PreItemCheck()
     {
@@ -154,6 +162,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         ZunEmpowerTicks = Math.Max(0, ZunEmpowerTicks - 1);
         ParryWindowTicks = Math.Max(0, ParryWindowTicks - 1);
         ShieldTicks = Math.Max(0, ShieldTicks - 1);
+        YuInvulnerabilityTicks = Math.Max(0, YuInvulnerabilityTicks - 1);
         WindHasteTicks = Math.Max(0, WindHasteTicks - 1);
         DrumHasteTicks = Math.Max(0, DrumHasteTicks - 1);
         DustQuickThrowTicks = Math.Max(0, DustQuickThrowTicks - 1);
@@ -174,6 +183,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     public override void UpdateDead()
     {
         ZunEmpowerTicks = ShieldTicks = ParryWindowTicks = WindHasteTicks = DrumHasteTicks = 0;
+        YuInvulnerabilityTicks = 0;
         DustQuickThrowTicks = 0;
         DustQuickThrowQueued = false;
         primaryInputHeld = false;
@@ -198,6 +208,9 @@ public sealed class MartialCombatPlayer : ModPlayer
         Player.accRunSpeed *= speed;
         Player.runAcceleration *= speed;
     }
+
+    public override bool ImmuneTo(PlayerDeathReason damageSource, int cooldownCounter, bool dodgeable)
+        => YuInvulnerabilityTicks > 0;
 
     public override void ModifyHurt(ref Player.HurtModifiers modifiers)
     {
@@ -253,7 +266,8 @@ public sealed class MartialCombatPlayer : ModPlayer
             value--;
     }
 
-    private bool CanAct() => Player.active && !Player.dead && !Player.ghost && !Player.noItems && !Player.CCed && Held != null;
+    private bool CanAct() => Player.active && !Player.dead && !Player.ghost && !Player.noItems && !Player.CCed
+        && Held != null && Player.GetModPlayer<YuUmbrellaPlayer>().AllowsCombatWithHeldItem(Player.HeldItem);
 
     private int DustFlightCooldown(MartialWeaponKind kind) => kind == MartialWeaponKind.DustUmbrella
         && DeployedUmbrella is { Kind: MartialUmbrellaKind.Dust } active ? Math.Max(1, active.EstimatedReturnTicks) : 0;
@@ -264,6 +278,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         Action.Martial => MartialCooldownTicks == 0,
         Action.Special => SpecialCooldownTicks == 0,
         Action.Parry => parryCooldown == 0,
+        Action.FollowUp => Held?.Kind == MartialWeaponKind.YuFan && actionTicks == 0,
         _ => false
     };
 
@@ -275,6 +290,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         if (MartialCombatMath.Authority)
             return Accept(action, aim);
         if (Player.whoAmI != Main.myPlayer)
+            return false;
+        if (action == Action.FollowUp && !CanUseYuFollowUpAt(Player.MountedCenter + aim))
             return false;
 
         // Terraria's controls packet carries the selected slot. Send it before the action when the player has just switched.
@@ -368,6 +385,9 @@ public sealed class MartialCombatPlayer : ModPlayer
         }
 
         MartialWeaponKind weapon = Held.Kind;
+        if (action != Action.Parry && weapon is (MartialWeaponKind.YuFan or MartialWeaponKind.YuUmbrella))
+            return AcceptYu(action, direction, worldTarget, weapon);
+
         bool empowered = action == Action.Special && ZunEmpowerTicks > 0
             && weapon is MartialWeaponKind.ZunKnuckles or MartialWeaponKind.ZunBlades;
         MartialTechniqueKind kind = action switch
@@ -407,6 +427,35 @@ public sealed class MartialCombatPlayer : ModPlayer
                 break;
         }
 
+        SendState();
+        return true;
+    }
+
+    private bool AcceptYu(Action action, Vector2 direction, Vector2 worldTarget, MartialWeaponKind weapon)
+    {
+        YuMove move = action switch
+        {
+            Action.Primary => YuMove.Primary,
+            Action.Martial => YuMove.Martial,
+            Action.Special => YuMove.Special,
+            _ => YuMove.FollowUp
+        };
+        MartialAttack attack = MartialAttack.From(Player);
+        int lockTicks;
+        bool started = weapon == MartialWeaponKind.YuFan
+            ? YuFanCombat.TryCast(Player, move, direction, worldTarget, attack, out lockTicks)
+            : YuUmbrellaCombat.TryCast(Player, move, direction, worldTarget, attack, out lockTicks);
+        if (!started)
+            return false;
+
+        actionTicks = lockTicks;
+        if (weapon == MartialWeaponKind.YuFan)
+        {
+            if (action == Action.Martial)
+                martialCooldowns[(int)weapon] = 180;
+            else if (action == Action.Special)
+                specialCooldowns[(int)weapon] = 240;
+        }
         SendState();
         return true;
     }
@@ -489,6 +538,14 @@ public sealed class MartialCombatPlayer : ModPlayer
     internal void GrantShield()
     {
         ShieldTicks = 300;
+        SendState();
+    }
+
+    internal void GrantYuInvulnerability(int ticks)
+    {
+        if (ticks <= YuInvulnerabilityTicks)
+            return;
+        YuInvulnerabilityTicks = ticks;
         SendState();
     }
 
@@ -623,11 +680,24 @@ public sealed class MartialCombatPlayer : ModPlayer
             Player.HealEffect(restored, broadcast: false);
     }
 
-    private bool HasRemoteClient() => Main.netMode == NetmodeID.Server
+    internal bool HasRemoteClient() => Main.netMode == NetmodeID.Server
         && (uint)Player.whoAmI < Main.maxPlayers
         && Netplay.Clients != null
         && Netplay.Clients[Player.whoAmI] is { State: >= 10, Socket: not null } client
         && client.IsConnected();
+
+    internal void SyncYuMana(int restored, bool spent)
+    {
+        if (!HasRemoteClient())
+            return;
+
+        ModPacket packet = Mod.GetPacket();
+        packet.Write(YuMana);
+        packet.Write((ushort)Player.statMana);
+        packet.Write((ushort)restored);
+        packet.Write(spent);
+        packet.Send(Player.whoAmI);
+    }
 
     private void SendState()
     {
@@ -641,6 +711,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         packet.Write((ushort)ZunEmpowerTicks);
         packet.Write((ushort)ParryWindowTicks);
         packet.Write((ushort)ShieldTicks);
+        packet.Write((ushort)YuInvulnerabilityTicks);
         packet.Write((ushort)DrumHasteTicks);
         packet.Write(DrumKnockbackReady);
         packet.Write((ushort)DustQuickThrowTicks);
@@ -659,6 +730,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         ZunEmpowerTicks = reader.ReadUInt16();
         ParryWindowTicks = reader.ReadUInt16();
         ShieldTicks = reader.ReadUInt16();
+        YuInvulnerabilityTicks = reader.ReadUInt16();
         DrumHasteTicks = reader.ReadUInt16();
         DrumKnockbackReady = reader.ReadBoolean();
         DustQuickThrowTicks = reader.ReadUInt16();
@@ -680,7 +752,7 @@ public sealed class MartialCombatPlayer : ModPlayer
                 int itemType = reader.ReadInt32();
                 bool worldAim = reader.ReadBoolean();
                 Vector2 aim = reader.ReadVector2();
-                if (action <= Action.Parry && slot < 59 && MartialCombatMath.Finite(aim))
+                if (action <= Action.FollowUp && slot < 59 && MartialCombatMath.Finite(aim))
                     Main.QueueMainThreadAction(() => Main.player[sender].GetModPlayer<MartialCombatPlayer>()
                         .ReceiveRequest(action, slot, itemType, aim, worldAim));
             }
@@ -738,6 +810,13 @@ public sealed class MartialCombatPlayer : ModPlayer
                 break;
             case WindHaste:
                 local.WindHasteTicks = reader.ReadUInt16();
+                break;
+            case YuMana:
+                int mana = reader.ReadUInt16();
+                int restoredMana = reader.ReadUInt16();
+                bool spent = reader.ReadBoolean();
+                if (MartialCombatMath.Available(local.Player))
+                    YuCasting.ApplyManaUpdate(local.Player, mana, restoredMana, spent);
                 break;
         }
     }

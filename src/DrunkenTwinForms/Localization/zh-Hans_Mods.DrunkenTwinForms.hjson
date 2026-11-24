@@ -36,17 +36,17 @@ Items: {
 
 	YuFan: {
 		DisplayName: 玉扇
-		Tooltip: 直线穿透风刃与瞄准式追踪弹。
+		Tooltip: 挥风挂滞骨，右键追击带有滞骨或浮空的敌人。
 	}
 
 	YuUmbrella: {
 		DisplayName: 玉伞
-		Tooltip: 投出后自动跟随并发射追踪伞弹。
+		Tooltip: 射击命中攒繁花，挂伞消耗繁花并自动射击。
 	}
 
 	YiFan: {
 		DisplayName: 翊扇
-		Tooltip: 以风托起自己，为队友铺设加速路线。
+		Tooltip: 乘风升空并击飞附近小怪，为队友铺设加速路线。
 	}
 
 	YiDrum: {
@@ -110,9 +110,39 @@ Projectiles: {
 	CrescentDiveImpact.DisplayName: 弧刀落点冲击
 	HeavyLandingImpact.DisplayName: 千斤坠落地
 	HongSwordWaveImpact.DisplayName: 虹剑气冲击
+	YuFanTechnique.DisplayName: 玉扇招式
+	YuFanGust.DisplayName: 玉扇龙卷
+	YuFanWindWall.DisplayName: 玉扇风墙
+	YuFanWindBlade.DisplayName: 玉扇风刃
+	YuFanPellet.DisplayName: 追击气弹
+	YuUmbrellaAttack.DisplayName: 玉伞粉弹
 	// ZunSnakeMarkVisual.DisplayName: Zun Snake Mark Visual
 	// ZunSnakeStrike.DisplayName: Zun Snake Strike
 }
+
+Buffs: {
+	YuBoneBuff: {
+		DisplayName: 滞骨
+		Description: 更容易受到弹道伤害，可被玉扇追击。世花档施加的滞骨提高受到的各类伤害。
+	}
+
+	YuAirborneBuff: {
+		DisplayName: 浮空
+		Description: 更容易受到弹道伤害，可被玉扇追击。
+	}
+
+	YuChainBuff: {
+		DisplayName: 连中
+		Description: 更容易受到弹道伤害。玉伞射击命中时多回复繁花。
+	}
+
+	YuSilenceBuff: {
+		DisplayName: 沉默
+		Description: 暂时无法发出可被风墙拦截的敌对弹。
+	}
+}
+
+DamageClasses.YuBallisticDamage.DisplayName: 弹道伤害
 
 WeaponSkills: {
 	KilnKnuckles: {
@@ -164,24 +194,27 @@ WeaponSkills: {
 	}
 
 	YuFan: {
-		Basic: 朝准星发出扇风弹。
-		Martial: 发出一道直线穿透风刃。
-		Special: 发射数枚追踪弹，优先追向准星附近看得见的敌人。
-		Dungeon: 多发一枚追踪弹。
-		Plantera: 最后一枚追踪弹命中时溅射周围敌人。
+		Basic: 短蓄后耗魔放出龙卷，打伤沿途敌人并施加滞骨。
+		Martial: 展开拦截敌对飞弹的风墙，并发出附加滞骨的快风刃。
+		Special: 朝准星冲刺，对路径上的敌人施加滞骨和沉默。
+		FollowUp: 耗魔追向准星附近或最近的可见浮空、滞骨目标，近身期间无敌并打出弹道伤害。
+		Dungeon: 风刃可向至多三个敌人发射，派生耗魔减少。
+		Hardmode: 风刃追踪敌人，派生命中时再发出气弹。
+		Plantera: X、C 后短暂无敌并回魔。派生免魔并可同时击中至多十名带标敌人，滞骨提高各类伤害。
 	}
 
 	YuUmbrella: {
-		Basic: 用伞柄短打近敌。
-		Martial: 朝瞄准方向扇形散射。
-		Special: 投伞后随行，自动向附近看得见的敌人发射追踪伞弹。
-		Dungeon: 发射间隔缩短。
-		Plantera: 自然收伞前，朝附近看得见的最近敌人齐射一次。
+		Basic: 短蓄耗魔腾空，再向准星连发粉弹。命中回复繁花。
+		Martial: 耗魔发粉炮，命中溅射并挂连中，回复大量繁花。连中可提高弹道伤害和伞弹回花。
+		Special: 耗魔挂伞，持续消耗繁花随行射击，耗尽后收回。挂伞期间持扇或铜短剑。
+		Dungeon: 普攻降耗并跳得更高。粉炮扩大范围，命中后短暂无敌。
+		Hardmode: 挂伞后可以切换任意武器，自然收伞时回持玉伞。
+		Plantera: X 释放多枚追踪粉炮，挂伞弹命中时回复魔力和生命。
 	}
 
 	YiFan: {
 		Basic: 向前发出一枚扇风弹。
-		Martial: 用上升风托起自己。
+		Martial: 用上升风托起自己，击飞近处可控制的普通敌人并施加浮空，可供玉扇追击。
 		Special: 铺下风道，队友经过时加速。
 		Dungeon: 风道更长。
 		Plantera: 走出风道后，仍可保持片刻加速。
@@ -224,7 +257,13 @@ Hud: {
 	Unbound: 未绑定
 	Parry: 卸势
 	LeftClick: 左键
+	RightClick: 右键
+	AlternateUse: 副手操作
 	UseWeapon: 普攻
+	YuFollowUp: 浮空追击
+	FollowUpControl: "[{0}] 追击浮空或滞骨目标"
+	Blossom: 繁花 {0}/{1}
+	BorrowedShortsword: 挂伞期间持铜短剑
 	DustCatch: 完美接伞
 	DustQuickThrow: 快掷就绪
 	Skill: "[{0}] {1}"
@@ -265,13 +304,13 @@ Hud: {
 		}
 
 		YuFan: {
-			Martial: 穿透风刃
-			Special: 追踪连射
+			Martial: 风墙与风刃
+			Special: 沉默冲刺
 		}
 
 		YuUmbrella: {
-			Martial: 扇形散射
-			Special: 随行追踪伞
+			Martial: 连中粉炮
+			Special: 繁花挂伞
 		}
 
 		YiFan: {

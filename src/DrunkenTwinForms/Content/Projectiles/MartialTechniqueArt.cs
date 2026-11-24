@@ -17,7 +17,6 @@ public sealed partial class MartialTechnique
 {
     private static readonly Color ZunGold = new(255, 179, 97);
     private static readonly Color LinGreen = new(145, 244, 190);
-    private static readonly Color YuBlue = new(131, 208, 255);
     private static readonly Color YiAmber = new(255, 200, 115);
     private static readonly Color HongRed = new(255, 104, 99);
 
@@ -28,7 +27,6 @@ public sealed partial class MartialTechnique
     private Color Glow => Kind switch
     {
         LinFanBasic or LinFanMartial or LinFanSpecial or LinUmbrellaBasic or LinUmbrellaMartial or LinUmbrellaSpecial => LinGreen,
-        YuFanBasic or YuFanMartial or YuFanSpecial or YuUmbrellaBasic or YuUmbrellaMartial or YuUmbrellaSpecial => YuBlue,
         YiFanBasic or YiFanMartial or YiFanSpecial or YiDrumBasic or YiDrumMartial or YiDrumSpecial => YiAmber,
         HongSwordBasic or HongSwordMartial or HongSwordSpecial or HongSpearBasic or HongSpearMartial or HongSpearSpecial => HongRed,
         DustDartMartial or DustDartSpecial => DustArt.Violet,
@@ -468,8 +466,6 @@ public sealed partial class MartialTechnique
         DustUmbrellaBasic or DustUmbrellaSpecial => ModContent.ItemType<SpringUmbrella>(),
         LinFanBasic or LinFanMartial or LinFanSpecial => ModContent.ItemType<LinFan>(),
         LinUmbrellaBasic or LinUmbrellaMartial or LinUmbrellaSpecial => ModContent.ItemType<LinUmbrella>(),
-        YuFanBasic or YuFanMartial or YuFanSpecial => ModContent.ItemType<YuFan>(),
-        YuUmbrellaBasic or YuUmbrellaMartial or YuUmbrellaSpecial => ModContent.ItemType<YuUmbrella>(),
         YiFanBasic or YiFanMartial or YiFanSpecial => ModContent.ItemType<YiFan>(),
         YiDrumBasic or YiDrumMartial or YiDrumSpecial => ModContent.ItemType<YiDrum>(),
         HongSwordBasic or HongSwordMartial or HongSwordSpecial => ModContent.ItemType<HongSword>(),

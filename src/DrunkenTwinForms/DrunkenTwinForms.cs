@@ -36,5 +36,7 @@ public sealed class DrunkenTwinForms : Mod
             MartialCombatPlayer.Receive(opcode, reader, whoAmI);
         else if (opcode is 96 or 97)
             HeavyLandingPlayer.Receive(opcode, reader, whoAmI);
+        else if (opcode == 98)
+            YuUmbrellaPlayer.Receive(reader, whoAmI);
     }
 }

@@ -103,7 +103,9 @@ public sealed class DustJournalSystem : ModSystem
         private ModItem[] weapons;
         private CenteredTextPanel[] choices;
         private UIPanel panel;
-        private UIText world, name, copy, basic, martial, special, dungeon, plantera, price, status;
+        private UIText world, name, copy, basic, martial, special, followUp, dungeon, hardmode, plantera, price, status;
+        private UIList skills;
+        private bool? showsFollowUp, showsHardmode;
         private CenteredTextPanel forge, previousCopy, nextCopy;
         private int selectedIndex, selectedSlot = -1, matchingCount;
         private bool canForge;
@@ -167,12 +169,14 @@ public sealed class DustJournalSystem : ModSystem
             copy = Label(details, "", .80f, 76, 92);
             copy.TextColor = DimText;
 
-            UIList skills = ScrollList(details, 124, -110, 5);
-            basic = SkillRow(skills, 42);
-            martial = SkillRow(skills, 41);
-            special = SkillRow(skills, 49);
-            dungeon = SkillRow(skills, 44);
-            plantera = SkillRow(skills, 50);
+            skills = ScrollList(details, 124, -110, 5);
+            basic = SkillRow(42);
+            martial = SkillRow(41);
+            special = SkillRow(49);
+            followUp = SkillRow(46);
+            dungeon = SkillRow(44);
+            hardmode = SkillRow(44);
+            plantera = SkillRow(50);
 
             price = Label(details, "", .78f, 0, -100, bottom: true, wrap: true);
             price.TextColor = Gold;
@@ -283,13 +287,20 @@ public sealed class DustJournalSystem : ModSystem
 
             string keyX = DrunkenHudSystem.Binding(GameMod.MartialKey);
             string keyC = DrunkenHudSystem.Binding(GameMod.SpecialKey);
+            bool hasFollowUp = weapon is YuFan;
+            bool hasHardmode = weapon is YuFan or YuUmbrella;
+            UpdateSkillRows(hasFollowUp, hasHardmode);
             basic.SetText(T("Basic", Skill(weapon.Name, "Basic")));
             martial.SetText(T("Martial", keyX, Skill(weapon.Name, "Martial")));
             special.SetText(T("Special", keyC, Skill(weapon.Name, "Special")));
+            if (hasFollowUp)
+                followUp.SetText(T("FollowUp", DrunkenHudSystem.AltUseBinding(), Skill(weapon.Name, "FollowUp")));
             int effective = DustTempering.EffectiveTier(item);
             canForge = item != null && instanceId != Guid.Empty && tier < stage;
             int previewTier = canForge ? stage : 0;
             SetEffect(dungeon, weapon, "Dungeon", DustTempering.DungeonTier, effective, previewTier);
+            if (hasHardmode)
+                SetEffect(hardmode, weapon, "Hardmode", DustTempering.HardmodeTier, effective, previewTier);
             SetEffect(plantera, weapon, "Plantera", DustTempering.PlanteraTier, effective, previewTier);
 
             forge.BackgroundColor = canForge ? Selected : Muted;
@@ -309,6 +320,23 @@ public sealed class DustJournalSystem : ModSystem
             label.TextColor = active ? Gold : DimText;
         }
 
+        private void UpdateSkillRows(bool hasFollowUp, bool hasHardmode)
+        {
+            if (showsFollowUp == hasFollowUp && showsHardmode == hasHardmode)
+                return;
+
+            showsFollowUp = hasFollowUp;
+            showsHardmode = hasHardmode;
+            skills.Clear();
+            skills.AddRange(new[] { basic.Parent, martial.Parent, special.Parent });
+            if (hasFollowUp)
+                skills.Add(followUp.Parent);
+            skills.Add(dungeon.Parent);
+            if (hasHardmode)
+                skills.Add(hardmode.Parent);
+            skills.Add(plantera.Parent);
+        }
+
         private static UIList ScrollList(UIElement parent, int y, int bottom, int spacing)
         {
             var list = new UIList { ListPadding = spacing, ManualSortMethod = _ => { } };
@@ -324,14 +352,12 @@ public sealed class DustJournalSystem : ModSystem
             return list;
         }
 
-        private static UIText SkillRow(UIList list, int height)
+        private static UIText SkillRow(int height)
         {
             UIElement row = new();
             row.Width.Set(0, 1);
             row.Height.Set(height, 0);
-            var label = Label(row, "", .82f, 0, 0, wrap: true);
-            list.Add(row);
-            return label;
+            return Label(row, "", .82f, 0, 0, wrap: true);
         }
 
         private static UIText Label(UIElement parent, string text, float scale, int x, int y,

@@ -1,0 +1,128 @@
+using System;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.ModLoader;
+using DrunkenTwinForms.Content.Projectiles;
+
+namespace DrunkenTwinForms.Common;
+
+internal static class YuUmbrellaCombat
+{
+    private const int PrimaryMana = 8;
+    private const int MartialMana = 24;
+    private const int SpecialMana = 14;
+    private const int SpecialBlossomCost = 35;
+
+    internal static bool TryCast(Player owner, YuMove move, Vector2 direction, Vector2 target,
+        MartialAttack attack, out int lockTicks)
+    {
+        lockTicks = 0;
+        if (!MartialCombatMath.Authority || !MartialCombatMath.Available(owner)
+            || owner.HeldItem.ModItem is not Content.Items.YuUmbrella || attack.Damage <= 0)
+            return false;
+
+        YuUmbrellaPlayer state = owner.GetModPlayer<YuUmbrellaPlayer>();
+        if (state.HasDeployedUmbrella && state.UsingBorrowedShortsword && move != YuMove.Primary)
+            return false;
+        direction = direction.SafeNormalize(Vector2.UnitX * owner.direction);
+        IEntitySource source = owner.GetSource_ItemUse(owner.HeldItem);
+
+        if (move == YuMove.Primary && state.HasDeployedUmbrella && state.UsingBorrowedShortsword)
+        {
+            Item copperSword = new();
+            copperSword.SetDefaults(Terraria.ID.ItemID.CopperShortsword);
+            MartialAttack borrowedAttack = new(owner.GetWeaponDamage(copperSword),
+                owner.GetWeaponKnockback(copperSword, copperSword.knockBack),
+                owner.GetWeaponCrit(copperSword), 0);
+            if (borrowedAttack.Damage <= 0)
+                return false;
+
+            if (!YuUmbrellaAttack.Spawn(source, owner, YuUmbrellaAttackKind.ProxyStab,
+                owner.MountedCenter, direction * 11f, borrowedAttack, power: 1f))
+                return false;
+
+            lockTicks = YuUmbrellaAttack.ProxyStabTicks;
+            owner.itemTime = Math.Max(owner.itemTime, lockTicks);
+            owner.itemAnimation = Math.Max(owner.itemAnimation, lockTicks);
+            return true;
+        }
+
+        switch (move)
+        {
+            case YuMove.Primary:
+                int primaryMana = attack.Dungeon ? PrimaryMana / 2 : PrimaryMana;
+                int paidForPrimary = YuCasting.ManaCost(owner, primaryMana);
+                if (!YuCasting.Pay(owner, primaryMana))
+                    return false;
+                if (!YuUmbrellaAttack.Spawn(source, owner, YuUmbrellaAttackKind.PrimaryCharge,
+                    owner.MountedCenter, direction, attack, power: 0f))
+                {
+                    YuCasting.Restore(owner, paidForPrimary);
+                    return false;
+                }
+                lockTicks = YuUmbrellaAttack.PrimaryWindupTicks + YuUmbrellaAttack.PrimaryShots * 2;
+                return true;
+
+            case YuMove.Martial:
+                int paidForMartial = YuCasting.ManaCost(owner, MartialMana);
+                if (!YuCasting.Pay(owner, MartialMana))
+                    return false;
+                bool spawned = false;
+                uint castId = unchecked((uint)Main.GameUpdateCount);
+                if (attack.Plantera)
+                {
+                    NPC first = MartialCombatMath.NearestEnemy(owner.MountedCenter, 650f, target, 300f)
+                        ?? MartialCombatMath.NearestEnemy(owner.MountedCenter, 560f, owner.MountedCenter);
+                    for (int shot = 0; shot < 3; shot++)
+                    {
+                        Vector2 shotDirection = direction.RotatedBy((shot - 1) * .12f);
+                        NPC aim = shot == 0 ? first
+                            : MartialCombatMath.NearestEnemy(owner.MountedCenter, 650f, target, 360f)
+                                ?? first;
+                        spawned |= YuUmbrellaAttack.Spawn(source, owner, YuUmbrellaAttackKind.Cannon,
+                            owner.MountedCenter, shotDirection * 12f, attack, power: .38f,
+                            targetNpc: aim, castId: castId, blastRadius: attack.Dungeon ? 118f : 78f);
+                    }
+                }
+                else
+                {
+                    spawned = YuUmbrellaAttack.Spawn(source, owner, YuUmbrellaAttackKind.Cannon,
+                        owner.MountedCenter, direction * 13f, attack, power: 1f,
+                        targetNpc: null, castId: castId, blastRadius: attack.Dungeon ? 118f : 78f);
+                }
+                if (!spawned)
+                {
+                    YuCasting.Restore(owner, paidForMartial);
+                    return false;
+                }
+                lockTicks = 12;
+                return true;
+
+            case YuMove.Special:
+                if (state.HasDeployedUmbrella || state.Blossom < SpecialBlossomCost
+                    || !YuCasting.CanPay(owner, SpecialMana))
+                    return false;
+                int specialMana = YuCasting.ManaCost(owner, SpecialMana);
+                if (!YuCasting.Pay(owner, SpecialMana))
+                    return false;
+                if (!state.SpendBlossom(SpecialBlossomCost))
+                {
+                    YuCasting.Restore(owner, specialMana);
+                    return false;
+                }
+                lockTicks = 14;
+                if (!MartialUmbrella.Deploy(source, owner, owner.MountedCenter, direction,
+                    MartialUmbrellaKind.Yu, attack))
+                {
+                    YuCasting.Restore(owner, specialMana);
+                    state.AddBlossom(SpecialBlossomCost);
+                    return false;
+                }
+                return true;
+
+            default:
+                return false;
+        }
+    }
+}

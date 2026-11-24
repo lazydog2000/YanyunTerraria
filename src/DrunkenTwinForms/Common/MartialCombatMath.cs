@@ -10,6 +10,7 @@ namespace DrunkenTwinForms.Common;
 internal readonly record struct MartialAttack(int Damage, float Knockback, int Crit, int Tier)
 {
     internal bool Dungeon => Tier >= DustTempering.DungeonTier;
+    internal bool Hardmode => Tier >= DustTempering.HardmodeTier;
     internal bool Plantera => Tier >= DustTempering.PlanteraTier;
 
     internal static MartialAttack From(Player player)
@@ -53,7 +54,8 @@ internal static class MartialCombatMath
     internal static NPC Root(NPC npc) => (uint)npc.realLife < Main.maxNPCs && Main.npc[npc.realLife].active
         ? Main.npc[npc.realLife] : npc;
 
-    internal static bool Strike(Player owner, NPC npc, Vector2 origin, MartialAttack attack, float power, float knockback)
+    internal static bool Strike(Player owner, NPC npc, Vector2 origin, MartialAttack attack, float power,
+        float knockback, bool ballistic = false)
     {
         if (!Authority || !Available(owner) || !CanStrike(npc) || attack.Damage <= 0)
             return false;
@@ -67,7 +69,7 @@ internal static class MartialCombatMath
         if (root != npc)
             root.PlayerInteraction(owner.whoAmI);
         owner.ApplyDamageToNPC(npc, damage, attack.Knockback * knockback, side, crit,
-            DamageClass.MeleeNoSpeed, damageVariation: true);
+            ballistic ? ModContent.GetInstance<YuBallisticDamage>() : DamageClass.MeleeNoSpeed, damageVariation: true);
         return root.life < before || !root.active || npc.type == NPCID.TargetDummy;
     }
 

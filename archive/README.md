@@ -8,6 +8,10 @@
 
 `v0.4.3-combat-source` 保存六流派改版前的尘、樽战斗源码。
 
+## v0.7.0 玩家指南与安装包
+
+v0.7.0 的[玩家指南](docs/v0.7.0/weapon-player-guide.md)和[安装包归档 ZIP](packages/DrunkenTwinForms-v0.7.0.zip)记录该版已发布内容。解压 ZIP 后可取得 `DrunkenTwinForms.tmod`。当前玩法请看[现行六流派玩家指南](../docs/weapon-player-guide.md)。
+
 ## v0.4.3 玩家指南
 
 旧版尘、樽指南和尘系配图保存在 `archive/docs/v0.4.3`，可查看[尘系指南](docs/v0.4.3/dust-player-guide.md)、[樽系指南](docs/v0.4.3/zun-player-guide.md)和[尘系配图](docs/v0.4.3/dust-sprites.png)。它们记录 v0.4.3 的操作、心法和物品配方，只用于查阅历史版本。阅读当前玩法请看[六流派玩家指南](../docs/weapon-player-guide.md)，查阅樽系原作招式请看[研究资料](../docs/research/pozhu-zun-skills.md)。[v0.4.3 安装包归档](packages/DrunkenTwinForms-v0.4.3.zip)

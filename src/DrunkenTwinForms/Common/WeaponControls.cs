@@ -17,5 +17,11 @@ public sealed class WeaponControls : GlobalItem
             DrunkenHudSystem.Binding(global::DrunkenTwinForms.DrunkenTwinForms.SpecialKey),
             DrunkenHudSystem.Binding(global::DrunkenTwinForms.DrunkenTwinForms.ParryKey));
         tooltips.Add(new TooltipLine(Mod, "Controls", line));
+        if (item.ModItem is YuFan)
+        {
+            string followUp = Language.GetTextValue("Mods.DrunkenTwinForms.Hud.FollowUpControl",
+                DrunkenHudSystem.AltUseBinding());
+            tooltips.Add(new TooltipLine(Mod, "YuFollowUp", followUp));
+        }
     }
 }

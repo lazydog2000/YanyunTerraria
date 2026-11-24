@@ -34,8 +34,9 @@ internal sealed class CombatArena : IDisposable
     private readonly int oldMode = Main.netMode;
     private readonly int oldOwner = Main.myPlayer;
     private readonly Player[] oldPlayers = Main.player.Take(3).ToArray();
-    private readonly NPC[] oldEnemies = Main.npc.Take(6).ToArray();
+    private readonly NPC[] oldEnemies = Main.npc.Take(16).ToArray();
     private readonly Projectile[] oldProjectiles = Main.projectile.Where(projectile => projectile.active).ToArray();
+    private readonly List<Projectile> hostileProjectiles = new();
     private readonly Vector2 oldScreenPosition = Main.screenPosition;
     private readonly int oldMouseX = Main.mouseX;
     private readonly int oldMouseY = Main.mouseY;
@@ -61,9 +62,7 @@ internal sealed class CombatArena : IDisposable
         originalClock = Clock?.GetValue(clockHost);
         Main.netMode = NetmodeID.Server;
         Main.myPlayer = Main.maxPlayers;
-        for (int x = 124; x <= 235; x++)
-            for (int y = 50; y <= 110; y++)
-                Main.tile[x, y].ClearEverything();
+        ClearArenaTiles();
         Player = CreatePlayer(0, 1);
         Ally = CreatePlayer(1, 1);
         Outsider = CreatePlayer(2, 2);
@@ -81,6 +80,8 @@ internal sealed class CombatArena : IDisposable
     internal void Reset(int stage = 0)
     {
         ClearAttacks();
+        ClearHostileProjectiles();
+        ClearArenaTiles();
         SetStage(stage);
         for (int i = 0; i < oldEnemies.Length; i++)
             Main.npc[i] = new NPC { whoAmI = i };
@@ -98,10 +99,18 @@ internal sealed class CombatArena : IDisposable
             player.itemTime = player.itemAnimation = player.altFunctionUse = 0;
             player.selectedItem = 0;
             player.GetModPlayer<MartialCombatPlayer>().OnEnterWorld();
+            player.GetModPlayer<YuUmbrellaPlayer>().OnEnterWorld();
         }
 
         Ally.Center += new Vector2(100, 0);
         Outsider.Center += new Vector2(100, 20);
+    }
+
+    private static void ClearArenaTiles()
+    {
+        for (int x = 124; x <= 235; x++)
+            for (int y = 50; y <= 110; y++)
+                Main.tile[x, y].ClearEverything();
     }
 
     internal static void SetStage(int tier)
@@ -145,6 +154,22 @@ internal sealed class CombatArena : IDisposable
         return enemy;
     }
 
+    internal Projectile HostileProjectile(int type, Vector2 position, Vector2 velocity)
+    {
+        int index = Projectile.NewProjectile(Player.GetSource_Misc("YanyunVerificationHostileProjectile"),
+            position, velocity, type, 40, 1f, Main.maxPlayers);
+        if ((uint)index >= Main.maxProjectiles)
+            throw new InvalidOperationException("Could not create a verification projectile.");
+
+        Projectile projectile = Main.projectile[index];
+        projectile.hostile = true;
+        projectile.friendly = false;
+        projectile.damage = 40;
+        projectile.tileCollide = false;
+        hostileProjectiles.Add(projectile);
+        return projectile;
+    }
+
     internal static void Wall(int x, bool active)
     {
         for (int y = 72; y <= 87; y++)
@@ -170,7 +195,15 @@ internal sealed class CombatArena : IDisposable
             projectile.Kill();
     }
 
-    internal void Tick(int count = 1)
+    private void ClearHostileProjectiles()
+    {
+        foreach (Projectile projectile in hostileProjectiles)
+            if (projectile.active)
+                projectile.Kill();
+        hostileProjectiles.Clear();
+    }
+
+    internal void Tick(int count = 1, bool simulatePlayerMovement = false)
     {
         for (int tick = 0; tick < count; tick++)
         {
@@ -180,12 +213,18 @@ internal sealed class CombatArena : IDisposable
             foreach (Player player in new[] { Player, Ally, Outsider })
             {
                 player.GetModPlayer<MartialCombatPlayer>().PreUpdate();
+                player.GetModPlayer<YuUmbrellaPlayer>().PreUpdate();
                 if (player.itemTime > 0) player.itemTime--;
                 if (player.itemAnimation > 0) player.itemAnimation--;
             }
 
             foreach (Projectile projectile in Attacks().ToArray())
                 projectile.Update(projectile.whoAmI);
+
+            if (simulatePlayerMovement)
+                foreach (Player player in new[] { Player, Ally, Outsider })
+                    player.position += Collision.TileCollision(player.position, player.velocity,
+                        player.width, player.height, fallThrough: true, gravDir: (int)player.gravDir);
 
             foreach (NPC enemy in Main.npc.Take(oldEnemies.Length).Where(enemy => enemy.active))
                 for (int i = 0; i < oldPlayers.Length; i++)
@@ -194,12 +233,12 @@ internal sealed class CombatArena : IDisposable
         }
     }
 
-    internal int WaitFor(Func<bool> condition, int limit)
+    internal int WaitFor(Func<bool> condition, int limit, bool simulatePlayerMovement = false)
     {
         int ticks = 0;
         while (!condition() && ticks < limit)
         {
-            Tick();
+            Tick(simulatePlayerMovement: simulatePlayerMovement);
             ticks++;
         }
         return condition() ? ticks : -1;
@@ -303,6 +342,7 @@ internal sealed class CombatArena : IDisposable
     public void Dispose()
     {
         ClearAttacks();
+        ClearHostileProjectiles();
         Array.Copy(oldPlayers, Main.player, oldPlayers.Length);
         Array.Copy(oldEnemies, Main.npc, oldEnemies.Length);
         if (Clock != null)

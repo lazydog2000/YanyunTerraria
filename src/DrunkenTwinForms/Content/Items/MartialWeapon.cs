@@ -54,10 +54,20 @@ public abstract class MartialWeapon : ModItem
         Item.value = Item.sellPrice(silver: 18);
     }
 
-    public sealed override bool CanUseItem(Player player) => player.whoAmI != Main.myPlayer
-        || player.GetModPlayer<MartialCombatPlayer>().CanUsePrimaryFromItem;
+    public sealed override bool AltFunctionUse(Player player) => Kind == MartialWeaponKind.YuFan
+        && (player.whoAmI != Main.myPlayer
+            || player.GetModPlayer<MartialCombatPlayer>().CanUseYuFollowUpAt(Main.MouseWorld));
 
-    public sealed override bool? CanAutoReuseItem(Player player) => Kind == MartialWeaponKind.DustUmbrella ? false : null;
+    public sealed override bool CanUseItem(Player player)
+    {
+        if (player.whoAmI != Main.myPlayer)
+            return true;
+        var combat = player.GetModPlayer<MartialCombatPlayer>();
+        return player.altFunctionUse == 2 ? combat.CanUseYuFollowUpAt(Main.MouseWorld) : combat.CanUsePrimaryFromItem;
+    }
+
+    public sealed override bool? CanAutoReuseItem(Player player) =>
+        Kind is MartialWeaponKind.DustUmbrella or MartialWeaponKind.YuFan or MartialWeaponKind.YuUmbrella ? false : null;
 
     public sealed override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source,
         Vector2 position, Vector2 velocity, int type, int damage, float knockback)
@@ -65,7 +75,11 @@ public abstract class MartialWeapon : ModItem
         if (player.whoAmI == Main.myPlayer)
         {
             Vector2 aim = Main.dedServ ? velocity : Main.MouseWorld - player.MountedCenter;
-            player.GetModPlayer<MartialCombatPlayer>().TryUsePrimaryFromItem(aim);
+            var combat = player.GetModPlayer<MartialCombatPlayer>();
+            if (player.altFunctionUse == 2 && Kind == MartialWeaponKind.YuFan)
+                combat.TryUseYuFollowUp(aim);
+            else
+                combat.TryUsePrimaryFromItem(aim);
         }
 
         return false;

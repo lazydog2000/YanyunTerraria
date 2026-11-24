@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
@@ -134,69 +136,436 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
     private void Yu(CombatArena arena)
     {
         arena.Reset();
+        arena.Player.statMana = arena.Player.statManaMax2 = 200;
         CombatArena.Equip<YuFan>(arena.Player);
-        NPC near = arena.Enemy(0, new Vector2(90, 0));
-        NPC far = arena.Enemy(1, new Vector2(185, 0));
-        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Yu fan X launches a straight wind blade");
-        Require(arena.WaitFor(() => near.life < CombatArena.EnemyLife && far.life < CombatArena.EnemyLife, 45) >= 0,
-            "the same Yu wind blade pierces two native enemies");
-
-        int HomingCount(int tier)
+        int floorY = (int)(CombatArena.Origin.Y / 16f) + 2;
+        int tileX = (int)(CombatArena.Origin.X / 16f);
+        for (int x = tileX - 3; x <= tileX + 28; x++)
         {
-            arena.Reset(tier);
-            CombatArena.Equip<YuFan>(arena.Player, tier: tier);
-            NPC enemy = arena.Enemy(0, new Vector2(185, 105));
-            Require(arena.Combat.TryUseSpecial(CombatArena.Right), "Yu fan C starts its homing barrage");
-            bool HasHoming() => arena.Attacks<MartialSupportEffect>().Any(effect => effect.Kind == MartialSupportEffectKind.YuHomingBolt);
-            Require(arena.WaitFor(HasHoming, 30) >= 0, "Yu fan C emits several bolts");
-            var effects = arena.Attacks<MartialSupportEffect>().ToArray();
-            Require(effects.Count(effect => effect.Kind == MartialSupportEffectKind.YuSplashBolt) == (tier >= 6 ? 1 : 0),
-                "only Plantera's last bolt has an area burst");
-            int emitted = effects.Count(effect => effect.Kind is MartialSupportEffectKind.YuHomingBolt or MartialSupportEffectKind.YuSplashBolt);
-            Require(arena.WaitFor(() => enemy.life < CombatArena.EnemyLife, 55) >= 0, "Yu homing bolts turn toward an off-axis enemy");
-            if (tier >= 6)
-                Require(arena.WaitFor(() => arena.Attacks<MartialSupportEffect>().Any(effect => effect.Kind == MartialSupportEffectKind.YuSplashFlash), 35) >= 0,
-                    "the final upgraded bolt detonates on native contact");
-            return emitted;
+            Tile tile = Main.tile[x, floorY];
+            tile.HasTile = true;
+            tile.TileType = TileID.Stone;
         }
+        arena.Player.Bottom = new Vector2(CombatArena.Origin.X, floorY * 16f);
+        float height = arena.Player.MountedCenter.Y - CombatArena.Origin.Y;
+        NPC near = arena.Enemy(0, new Vector2(90, height));
+        NPC far = arena.Enemy(1, new Vector2(185, height));
+        int mana = arena.Player.statMana;
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Yu fan's charged left click starts");
+        Require(arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), 18) == 12,
+            "the fan gust releases after its short charge");
+        Require(arena.Player.statMana == mana - 22,
+            "the charged shot consumes mana once, when it releases");
+        Require(arena.WaitFor(() => near.life < CombatArena.EnemyLife && HasBone(near)
+            && far.life < CombatArena.EnemyLife && HasBone(far), 22) >= 0,
+            "the straight gust clears the floor, damaging aligned enemies and marking each hit with bone");
 
-        int ordinary = HomingCount(0);
-        Require(ordinary > 1 && HomingCount(2) == ordinary + 1 && HomingCount(6) == ordinary + 1,
-            "Dungeon adds one bolt and Plantera changes the final bolt without changing the count");
+        CheckBallisticLinks(arena, near);
 
         arena.Reset();
-        CombatArena.Equip<YuUmbrella>(arena.Player);
-        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Yu umbrella X starts fan-shaped fire");
-        Require(arena.WaitFor(() => YuBolts(arena).Length >= 3, 27) >= 0, "Yu umbrella X fires multiple bolts");
-        var velocities = YuBolts(arena).Select(effect => effect.Projectile.velocity).ToArray();
-        Require(velocities.Any(velocity => velocity.Y > 1f) && velocities.Any(velocity => velocity.Y < -1f),
-            "the Yu umbrella X bolts spread to both sides");
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuFan>(arena.Player);
+        NPC beforeWall = arena.Enemy(0, new Vector2(58, 0));
+        NPC behindWall = arena.Enemy(1, new Vector2(172, 0));
+        CombatArena.Wall(168, active: true);
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right)
+            && arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), 18) >= 0,
+            "the charged gust can be fired at a solid wall");
+        Require(arena.WaitFor(() => beforeWall.life < CombatArena.EnemyLife, 8) >= 0
+            && behindWall.life == CombatArena.EnemyLife,
+            "the gust damages before stone and stops without passing through it");
 
-        int ShotInterval(int tier)
+        arena.Reset();
+        CombatArena.Equip<YuFan>(arena.Player);
+        arena.Enemy(0, new Vector2(218, -48));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Yu fan X starts its wind wall and blades");
+        Require(arena.WaitFor(() => arena.Attacks<YuFanWindWall>().Any()
+            && arena.Attacks<YuFanWindBlade>().Any(), 16) == 9,
+            "X releases the wall and wind blade together");
+        YuFanWindWall wall = arena.Attacks<YuFanWindWall>().Single();
+        Projectile arrow = arena.HostileProjectile(ProjectileID.WoodenArrowHostile,
+            wall.Projectile.Center + new Vector2(0, -85), Vector2.UnitY * 8f);
+        arena.Tick();
+        Require(!arrow.active, "the wind wall blocks a moving hostile arrow");
+        Projectile laser = arena.HostileProjectile(ProjectileID.DeathLaser, wall.Projectile.Center,
+            Vector2.UnitX * 8f);
+        Projectile stationary = arena.HostileProjectile(ProjectileID.WoodenArrowHostile,
+            wall.Projectile.Center, Vector2.Zero);
+        Projectile allied = arena.HostileProjectile(ProjectileID.WoodenArrowFriendly,
+            wall.Projectile.Center, Vector2.UnitY * 8f);
+        allied.hostile = false;
+        allied.friendly = true;
+        Projectile playerOwned = arena.HostileProjectile(ProjectileID.WoodenArrowHostile,
+            wall.Projectile.Center + new Vector2(1, 0), Vector2.UnitY * 8f);
+        playerOwned.owner = arena.Outsider.whoAmI;
+        Projectile moonLordEye = arena.HostileProjectile(ProjectileID.PhantasmalSphere,
+            wall.Projectile.Center + new Vector2(0, 85), -Vector2.UnitY * 8f);
+        arena.Tick();
+        Require(laser.active && stationary.active && allied.active
+            && !playerOwned.active && !moonLordEye.active,
+            "the wall leaves lasers, stationary and allied projectiles intact while blocking hostile arrows and Moon Lord eyes");
+
+        int BladeCount(int tier, int targetCount)
         {
             arena.Reset(tier);
-            CombatArena.Equip<YuUmbrella>(arena.Player, tier: tier);
-            Require(arena.Combat.TryUseSpecial(CombatArena.Right) && WaitUmbrella(arena, MartialUmbrellaKind.Yu),
-                "Yu umbrella C is deployed at tier " + tier);
-            arena.Enemy(0, new Vector2(195, 0));
-            Require(arena.WaitFor(() => YuBolts(arena, homing: true).Length > 0, 65) >= 0, "deployed umbrella auto-fires a homing bolt on finding an enemy");
-            Require(arena.WaitFor(() => YuBolts(arena, homing: true).Length == 0, 23) >= 0, "the first shot hits or clears before the next");
-            return arena.WaitFor(() => YuBolts(arena, homing: true).Length > 0, 65);
+            arena.Player.statMana = 200;
+            CombatArena.Equip<YuFan>(arena.Player, tier: tier);
+            NPC[] targets = Enumerable.Range(0, targetCount)
+                .Select(index => arena.Enemy(index, new Vector2(230 + index * 48, 68 - index * 34)))
+                .ToArray();
+            Require(arena.Combat.TryUseMartial(CombatArena.Right)
+                && arena.WaitFor(() => arena.Attacks<YuFanWindBlade>().Any(), 16) >= 0,
+                "Yu fan X sends a wind blade at tier " + tier);
+            int actual = arena.Attacks<YuFanWindBlade>().Count();
+            int effectiveTier = DustTempering.EffectiveTier(arena.Player.HeldItem);
+            string targetState = string.Join("; ", targets.Select(target =>
+                $"{target.whoAmI}:chaseable={target.CanBeChasedBy()}, visible={Collision.CanHitLine(arena.Player.MountedCenter, 1, 1, target.position, target.width, target.height)}"));
+            int expected = tier >= DustTempering.DungeonTier ? 3 : 1;
+            Require(actual == expected,
+                $"Yu fan tier {tier} sends {expected} visible blades, actual={actual}, effectiveTier={effectiveTier}, targets=[{targetState}]");
+            return actual;
         }
 
-        int normalInterval = ShotInterval(0);
-        int dungeonInterval = ShotInterval(2);
-        Require(dungeonInterval > 0 && dungeonInterval < normalInterval, "Dungeon upgrades the automatic firing rate");
+        Require(BladeCount(0, 3) == 1 && BladeCount(2, 3) == 3,
+            "Dungeon upgrades X to cover up to three visible enemy directions");
+
+        arena.Reset(3);
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuFan>(arena.Player, tier: 3);
+        NPC tracked = arena.Enemy(0, new Vector2(210, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => arena.Attacks<YuFanWindBlade>().Any(), 16) >= 0,
+            "Hardmode X launches a wind blade");
+        YuFanWindBlade guided = arena.Attacks<YuFanWindBlade>().Single();
+        tracked.Center += new Vector2(0, 120);
+        arena.Tick(8);
+        Require(guided.Projectile.velocity.Y > .3f,
+            "a Hardmode wind blade turns toward its target after it moves");
+
+        arena.Reset();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuFan>(arena.Player);
+        NPC inLane = arena.Enemy(0, new Vector2(38, 0));
+        NPC pastStone = arena.Enemy(1, new Vector2(126, 0));
+        CombatArena.Wall(165, active: true);
+        int manaBefore = arena.Player.statMana;
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right), "Yu fan C starts a forward dash");
+        Require(arena.WaitFor(() => HasBone(inLane), 10, simulatePlayerMovement: true) >= 0
+            && HasSilence(inLane) && inLane.life == CombatArena.EnemyLife,
+            "C applies bone and silence along the unobstructed dash path without direct damage");
+        Require(pastStone.life == CombatArena.EnemyLife && !HasSilence(pastStone) && !HasBone(pastStone)
+            && arena.Player.Center.X < 165 * 16 + 4f,
+            "C's dash ends at stone and does not affect enemies behind it");
+        Require(manaBefore == arena.Player.statMana, "Yu fan C does not spend mana");
+
+        arena.Reset();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuFan>(arena.Player);
+        int followMana = arena.Player.statMana;
+        Require(!arena.Combat.TryUseYuFollowUp(CombatArena.Right)
+            && arena.Player.statMana == followMana,
+            "the derived move cannot start or spend mana without an airborne or bone target");
+
+        arena.Reset();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuFan>(arena.Ally);
+        CombatArena.Equip<YuFan>(arena.Player);
+        NPC allyTarget = arena.Enemy(0, new Vector2(118, 0));
+        Require(Combat(arena.Ally).TryUseSpecial(CombatArena.Right),
+            "a teammate can initiate the fan's pursuit setup");
+        Require(arena.WaitFor(() => HasSilence(allyTarget), 24) >= 0
+            && HasBone(allyTarget), "the teammate's Yu fan C makes a valid follow-up target");
+        arena.Tick(36);
+
+        arena.Reset();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YiFan>(arena.Ally);
+        CombatArena.Equip<YuFan>(arena.Player);
+        NPC lifted = arena.Enemy(0, new Vector2(100, 0));
+        Require(Combat(arena.Ally).TryUseMartial(CombatArena.Right),
+            "a teammate can lift an enemy with Yu fan's follow-up setup");
+        Require(arena.WaitFor(() => HasAirborne(lifted), 24) >= 0 && lifted.velocity.Y < 0f,
+            "the ally's Yi fan X really lifts and marks the enemy");
+        Vector2 start = arena.Player.Center;
+        int followStartMana = arena.Player.statMana;
+        Require(arena.Combat.TryUseYuFollowUp(new Vector2(100, 0)),
+            "Yu fan follows up on a teammate's airborne mark");
+        Require(arena.WaitFor(() => lifted.life < CombatArena.EnemyLife, 32) >= 0
+            && Vector2.DistanceSquared(start, arena.Player.Center) > 0f
+            && arena.Combat.YuInvulnerabilityTicks > 0,
+            "the follow-up pursues, deals ballistic damage and grants brief invulnerability");
+        Require(arena.Player.statMana == followStartMana - 18,
+            "the ordinary follow-up spends its displayed mana cost");
 
         arena.Reset(6);
+        arena.Player.statMana = 80;
+        CombatArena.Equip<YuFan>(arena.Player, tier: 6);
+        NPC planteraPrimary = arena.Enemy(0, new Vector2(82, 0));
+        NPC[] marked = Enumerable.Range(1, 10).Select(index =>
+            arena.Enemy(index, new Vector2(116 + index * 8, index % 2 == 0 ? 20 : -20))).ToArray();
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right)
+            && arena.WaitFor(() => marked.All(HasBone) && HasBone(planteraPrimary), 40) >= 0,
+            "the Plantera gust applies real universal bone marks before the follow-up");
+        int primaryBeforeFollowUp = planteraPrimary.life;
+        int[] markedLifeBeforeFollowUp = marked.Select(target => target.life).ToArray();
+        arena.Player.statMana = 5;
+        int manaAtCast = arena.Player.statMana;
+        Require(arena.Combat.TryUseYuFollowUp(new Vector2(82, 0)) && arena.Player.statMana == manaAtCast,
+            "Plantera follow-up needs no mana even when the bar is nearly empty");
+        Require(arena.WaitFor(() => planteraPrimary.life < primaryBeforeFollowUp, 32) >= 0,
+            "Plantera follow-up reaches its primary marked target");
+        Require(marked.Where((target, index) => target.life < markedLifeBeforeFollowUp[index]).Count() == 9,
+            "Plantera follow-up strikes up to ten marked enemies including its primary");
+
+        arena.Reset(6);
+        arena.Player.statMana = 100;
+        CombatArena.Equip<YuFan>(arena.Player, tier: 6);
+        arena.Combat.TryUseMartial(CombatArena.Right);
+        Require(arena.WaitFor(() => arena.Player.statMana > 100, 18) >= 0
+            && arena.Combat.YuInvulnerabilityTicks > 0, "Plantera X restores mana and grants brief invulnerability");
+
+        YuUmbrella(arena);
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yu mana, ballistic tags, wind wall filtering, three-way X, dash, allied follow-up, and Plantera cap");
+    }
+
+    private static bool HasBone(NPC npc) => npc.HasBuff(ModContent.BuffType<YuBoneBuff>());
+    private static bool HasAirborne(NPC npc) => npc.HasBuff(ModContent.BuffType<YuAirborneBuff>());
+    private static bool HasSilence(NPC npc) => npc.HasBuff(ModContent.BuffType<YuSilenceBuff>());
+    private static bool HasChain(NPC npc) => npc.HasBuff(ModContent.BuffType<YuChainBuff>());
+
+    private static IEnumerable<YuUmbrellaAttack> YuUmbrellaAttacks(CombatArena arena, int kind) =>
+        arena.Attacks<YuUmbrellaAttack>().Where(attack => (int)attack.Projectile.ai[1] == kind);
+
+    private static void CheckBallisticLinks(CombatArena arena, NPC target)
+    {
+        var arrow = new Projectile();
+        arrow.SetDefaults(ProjectileID.WoodenArrowFriendly);
+        var ranged = new NPC.HitModifiers { FinalDamage = StatModifier.Default };
+        target.GetGlobalNPC<YuLinkGlobalNPC>().ModifyHitByProjectile(target, arrow, ref ranged);
+        Require(Math.Abs(ranged.FinalDamage.ApplyTo(100f) - 115f) < .01f,
+            "ordinary bone raises a native arrow's ranged damage by fifteen percent");
+
+        var bowless = new Projectile();
+        bowless.SetDefaults(ProjectileID.MagicMissile);
+        var magic = new NPC.HitModifiers { FinalDamage = StatModifier.Default };
+        target.GetGlobalNPC<YuLinkGlobalNPC>().ModifyHitByProjectile(target, bowless, ref magic);
+        Require(Math.Abs(magic.FinalDamage.ApplyTo(100f) - 115f) < .01f,
+            "ordinary bone also raises a native magic projectile's damage by fifteen percent");
+
+        var melee = new NPC.HitModifiers { FinalDamage = StatModifier.Default };
+        target.GetGlobalNPC<YuLinkGlobalNPC>().ModifyIncomingHit(target, ref melee);
+        Require(melee.FinalDamage.ApplyTo(100f) == 100f,
+            "ordinary bone does not amplify a normal melee strike");
+
+        arena.Reset(6);
+        CombatArena.Equip<YuFan>(arena.Player, tier: 6);
+        target = arena.Enemy(0, new Vector2(75, 0));
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right)
+            && arena.WaitFor(() => target.life < CombatArena.EnemyLife && HasBone(target), 24) >= 0,
+            "Plantera fan tags a target for universal damage");
+        var universal = new NPC.HitModifiers { FinalDamage = StatModifier.Default };
+        target.GetGlobalNPC<YuLinkGlobalNPC>().ModifyIncomingHit(target, ref universal);
+        Require(Math.Abs(universal.FinalDamage.ApplyTo(100f) - 115f) < .01f,
+            "Plantera bone raises every damage type by fifteen percent");
+        var planteraArrow = new NPC.HitModifiers { FinalDamage = StatModifier.Default };
+        target.GetGlobalNPC<YuLinkGlobalNPC>().ModifyIncomingHit(target, ref planteraArrow);
+        target.GetGlobalNPC<YuLinkGlobalNPC>().ModifyHitByProjectile(target, arrow, ref planteraArrow);
+        Require(Math.Abs(planteraArrow.FinalDamage.ApplyTo(100f) - 115f) < .01f,
+            "Plantera projectile damage reaches its stronger, nonstacking fifteen percent bonus");
+    }
+
+    private void YuUmbrella(CombatArena arena)
+    {
+        void ClearInventory()
+        {
+            foreach (Item item in arena.Player.inventory)
+                item.TurnToAir();
+        }
+
+        arena.Reset();
+        ClearInventory();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuUmbrella>(arena.Player);
+        NPC missed = arena.Enemy(0, new Vector2(130, -130));
+        int mana = arena.Player.statMana;
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Yu umbrella's charged left click starts");
+        Require(arena.Player.statMana == mana - 8 && YuUmbrellaAttacks(arena, 0).Any(),
+            "left click consumes mana and begins its visible charge");
+        Require(arena.WaitFor(() => arena.Player.velocity.Y < 0f && YuUmbrellaAttacks(arena, 1).Any(), 16) >= 0,
+            "the full charge launches its fast volley as the player jumps");
+        arena.Tick(48);
+        Require(missed.life == CombatArena.EnemyLife && arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom == 0,
+            "left click grants no blossom when its darts miss");
+
+        arena.Reset();
+        ClearInventory();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuUmbrella>(arena.Player);
+        NPC primaryTarget = arena.Enemy(0, new Vector2(155, 0));
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Yu umbrella launches its aimed short volley");
+        Require(arena.WaitFor(() => primaryTarget.life < CombatArena.EnemyLife, 42) >= 0
+            && arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom > 0
+            && arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom <= 15,
+            "only hits from the five fast darts add small amounts of blossom");
+
+        void GrantCannonBlossom(int tier, int count)
+        {
+            arena.Reset(tier);
+            ClearInventory();
+            arena.Player.statMana = 200;
+            CombatArena.Equip<YuUmbrella>(arena.Player, tier: tier);
+            NPC[] targets = Enumerable.Range(0, count)
+                .Select(index => arena.Enemy(index, new Vector2(132 + index * 42, index % 2 == 0 ? 0 : 16)))
+                .ToArray();
+            int manaBefore = arena.Player.statMana;
+            Require(arena.Combat.TryUseMartial(CombatArena.Right),
+                "Yu umbrella X starts its cannon at tier " + tier);
+            if (tier >= DustTempering.PlanteraTier)
+                Require(YuUmbrellaAttacks(arena, 2).Count() == 3,
+                    "Plantera Yu umbrella X emits three tracking cannonballs before impact");
+            Require(arena.Player.statMana == manaBefore - 24
+                && arena.WaitFor(() => targets.All(HasChain), 36) >= 0,
+                "X's cannon blasts its target area and applies chain at tier " + tier);
+            Require(arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom == 120,
+                "one cannon cast grants blossom once even when several targets are hit");
+            if (tier >= DustTempering.PlanteraTier)
+                Require(arena.Combat.YuInvulnerabilityTicks > 0,
+                    "a Plantera cannon hit starts the upgraded invulnerability window");
+        }
+
+        GrantCannonBlossom(0, 1);
+
+        arena.Reset();
+        ClearInventory();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuUmbrella>(arena.Player, tier: 0);
+        NPC occluded = arena.Enemy(0, new Vector2(155, 0));
+        CombatArena.Wall(166, active: true);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "an occluded Yu umbrella cannon can be cast");
+        arena.Tick(30);
+        Require(!HasChain(occluded) && arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom == 0,
+            "a cannon that misses through stone does not grant chain or blossom");
+
+        arena.Reset();
+        ClearInventory();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuUmbrella>(arena.Player, slot: 0);
+        CombatArena.PutWeapon<YuFan>(arena.Player, slot: 1);
+        NPC hoverTarget = arena.Enemy(0, new Vector2(180, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => HasChain(hoverTarget), 30) >= 0,
+            "a target hit by Yu umbrella X receives the tag used by hovering bolts");
+        arena.Tick(15);
+        YuUmbrellaPlayer state = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
+        Require(state.Blossom == 120, "cannon fills 120 of the 300 point blossom resource");
+        mana = arena.Player.statMana;
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right)
+            && arena.Player.statMana == mana - 14
+            && arena.WaitFor(() => state.HasDeployedUmbrella, 3) >= 0,
+            "C spends mana and 35 blossom to deploy the hovering umbrella");
+        Require(state.Blossom == 85 && arena.Combat.DeployedUmbrella?.Kind == MartialUmbrellaKind.Yu
+            && arena.Player.selectedItem == 1 && !state.UsingBorrowedShortsword,
+            "the deployed umbrella shares the slot and automatically selects the carried fan");
+        arena.Tick(15);
+        arena.Player.selectedItem = 0;
+        Require(!arena.Combat.TryUseSpecial(CombatArena.Right)
+            && state.HasDeployedUmbrella && arena.Attacks<MartialUmbrella>().Count() == 1,
+            "the owner cannot deploy a second umbrella while one is still hovering");
+        arena.Player.selectedItem = 1;
+        Require(arena.WaitFor(() => YuUmbrellaAttacks(arena, 3).Any(), 45) >= 0,
+            "the hovering umbrella autonomously fires pink homing darts at nearby enemies");
+        int maxBlossom = state.Blossom;
+        arena.Tick(30);
+        Require(state.Blossom < maxBlossom && state.Blossom <= YuUmbrellaPlayer.MaxBlossom,
+            "the hovering umbrella spends blossom to stay deployed and cannot exceed its cap");
+
+        var woodSword = new Item();
+        woodSword.SetDefaults(ItemID.WoodenSword);
+        Require(!state.CanUseItem(woodSword) && state.CanUseItem(arena.Player.inventory[1]),
+            "before Hardmode the deployed umbrella allows its chosen fan and rejects other weapons");
+
+        hoverTarget.active = false;
+        arena.Tick(190);
+        Require(state.Blossom == 0 && !state.HasDeployedUmbrella
+            && arena.Player.selectedItem == 0 && arena.Combat.DeployedUmbrella == null,
+            "blossom exhaustion naturally returns the original Yu umbrella to its inventory slot");
+
+        arena.Reset(3);
+        ClearInventory();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuUmbrella>(arena.Player, slot: 0, tier: 3);
+        arena.Player.inventory[1] = woodSword;
+        NPC hardmodeTarget = arena.Enemy(0, new Vector2(130, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => HasChain(hardmodeTarget), 30) >= 0
+            && arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom == 120,
+            "a fresh Hardmode Yu umbrella instance earns blossom from a cannon hit");
+        arena.Tick(14);
+        state = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && WaitUmbrella(arena, MartialUmbrellaKind.Yu),
+            "the fresh Hardmode Yu umbrella spends blossom to deploy");
+        arena.Player.selectedItem = 1;
+        Require(state.CanUseItem(woodSword),
+            "a truly Hardmode tempered umbrella allows switching to any carried weapon");
+
+        arena.Reset();
+        ClearInventory();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuUmbrella>(arena.Player, slot: 0);
+        var copper = new Item();
+        copper.SetDefaults(ItemID.CopperShortsword);
+        arena.Player.inventory[1] = copper;
+        NPC copperTarget = arena.Enemy(0, new Vector2(130, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => HasChain(copperTarget), 28) >= 0,
+            "cannon hits can charge blossom before selecting a fallback weapon");
+        arena.Tick(14);
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && WaitUmbrella(arena, MartialUmbrellaKind.Yu)
+            && arena.Player.selectedItem == 1 && !arena.Player.GetModPlayer<YuUmbrellaPlayer>().UsingBorrowedShortsword,
+            "a real Copper Shortsword is selected when no fan is carried");
+
+        arena.Reset();
+        ClearInventory();
+        arena.Player.statMana = 200;
+        CombatArena.Equip<YuUmbrella>(arena.Player);
+        NPC proxyTarget = arena.Enemy(0, new Vector2(130, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => HasChain(proxyTarget), 28) >= 0,
+            "cannon hits charge blossom when no replacement weapon is available");
+        arena.Tick(14);
+        state = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && WaitUmbrella(arena, MartialUmbrellaKind.Yu)
+            && state.UsingBorrowedShortsword && arena.Player.selectedItem == 0,
+            "the Yu umbrella supplies a temporary shortsword grip with no carried sword or fan");
+        arena.Tick(14);
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right)
+            && arena.WaitFor(() => YuUmbrellaAttacks(arena, 4).Any(), 4) >= 0,
+            "the borrowed shortsword plays its proxy stab instead of firing umbrella darts");
+
+        GrantCannonBlossom(6, 3);
+        arena.Reset(6);
+        ClearInventory();
+        arena.Player.statManaMax2 = 200;
+        arena.Player.statMana = 200;
         CombatArena.Equip<YuUmbrella>(arena.Player, tier: 6);
-        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && WaitUmbrella(arena, MartialUmbrellaKind.Yu), "Plantera Yu umbrella deploys");
-        arena.Tick(353);
-        Require(YuBolts(arena, homing: true).Length == 0, "an active umbrella stays quiet without nearby targets");
-        arena.Enemy(0, new Vector2(195, 0));
-        Require(arena.WaitFor(() => arena.Combat.DeployedUmbrella == null, 12) >= 0 && YuBolts(arena, homing: true).Length >= 4,
-            "natural Plantera expiration sends its target a volley");
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yu piercing blade, homing and Plantera splash bolts, spread, automatic fire and expiration volley");
+        NPC healingTarget = arena.Enemy(0, new Vector2(180, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => HasChain(healingTarget), 36) >= 0,
+            "a Plantera cannon marks the target for the hovering bolt");
+        arena.Tick(14);
+        state = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
+        Require(state.Blossom == 120 && arena.Combat.TryUseSpecial(CombatArena.Right)
+            && WaitUmbrella(arena, MartialUmbrellaKind.Yu),
+            "Plantera spends cannon-earned blossom to deploy the real hovering umbrella");
+        arena.Tick(15);
+        arena.Player.statLife = 350;
+        arena.Player.statMana = 0;
+        int lifeBeforeHoverHit = healingTarget.life;
+        Require(arena.WaitFor(() => healingTarget.life < lifeBeforeHoverHit, 70) >= 0,
+            "a Plantera hovering pink bolt really hits the chained enemy");
+        Require(arena.Player.statMana >= 3 && arena.Player.statLife >= 352,
+            "a real Plantera hover hit restores mana and steals life");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yu umbrella mana, hit-earned blossom, cannon marks, hover spending, weapon switching, return and Plantera volley");
     }
 
     private void Yi(CombatArena arena)
@@ -461,23 +830,34 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
     private void UmbrellaReplacement(CombatArena arena)
     {
         arena.Reset(6);
+        arena.Player.statManaMax2 = arena.Player.statMana = 200;
         CombatArena.Equip<LinUmbrella>(arena.Player, tier: 6);
         CombatArena.PutWeapon<YuUmbrella>(arena.Player, 1, tier: 6);
         CombatArena.PutWeapon<SpringUmbrella>(arena.Player, 2, tier: 6);
+        arena.Player.selectedItem = 1;
+        NPC yuTarget = arena.Enemy(0, new Vector2(132, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right) && arena.WaitFor(() => HasChain(yuTarget), 30) >= 0,
+            "a Yu umbrella X hit prepares blossom for the shared-slot replacement");
+        Require(arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom == 120,
+            "the Yu umbrella has enough earned blossom before either umbrella is deployed");
+        arena.Tick(15);
+        yuTarget.active = false;
+        arena.Player.selectedItem = 0;
         Require(arena.Combat.TryUseSpecial(CombatArena.Right) && WaitUmbrella(arena, MartialUmbrellaKind.Lin),
-            "the first umbrella occupies the shared owner slot");
+            "the Lin umbrella occupies the shared owner slot after Yu earns blossom");
+        arena.Ally.statLife = 44;
         arena.Tick(24);
         arena.Player.selectedItem = 1;
-        Require(arena.Combat.DeployedUmbrella is { Kind: MartialUmbrellaKind.Lin }, "switching alone leaves the old umbrella deployed");
-        arena.Ally.statLife = 44;
+        Require(arena.Combat.DeployedUmbrella is { Kind: MartialUmbrellaKind.Lin },
+            "switching to Yu alone leaves the Lin umbrella deployed");
         Require(arena.Combat.TryUseSpecial(CombatArena.Right) && WaitUmbrella(arena, MartialUmbrellaKind.Yu),
-            "deploying a different umbrella replaces the first");
+            "deploying the charged Yu umbrella replaces Lin");
         Require(arena.Attacks<MartialUmbrella>().Count() == 1 && arena.Ally.statLife == 44,
             "replacing Lin's umbrella does not trigger the natural-expiration heal");
         arena.Tick(24);
         arena.Player.selectedItem = 2;
         Require(arena.Combat.TryUseSpecial(CombatArena.Right) && WaitUmbrella(arena, MartialUmbrellaKind.Dust)
-            && arena.Attacks<MartialUmbrella>().Count() == 1 && YuBolts(arena, homing: true).Length == 0,
+            && arena.Attacks<MartialUmbrella>().Count() == 1 && !YuUmbrellaAttacks(arena, 3).Any(),
             "replacing Yu with Dust does not trigger the expiration volley");
         Mod.Logger.Info("SIX_SCHOOLS_CHECK a shared umbrella slot, hotbar switching, and replacement without expiration effects");
     }
@@ -492,9 +872,6 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
 
     private static bool WaitUmbrella(CombatArena arena, MartialUmbrellaKind kind) =>
         arena.WaitFor(() => arena.Combat.DeployedUmbrella?.Kind == kind, 36) >= 0;
-
-    private static MartialSupportEffect[] YuBolts(CombatArena arena, bool homing = false) => arena.Attacks<MartialSupportEffect>()
-        .Where(effect => effect.Kind == (homing ? MartialSupportEffectKind.YuUmbrellaHomingBolt : MartialSupportEffectKind.YuUmbrellaBolt)).ToArray();
 
     private static void Require(bool condition, string label)
     {

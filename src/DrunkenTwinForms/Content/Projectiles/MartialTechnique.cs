@@ -19,9 +19,7 @@ public enum MartialTechniqueKind : byte
     DustDartBasic, DustDartMartial, DustDartSpecial,
     LinFanBasic, LinFanMartial, LinFanSpecial,
     LinUmbrellaBasic, LinUmbrellaMartial, LinUmbrellaSpecial,
-    YuFanBasic, YuFanMartial, YuFanSpecial,
-    YuUmbrellaBasic, YuUmbrellaMartial, YuUmbrellaSpecial,
-    YiFanBasic, YiFanMartial, YiFanSpecial,
+    YiFanBasic = 26, YiFanMartial, YiFanSpecial,
     YiDrumBasic, YiDrumMartial, YiDrumSpecial,
     HongSwordBasic, HongSwordMartial, HongSwordSpecial,
     HongSpearBasic, HongSpearMartial, HongSpearSpecial,
@@ -142,8 +140,6 @@ public sealed partial class MartialTechnique : ModProjectile
         MartialWeaponKind.DustDart => (DustDartBasic, DustDartMartial, DustDartSpecial),
         MartialWeaponKind.LinFan => (LinFanBasic, LinFanMartial, LinFanSpecial),
         MartialWeaponKind.LinUmbrella => (LinUmbrellaBasic, LinUmbrellaMartial, LinUmbrellaSpecial),
-        MartialWeaponKind.YuFan => (YuFanBasic, YuFanMartial, YuFanSpecial),
-        MartialWeaponKind.YuUmbrella => (YuUmbrellaBasic, YuUmbrellaMartial, YuUmbrellaSpecial),
         MartialWeaponKind.YiFan => (YiFanBasic, YiFanMartial, YiFanSpecial),
         MartialWeaponKind.YiDrum => (YiDrumBasic, YiDrumMartial, YiDrumSpecial),
         MartialWeaponKind.HongSword => (HongSwordBasic, HongSwordMartial, HongSwordSpecial),
@@ -184,7 +180,6 @@ public sealed partial class MartialTechnique : ModProjectile
 
     private static bool IsSupport(MartialTechniqueKind kind) => kind is DustUmbrellaBasic or DustUmbrellaSpecial
         or LinFanMartial or LinFanSpecial or LinUmbrellaMartial or LinUmbrellaSpecial
-        or YuFanMartial or YuFanSpecial or YuUmbrellaMartial or YuUmbrellaSpecial
         or YiFanMartial or YiFanSpecial or YiDrumMartial or YiDrumSpecial;
 
     internal static MartialTechnique Spawn(IEntitySource source, Player owner, Vector2 center, Vector2 direction,
@@ -355,10 +350,10 @@ public sealed partial class MartialTechnique : ModProjectile
             case DustDartBasic:
                 Sweep(owner, 6, 12, Direction, -.88f, .88f, 112f, 17f, 1f);
                 break;
-            case LinUmbrellaBasic or YuUmbrellaBasic:
+            case LinUmbrellaBasic:
                 Sweep(owner, 5, 10, Direction, -1.02f, .91f, 77f, 24f, 1f);
                 break;
-            case LinFanBasic or YuFanBasic or YiFanBasic:
+            case LinFanBasic or YiFanBasic:
                 Sweep(owner, 5, 10, Direction, -.93f, .84f, 70f, 22f, 1f);
                 break;
             case YiDrumBasic:

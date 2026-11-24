@@ -6,6 +6,7 @@ OwnedCopy: Copy {0}/{1} · Inventory slot {2}
 Basic: Left click  {0}
 Martial: Martial [{0}]  {1}
 Special: Special [{0}]  {1}
+FollowUp: Follow-up [{0}]  {1}
 Effect: "{0} · {1}  {2}"
 ActiveEffect: Active
 LockedEffect: Forging required

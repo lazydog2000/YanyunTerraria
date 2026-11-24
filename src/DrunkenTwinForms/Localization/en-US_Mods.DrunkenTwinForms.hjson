@@ -36,17 +36,17 @@ Items: {
 
 	YuFan: {
 		DisplayName: Yu Fan
-		Tooltip: Piercing wind and aimed homing shots.
+		Tooltip: Mark enemies with Stagger, then use right-click to pursue Staggered or Airborne targets.
 	}
 
 	YuUmbrella: {
 		DisplayName: Yu Umbrella
-		Tooltip: A following umbrella that fires homing shots.
+		Tooltip: Land shots for Blossom. The deployed umbrella spends Blossom to keep firing.
 	}
 
 	YiFan: {
 		DisplayName: Yi Fan
-		Tooltip: Lift yourself with wind and lay down a path that speeds up allies.
+		Tooltip: Ride an updraft that launches small nearby enemies, and lay a wind path for allies.
 	}
 
 	YiDrum: {
@@ -110,9 +110,39 @@ Projectiles: {
 	CrescentDiveImpact.DisplayName: Scimitar Dive Impact
 	HeavyLandingImpact.DisplayName: Heavy Landing
 	HongSwordWaveImpact.DisplayName: Hong Sword Wave Impact
+	YuFanTechnique.DisplayName: Yu Fan Technique
+	YuFanGust.DisplayName: Yu Fan Tornado
+	YuFanWindWall.DisplayName: Yu Fan Wind Wall
+	YuFanWindBlade.DisplayName: Yu Fan Wind Blade
+	YuFanPellet.DisplayName: Pursuit Wind Bolt
+	YuUmbrellaAttack.DisplayName: Yu Umbrella Shot
 	ZunSnakeMarkVisual.DisplayName: Zun Snake Mark Visual
 	ZunSnakeStrike.DisplayName: Zun Snake Strike
 }
+
+Buffs: {
+	YuBoneBuff: {
+		DisplayName: Stagger
+		Description: Takes more projectile damage and enables Yu Fan pursuit. At the Plantera tier, Stagger amplifies all damage.
+	}
+
+	YuAirborneBuff: {
+		DisplayName: Airborne
+		Description: Takes more projectile damage and enables Yu Fan pursuit.
+	}
+
+	YuChainBuff: {
+		DisplayName: Chain Hit
+		Description: Takes more projectile damage. Yu Umbrella shots restore more Blossom on hit.
+	}
+
+	YuSilenceBuff: {
+		DisplayName: Silenced
+		Description: Temporarily unable to launch hostile shots that a wind wall can block.
+	}
+}
+
+DamageClasses.YuBallisticDamage.DisplayName: projectile damage
 
 WeaponSkills: {
 	KilnKnuckles: {
@@ -164,24 +194,27 @@ WeaponSkills: {
 	}
 
 	YuFan: {
-		Basic: Shoot wind bolts toward your cursor.
-		Martial: Send a straight piercing wind blade.
-		Special: Fire a volley of homing shots that favor visible enemies near your cursor.
-		Dungeon: Fire one additional homing shot.
-		Plantera: The last homing shot splashes on impact.
+		Basic: Briefly charge and spend mana on a tornado that strikes and Staggers enemies along its path.
+		Martial: Raise a wind wall against hostile shots, and fire fast wind blades that Stagger on impact.
+		Special: Dash toward the cursor, silencing and Staggering enemies along the route.
+		FollowUp: Spend mana to close on a visible Airborne or Staggered target and deal projectile damage while invulnerable.
+		Dungeon: Wind blades can aim at up to three enemies. Pursuit costs less mana.
+		Hardmode: Wind blades home in. A landed pursuit fires a wind bolt.
+		Plantera: X and C grant brief immunity and restore mana. Free pursuit can hit up to ten marked enemies. Stagger boosts all damage.
 	}
 
 	YuUmbrella: {
-		Basic: Strike nearby enemies with the handle.
-		Martial: Fire a spread along your aim.
-		Special: Throw a following umbrella that automatically fires homing shots at visible enemies nearby.
-		Dungeon: The umbrella fires more often.
-		Plantera: Fire one last volley at the nearest visible enemy before returning naturally.
+		Basic: Charge and spend mana to leap and fire pink shots toward the cursor. Hits restore Blossom.
+		Martial: Spend mana on a pink shell. Its splash applies Chain Hit and restores Blossom. Chain Hit boosts projectiles and Blossom gained from shots.
+		Special: Spend mana to deploy the umbrella. It follows and shoots while there is Blossom, leaving you with a fan or copper shortsword.
+		Dungeon: A cheaper, higher basic leap. Shells gain splash radius and grant brief immunity on hit.
+		Hardmode: Switch freely while the umbrella is deployed. The original umbrella is selected on natural return.
+		Plantera: X fires multiple homing shells. Shots from the deployed umbrella restore mana and life.
 	}
 
 	YiFan: {
 		Basic: Send a small wind bolt forward.
-		Martial: Lift yourself with an upward gust.
+		Martial: Ride an updraft that launches nearby ordinary enemies, enabling Yu Fan pursuit.
 		Special: Create a wind path that speeds up teammates who pass through it.
 		Dungeon: The wind path is longer.
 		Plantera: Teammates keep the speed boost briefly after leaving the path.
@@ -224,7 +257,13 @@ Hud: {
 	Unbound: Unbound
 	Parry: Parry
 	LeftClick: Left Click
+	RightClick: Right Click
+	AlternateUse: Alternate Use
 	UseWeapon: Primary Attack
+	YuFollowUp: Wind Pursuit
+	FollowUpControl: "[{0}] Pursue an Airborne or Staggered enemy"
+	Blossom: Blossom {0}/{1}
+	BorrowedShortsword: Holding a copper shortsword while the umbrella is deployed
 	DustCatch: Perfect Catch
 	DustQuickThrow: Quick Throw Ready
 	Skill: "[{0}] {1}"
@@ -265,13 +304,13 @@ Hud: {
 		}
 
 		YuFan: {
-			Martial: Piercing Wind Blade
-			Special: Homing Volley
+			Martial: Wind Wall and Blades
+			Special: Silencing Dash
 		}
 
 		YuUmbrella: {
-			Martial: Fan Shot
-			Special: Homing Umbrella
+			Martial: Chain Hit Shell
+			Special: Deploy Blossom Umbrella
 		}
 
 		YiFan: {

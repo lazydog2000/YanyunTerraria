@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DrunkenTwinForms.Common;
 using Microsoft.Xna.Framework;
@@ -41,23 +42,9 @@ internal static class MartialSupport
             case MartialTechniqueKind.LinUmbrellaSpecial:
                 MartialUmbrella.Deploy(source, owner, origin, aimDirection, MartialUmbrellaKind.Lin, attack);
                 break;
-            case MartialTechniqueKind.YuFanMartial:
-                MartialSupportEffect.Spawn(source, owner, MartialSupportEffectKind.YuWindBlade, origin,
-                    aimDirection * 22f, attack);
-                break;
-            case MartialTechniqueKind.YuFanSpecial:
-                LaunchHomingBolts(source, owner, origin, aimDirection, aimTarget, attack);
-                break;
-            case MartialTechniqueKind.YuUmbrellaMartial:
-                for (int i = -2; i <= 2; i++)
-                    MartialSupportEffect.Spawn(source, owner, MartialSupportEffectKind.YuUmbrellaBolt, origin,
-                        aimDirection.RotatedBy(i * .16f) * 16f, attack);
-                break;
-            case MartialTechniqueKind.YuUmbrellaSpecial:
-                MartialUmbrella.Deploy(source, owner, origin, aimDirection, MartialUmbrellaKind.Yu, attack);
-                break;
             case MartialTechniqueKind.YiFanMartial:
                 owner.GetModPlayer<MartialCombatPlayer>().SetVelocity(new Vector2(owner.velocity.X, -11f * owner.gravDir));
+                LiftEnemies(origin);
                 MartialSupportEffect.Spawn(source, owner, MartialSupportEffectKind.YiLift, origin, Vector2.Zero, attack);
                 break;
             case MartialTechniqueKind.YiFanSpecial:
@@ -81,10 +68,10 @@ internal static class MartialSupport
     }
 
     internal static bool StrikeOnce(Player owner, NPC npc, Vector2 origin, MartialAttack attack, float power,
-        float knockback, HashSet<int> hitRoots)
+        float knockback, HashSet<int> hitRoots, bool ballistic = false)
     {
         int root = MartialCombatMath.Root(npc).whoAmI;
-        if (hitRoots.Contains(root) || !MartialCombatMath.Strike(owner, npc, origin, attack, power, knockback))
+        if (hitRoots.Contains(root) || !MartialCombatMath.Strike(owner, npc, origin, attack, power, knockback, ballistic))
             return false;
 
         hitRoots.Add(root);
@@ -117,21 +104,6 @@ internal static class MartialSupport
         MartialSupportEffect.Spawn(source, owner, MartialSupportEffectKind.LinMend, origin, target.MountedCenter - origin, attack);
     }
 
-    private static void LaunchHomingBolts(IEntitySource source, Player owner, Vector2 origin, Vector2 direction,
-        Vector2 aim, MartialAttack attack)
-    {
-        NPC target = MartialCombatMath.NearestEnemy(origin, 620f, aim, 280f)
-            ?? MartialCombatMath.NearestEnemy(origin, 480f, origin);
-        int count = attack.Dungeon ? 5 : 4;
-        for (int i = 0; i < count; i++)
-        {
-            MartialSupportEffectKind kind = attack.Plantera && i == count - 1
-                ? MartialSupportEffectKind.YuSplashBolt : MartialSupportEffectKind.YuHomingBolt;
-            Vector2 velocity = direction.RotatedBy((i - (count - 1) * .5f) * .18f) * 16f;
-            MartialSupportEffect.Spawn(source, owner, kind, origin, velocity, attack, target == null ? 0 : target.whoAmI + 1);
-        }
-    }
-
     private static Vector2 WindLaneEnd(Vector2 origin, Vector2 direction, float length)
     {
         Vector2 end = MartialCombatMath.KeepInWorld(origin + direction * length);
@@ -148,6 +120,27 @@ internal static class MartialSupport
                 end = middle;
         }
         return clear;
+    }
+
+    private static void LiftEnemies(Vector2 origin)
+    {
+        const float reach = 124f;
+        foreach (NPC npc in Main.ActiveNPCs)
+        {
+            if (!MartialCombatMath.CanControl(npc) || !MartialCombatMath.Near(origin, reach, npc.Hitbox)
+                || !MartialCombatMath.Visible(origin, npc))
+                continue;
+
+            float rise = -9f * MathHelper.Clamp(npc.knockBackResist, .55f, 1f);
+            Vector2 velocity = new(npc.velocity.X * .6f, Math.Min(npc.velocity.Y, rise));
+            Vector2 clear = Collision.TileCollision(npc.position, velocity, npc.width, npc.height);
+            if (clear.Y >= -.5f)
+                continue;
+
+            npc.velocity = clear;
+            npc.netUpdate = true;
+            YuLinks.ApplyAirborne(npc);
+        }
     }
 
     private static void DrumPush(IEntitySource source, Player owner, Vector2 center, MartialAttack attack)

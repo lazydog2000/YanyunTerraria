@@ -1,0 +1,445 @@
+using System;
+using System.Collections.Generic;
+using DrunkenTwinForms.Common;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace DrunkenTwinForms.Content.Projectiles;
+
+internal enum YuUmbrellaAttackKind : byte
+{
+    PrimaryCharge,
+    PrimaryDart,
+    Cannon,
+    HoverBolt,
+    ProxyStab
+}
+
+public sealed class YuUmbrellaAttack : ModProjectile
+{
+    internal const int PrimaryWindupTicks = 14;
+    internal const int PrimaryShots = 5;
+    internal const int ProxyStabTicks = 12;
+
+    private const int BlossomPerPrimaryHit = 3;
+    private const int BlossomPerChainHoverHit = 2;
+    private const int CannonBlossomReward = 120;
+    private const int HoverShotInterval = 42;
+    private const int PlanteraManaReturn = 3;
+    private const int PlanteraLifeReturn = 2;
+    private const float PrimarySpeed = 16f;
+    private const float PrimaryPower = .31f;
+    private const float HoverPower = .44f;
+    private const float CannonPower = .56f;
+    private const float ProxyPower = .76f;
+    private static readonly Color Pink = new(244, 143, 249);
+    private static readonly Color PalePink = new(255, 221, 251);
+
+    private readonly HashSet<int> hitRoots = new();
+    private MartialAttack attack;
+    private int age;
+    private float blastRadius;
+    private uint castId;
+    private bool initialized;
+
+    internal static string SharedTexture => "Terraria/Images/Projectile_" + ProjectileID.PinkLaser;
+
+    public override string Texture => SharedTexture;
+
+    private YuUmbrellaAttackKind Kind => (YuUmbrellaAttackKind)(int)Projectile.ai[1];
+    private int OwnerId => (int)Projectile.ai[0];
+    private int TargetId => (int)Projectile.ai[2] - 1;
+    private int Tier => attack.Tier;
+    private bool Plantera => Tier >= DustTempering.PlanteraTier;
+    private bool Homing => Kind == YuUmbrellaAttackKind.HoverBolt
+        || Kind == YuUmbrellaAttackKind.Cannon && Plantera;
+
+    public override void SetDefaults()
+    {
+        Projectile.width = Projectile.height = 12;
+        Projectile.timeLeft = 48;
+        Projectile.friendly = false;
+        Projectile.hostile = false;
+        Projectile.tileCollide = false;
+        Projectile.ignoreWater = true;
+        Projectile.netImportant = true;
+        Projectile.noEnchantmentVisuals = true;
+        Projectile.DamageType = DamageClass.Magic;
+    }
+
+    public override bool ShouldUpdatePosition() => false;
+
+    public override bool? CanDamage() => false;
+
+    internal static bool Spawn(IEntitySource source, Player owner, YuUmbrellaAttackKind kind,
+        Vector2 position, Vector2 velocity, MartialAttack weaponAttack, float power,
+        NPC targetNpc = null, uint castId = 0, float blastRadius = 0f)
+    {
+        if (!MartialCombatMath.Authority || !MartialCombatMath.Available(owner))
+            return false;
+
+        int damage = kind == YuUmbrellaAttackKind.PrimaryCharge
+            ? weaponAttack.Damage
+            : power <= 0f ? 0 : Math.Max(1, (int)MathF.Round(weaponAttack.Damage * power));
+        int projectileDamage = kind == YuUmbrellaAttackKind.PrimaryCharge ? 0 : damage;
+        int index = Projectile.NewProjectile(source, position, velocity,
+            ModContent.ProjectileType<YuUmbrellaAttack>(), projectileDamage, weaponAttack.Knockback,
+            Main.myPlayer, owner.whoAmI, (float)kind, targetNpc == null ? 0 : targetNpc.whoAmI + 1);
+        if ((uint)index >= Main.maxProjectiles
+            || Main.projectile[index] is not { active: true, ModProjectile: YuUmbrellaAttack attackProjectile })
+            return false;
+
+        attackProjectile.attack = new MartialAttack(damage, weaponAttack.Knockback,
+            weaponAttack.Crit, weaponAttack.Tier);
+        attackProjectile.blastRadius = blastRadius;
+        attackProjectile.castId = castId;
+        attackProjectile.initialized = true;
+        attackProjectile.Projectile.netUpdate = true;
+        return true;
+    }
+
+    internal static void SpawnHoverBolt(IEntitySource source, Player owner, Vector2 position,
+        Vector2 velocity, MartialAttack weaponAttack, NPC targetNpc) =>
+        Spawn(source, owner, YuUmbrellaAttackKind.HoverBolt, position, velocity,
+            weaponAttack, HoverPower, targetNpc);
+
+    public override void AI()
+    {
+        if (!MartialCombatMath.Authority && !initialized)
+            initialized = true;
+        if ((uint)OwnerId >= Main.maxPlayers)
+        {
+            Projectile.Kill();
+            return;
+        }
+
+        Player owner = Main.player[OwnerId];
+        if (!MartialCombatMath.Available(owner))
+        {
+            if (MartialCombatMath.Authority)
+                Projectile.Kill();
+            return;
+        }
+
+        if (MartialCombatMath.Authority
+            && (Projectile.owner != Main.myPlayer
+                || attack.Damage <= 0 && Kind != YuUmbrellaAttackKind.PrimaryCharge))
+        {
+            Projectile.Kill();
+            return;
+        }
+
+        age++;
+        switch (Kind)
+        {
+            case YuUmbrellaAttackKind.PrimaryCharge:
+                UpdatePrimaryCharge(owner);
+                break;
+            case YuUmbrellaAttackKind.PrimaryDart:
+            case YuUmbrellaAttackKind.Cannon:
+            case YuUmbrellaAttackKind.HoverBolt:
+                UpdateFlyingAttack(owner);
+                break;
+            case YuUmbrellaAttackKind.ProxyStab:
+                UpdateProxyStab(owner);
+                break;
+        }
+
+        if (Projectile.active && !Main.dedServ)
+            Animate();
+    }
+
+    private void UpdatePrimaryCharge(Player owner)
+    {
+        Projectile.timeLeft = 2;
+        Projectile.Center = owner.MountedCenter;
+        if (age == PrimaryWindupTicks)
+        {
+            float jumpPower = attack.Dungeon ? 10f : 8f;
+            owner.GetModPlayer<MartialCombatPlayer>().SetVelocity(
+                new Vector2(owner.velocity.X, -jumpPower * owner.gravDir));
+        }
+        if (age < PrimaryWindupTicks || (age - PrimaryWindupTicks) % 2 != 0)
+            return;
+
+        int shotIndex = (age - PrimaryWindupTicks) / 2;
+        if (shotIndex >= PrimaryShots)
+        {
+            Projectile.Kill();
+            return;
+        }
+
+        float spread = (shotIndex - (PrimaryShots - 1) * .5f) * .085f;
+        Vector2 velocity = Projectile.velocity.SafeNormalize(Vector2.UnitX * owner.direction)
+            .RotatedBy(spread) * PrimarySpeed;
+        Spawn(Projectile.GetSource_FromAI(), owner, YuUmbrellaAttackKind.PrimaryDart,
+            owner.MountedCenter + velocity.SafeNormalize(Vector2.UnitX) * 26f,
+            velocity, attack, PrimaryPower);
+        if (shotIndex + 1 >= PrimaryShots)
+            Projectile.Kill();
+    }
+
+    private void UpdateFlyingAttack(Player owner)
+    {
+        if (Homing)
+            SteerTowardTarget(owner);
+
+        Vector2 start = Projectile.Center;
+        Vector2 requested = Projectile.velocity;
+        Vector2 safeVelocity = Collision.TileCollision(start - new Vector2(4f), requested,
+            Projectile.width, Projectile.height, fallThrough: true);
+        Vector2 end = MartialCombatMath.KeepInWorld(start + safeVelocity);
+        bool blocked = Vector2.DistanceSquared(end - start, requested) > .1f;
+        NPC impacted = FindFirstTarget(start, end);
+        if (impacted != null)
+            end = ClosestPointOnSegment(start, end, impacted.Hitbox.Center.ToVector2());
+        Projectile.Center = end;
+
+        if (MartialCombatMath.Authority && impacted != null)
+        {
+            HitTarget(owner, impacted);
+            if (Kind == YuUmbrellaAttackKind.Cannon)
+                BurstAt(owner, impacted.Center);
+            Projectile.Kill();
+            return;
+        }
+
+        if (blocked || Vector2.DistanceSquared(end, start) < .01f)
+        {
+            if (Kind == YuUmbrellaAttackKind.Cannon)
+                BurstAt(owner, end);
+            Projectile.Kill();
+        }
+    }
+
+    private void UpdateProxyStab(Player owner)
+    {
+        Projectile.timeLeft = ProxyStabTicks - age + 1;
+        Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX * owner.direction);
+        Vector2 origin = owner.MountedCenter + new Vector2(owner.direction * 8f, -5f * owner.gravDir);
+        float reach = MathHelper.Lerp(34f, 68f, MathHelper.Clamp(age / 5f, 0f, 1f));
+        Projectile.Center = origin + direction * (reach * .58f);
+
+        if (MartialCombatMath.Authority && age is >= 3 and <= 7)
+        {
+            Vector2 tip = origin + direction * reach;
+            foreach (NPC npc in Main.ActiveNPCs)
+            {
+                if (MartialCombatMath.CanStrike(npc)
+                    && MartialCombatMath.Along(origin, tip, 24f, npc.Hitbox))
+                    MartialSupport.StrikeOnce(owner, npc, origin, attack, ProxyPower, .35f, hitRoots);
+            }
+        }
+
+        if (age >= ProxyStabTicks)
+            Projectile.Kill();
+    }
+
+    private void SteerTowardTarget(Player owner)
+    {
+        NPC target = (uint)TargetId < Main.maxNPCs && MartialCombatMath.CanAutoTarget(Main.npc[TargetId])
+            ? Main.npc[TargetId]
+            : MartialCombatMath.NearestEnemy(Projectile.Center, Kind == YuUmbrellaAttackKind.HoverBolt
+                ? 480f : 680f, Projectile.Center);
+        if (target == null || !MartialCombatMath.Visible(Projectile.Center, target))
+            return;
+
+        Vector2 current = Projectile.velocity.SafeNormalize(Vector2.UnitX);
+        Vector2 desired = (target.Center - Projectile.Center).SafeNormalize(current);
+        float speed = Math.Max(14f, Projectile.velocity.Length());
+        float rotation = MathHelper.WrapAngle(desired.ToRotation() - current.ToRotation());
+        Vector2 steered = current.RotatedBy(MathHelper.Clamp(rotation, -.12f, .12f)) * speed;
+        Projectile.velocity = steered;
+    }
+
+    private NPC FindFirstTarget(Vector2 start, Vector2 end)
+    {
+        NPC first = null;
+        float closestAlong = float.MaxValue;
+        foreach (NPC npc in Main.ActiveNPCs)
+        {
+            if (!MartialCombatMath.CanStrike(npc)
+                || hitRoots.Contains(MartialCombatMath.Root(npc).whoAmI)
+                || !MartialCombatMath.Along(start, end, Kind == YuUmbrellaAttackKind.Cannon ? 22f : 15f,
+                    npc.Hitbox))
+                continue;
+
+            float along = Vector2.DistanceSquared(start, ClosestPointOnSegment(start, end, npc.Center));
+            if (along < closestAlong)
+            {
+                closestAlong = along;
+                first = npc;
+            }
+        }
+        return first;
+    }
+
+    private void HitTarget(Player owner, NPC npc)
+    {
+        if (!MartialSupport.StrikeOnce(owner, npc, Projectile.Center, attack, 1f, .42f,
+            hitRoots, ballistic: true))
+            return;
+
+        if (Kind == YuUmbrellaAttackKind.PrimaryDart)
+        {
+            YuLinks.ApplyBone(npc, Tier);
+            owner.GetModPlayer<YuUmbrellaPlayer>().AddBlossom(BlossomPerPrimaryHit);
+            return;
+        }
+
+        if (Kind == YuUmbrellaAttackKind.Cannon)
+        {
+            YuLinks.ApplyChain(npc);
+            owner.GetModPlayer<YuUmbrellaPlayer>()
+                .AwardMartialBlossomOnce(castId);
+            if (Tier >= DustTempering.DungeonTier)
+                owner.GetModPlayer<MartialCombatPlayer>().GrantYuInvulnerability(90);
+            return;
+        }
+
+        if (Kind == YuUmbrellaAttackKind.HoverBolt && YuLinks.HasChain(npc))
+            owner.GetModPlayer<YuUmbrellaPlayer>().AddBlossom(BlossomPerChainHoverHit);
+
+        if (Kind == YuUmbrellaAttackKind.HoverBolt && Plantera)
+        {
+            YuCasting.Restore(owner, PlanteraManaReturn);
+            owner.GetModPlayer<MartialCombatPlayer>().Heal(PlanteraLifeReturn);
+        }
+    }
+
+    private void BurstAt(Player owner, Vector2 center)
+    {
+        float radius = blastRadius;
+        for (int index = 0; index < 9; index++)
+        {
+            float angle = MathHelper.TwoPi * index / 9f;
+            Dust shard = Dust.NewDustPerfect(center,
+                index % 3 == 0 ? DustID.PinkTorch : DustID.Enchanted_Pink,
+                angle.ToRotationVector2() * Main.rand.NextFloat(1.3f, 4.4f), 60,
+                index % 3 == 0 ? PalePink : Pink, Main.rand.NextFloat(.58f, .96f));
+            shard.noGravity = true;
+        }
+
+        if (radius <= 0f)
+            return;
+
+        foreach (NPC npc in Main.ActiveNPCs)
+        {
+            if (!MartialCombatMath.CanStrike(npc) || !MartialCombatMath.Near(center, radius, npc.Hitbox)
+                || !MartialCombatMath.Visible(center, npc))
+                continue;
+
+            if (!MartialSupport.StrikeOnce(owner, npc, center, attack, .36f, .25f,
+                hitRoots, ballistic: true))
+                continue;
+
+            YuLinks.ApplyChain(npc);
+            owner.GetModPlayer<YuUmbrellaPlayer>().AwardMartialBlossomOnce(castId);
+            if (Tier >= DustTempering.DungeonTier)
+                owner.GetModPlayer<MartialCombatPlayer>().GrantYuInvulnerability(90);
+        }
+    }
+
+    private static Vector2 ClosestPointOnSegment(Vector2 start, Vector2 end, Vector2 point)
+    {
+        Vector2 delta = end - start;
+        float lengthSquared = delta.LengthSquared();
+        if (lengthSquared <= .001f)
+            return start;
+
+        float amount = MathHelper.Clamp(Vector2.Dot(point - start, delta) / lengthSquared, 0f, 1f);
+        return start + delta * amount;
+    }
+
+    public override void SendExtraAI(System.IO.BinaryWriter writer)
+    {
+        writer.Write(attack.Damage);
+        writer.Write(attack.Knockback);
+        writer.Write(attack.Crit);
+        writer.Write(attack.Tier);
+        writer.Write(blastRadius);
+        writer.Write(castId);
+    }
+
+    public override void ReceiveExtraAI(System.IO.BinaryReader reader)
+    {
+        attack = new MartialAttack(reader.ReadInt32(), reader.ReadSingle(), reader.ReadInt32(), reader.ReadInt32());
+        blastRadius = reader.ReadSingle();
+        castId = reader.ReadUInt32();
+        initialized = true;
+    }
+
+    private void Animate()
+    {
+        Color color = Kind == YuUmbrellaAttackKind.ProxyStab ? PalePink : Pink;
+        Lighting.AddLight(Projectile.Center, color.ToVector3() * (Kind == YuUmbrellaAttackKind.PrimaryCharge ? .12f : .3f));
+
+        if (Kind == YuUmbrellaAttackKind.PrimaryCharge)
+        {
+            if (age % 3 == 0)
+            {
+                Dust spark = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(14f, 14f),
+                    DustID.PinkTorch, -Projectile.velocity * .05f, 75, Pink, .5f);
+                spark.noGravity = true;
+            }
+            return;
+        }
+
+        if (Kind == YuUmbrellaAttackKind.ProxyStab)
+        {
+            if (age % 2 == 0)
+            {
+                Dust shard = Dust.NewDustPerfect(Projectile.Center, DustID.PinkTorch,
+                    -Projectile.velocity * .08f, 90, PalePink, .52f);
+                shard.noGravity = true;
+            }
+            return;
+        }
+
+        if (age % 2 == 0)
+        {
+            Dust streak = Dust.NewDustPerfect(Projectile.Center, DustID.PinkTorch,
+                -Projectile.velocity * .12f, 75, color, .7f);
+            streak.noGravity = true;
+        }
+    }
+
+    public override bool PreDraw(ref Color lightColor)
+    {
+        Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
+        if (Kind == YuUmbrellaAttackKind.ProxyStab)
+        {
+            Texture2D sword = TextureAssets.Item[ItemID.CopperShortsword].Value;
+            Color tint = Color.Lerp(lightColor, PalePink, .35f);
+            DustArt.Sprite(sword, Projectile.Center, direction.ToRotation() + MathHelper.PiOver4,
+                .92f, tint);
+            DustArt.Line(Projectile.Center - direction * 15f, Projectile.Center + direction * 32f,
+                PalePink * .42f, 1.5f);
+            return false;
+        }
+
+        if (Kind == YuUmbrellaAttackKind.PrimaryCharge)
+        {
+            float progress = MathHelper.Clamp(age / (float)PrimaryWindupTicks, 0f, 1f);
+            DustArt.PartialRing(Projectile.Center, 8f + 19f * progress, 18, 8,
+                Color.Lerp(Pink, PalePink, progress) * (.54f + progress * .36f), 2f, age * .12f);
+            DustArt.Ring(Projectile.Center, 14f + progress * 7f, 16,
+                Pink * (.25f + progress * .3f), 1.1f, -age * .08f);
+            return false;
+        }
+
+        float ageFade = MathHelper.Clamp(1f - age / 48f, .3f, 1f);
+        DustArt.Line(Projectile.Center - direction * 13f, Projectile.Center + direction * 12f,
+            Pink * ageFade, Kind == YuUmbrellaAttackKind.Cannon ? 7f : 4.6f);
+        DustArt.Line(Projectile.Center - direction * 7f, Projectile.Center + direction * 10f,
+            PalePink * ageFade, Kind == YuUmbrellaAttackKind.Cannon ? 3f : 2.2f);
+        if (Homing)
+            DustArt.Ring(Projectile.Center, 8f, 8, Pink * (.62f * ageFade), 1.1f, age * .18f);
+        return false;
+    }
+}

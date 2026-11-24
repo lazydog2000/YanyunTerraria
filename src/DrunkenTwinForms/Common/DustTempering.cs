@@ -13,6 +13,7 @@ namespace DrunkenTwinForms.Common;
 public sealed class DustTempering : GlobalItem
 {
     public const int DungeonTier = 2;
+    public const int HardmodeTier = 3;
     public const int PlanteraTier = 6;
 
     public override bool InstancePerEntity => true;

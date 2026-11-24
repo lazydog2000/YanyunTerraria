@@ -16,6 +16,7 @@ public sealed class DrunkenHudSystem : ModSystem
     private static readonly Color Ready = new(251, 225, 181);
     private static readonly Color Cooling = new(182, 182, 185);
     private static readonly Color Empowered = new(255, 200, 106);
+    private static readonly Color Blossom = new(252, 178, 227);
 
     private static string T(string key, params object[] args) =>
         Language.GetTextValue("Mods.DrunkenTwinForms.Hud." + key, args);
@@ -25,6 +26,8 @@ public sealed class DrunkenHudSystem : ModSystem
         var mode = PlayerInput.UsingGamepad ? InputMode.XBoxGamepad : InputMode.Keyboard;
         return key.GetAssignedKeys(mode).FirstOrDefault() ?? T("Unbound");
     }
+
+    internal static string AltUseBinding() => T(PlayerInput.UsingGamepad ? "AlternateUse" : "RightClick");
 
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
     {
@@ -39,12 +42,27 @@ public sealed class DrunkenHudSystem : ModSystem
     private static bool Render()
     {
         Player player = Main.LocalPlayer;
-        if (!player.active || player.dead || Main.playerInventory || player.HeldItem.ModItem is not MartialWeapon weapon)
+        if (!player.active || player.dead || Main.playerInventory)
             return true;
 
-        var combat = player.GetModPlayer<MartialCombatPlayer>();
         int lastBuff = Array.FindLastIndex(player.buffType, type => type > 0);
         int y = 75 + (lastBuff + 11) / 11 * 50;
+        var yu = player.GetModPlayer<YuUmbrellaPlayer>();
+        bool showBlossom = yu.HasDeployedUmbrella || player.HeldItem.ModItem is YuUmbrella;
+        if (yu.UsingBorrowedShortsword && player.HeldItem.ModItem is YuUmbrella)
+        {
+            DrawLine(y, T("BorrowedShortsword"), Ready);
+            DrawBlossom(y + 23, yu);
+            return true;
+        }
+        if (player.HeldItem.ModItem is not MartialWeapon weapon)
+        {
+            if (showBlossom)
+                DrawBlossom(y, yu);
+            return true;
+        }
+
+        var combat = player.GetModPlayer<MartialCombatPlayer>();
         string keys = "Skills." + weapon.Name + ".";
         DrawSkill(y, global::DrunkenTwinForms.DrunkenTwinForms.MartialKey, T(keys + "Martial"), combat.MartialCooldownTicks);
 
@@ -55,15 +73,27 @@ public sealed class DrunkenHudSystem : ModSystem
         DrawSkill(y + 23, global::DrunkenTwinForms.DrunkenTwinForms.SpecialKey, special,
             combat.SpecialCooldownTicks, opportunity > 0);
         DrawSkill(y + 46, global::DrunkenTwinForms.DrunkenTwinForms.ParryKey, T("Parry"), combat.ParryCooldownTicks);
+        int nextLine = y + 69;
+        if (weapon.Kind == MartialWeaponKind.YuFan && combat.CanUseYuFollowUpAt(Main.MouseWorld))
+        {
+            DrawLine(nextLine, T("Skill", AltUseBinding(), T("YuFollowUp")), Empowered);
+            nextLine += 23;
+        }
         if (weapon.Kind == MartialWeaponKind.DustUmbrella &&
             (combat.DustCatchReady || combat.DustQuickThrowTicks > 0))
         {
             string input = T(PlayerInput.UsingGamepad ? "UseWeapon" : "LeftClick");
             string action = T(combat.DustCatchReady ? "DustCatch" : "DustQuickThrow");
-            DrawLine(y + 69, T("Skill", input, action), Empowered);
+            DrawLine(nextLine, T("Skill", input, action), Empowered);
+            nextLine += 23;
         }
+        if (showBlossom)
+            DrawBlossom(nextLine, yu);
         return true;
     }
+
+    private static void DrawBlossom(int y, YuUmbrellaPlayer yu) =>
+        DrawLine(y, T("Blossom", yu.Blossom, YuUmbrellaPlayer.MaxBlossom), Blossom);
 
     private static string Seconds(int ticks) => (ticks / 60d).ToString("0.0");
 

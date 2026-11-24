@@ -17,13 +17,7 @@ public enum MartialSupportEffectKind : byte
     LinMend,
     LinGust,
     LinShield,
-    YuWindBlade,
-    YuHomingBolt,
-    YuSplashBolt,
-    YuUmbrellaBolt,
-    YuUmbrellaHomingBolt,
-    YuSplashFlash,
-    YiLift,
+    YiLift = 9,
     YiWindLane,
     YiDrumPulse,
     YiDrumHaste,
@@ -37,28 +31,20 @@ public sealed class MartialSupportEffect : ModProjectile
     internal static readonly Color YuColor = new(185, 157, 255);
     private static readonly Color WindColor = new(139, 215, 255);
     private const float LaneHalfWidth = 36f;
-    private const int SplashRadius = 104;
 
     private readonly HashSet<int> affected = new();
-    private readonly Vector2[] homingTrail = new Vector2[8];
     private MartialAttack attack;
     private int age;
-    private int homingTrailLength;
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
     public int OwnerId => (int)Projectile.ai[0];
     public MartialSupportEffectKind Kind => (MartialSupportEffectKind)Projectile.ai[1];
     private int Data => (int)Projectile.ai[2];
-    private bool Homing => Kind is MartialSupportEffectKind.YuHomingBolt or MartialSupportEffectKind.YuSplashBolt
-        or MartialSupportEffectKind.YuUmbrellaHomingBolt;
 
     private int Duration => Kind switch
     {
         MartialSupportEffectKind.LinGust => 32,
         MartialSupportEffectKind.LinShield => 28,
-        MartialSupportEffectKind.YuWindBlade => 31,
-        MartialSupportEffectKind.YuHomingBolt or MartialSupportEffectKind.YuSplashBolt => 44,
-        MartialSupportEffectKind.YuUmbrellaBolt or MartialSupportEffectKind.YuUmbrellaHomingBolt => 34,
         MartialSupportEffectKind.YiWindLane => 240,
         MartialSupportEffectKind.LinHealRing => 22,
         MartialSupportEffectKind.DustCatchFlash => 26,
@@ -121,12 +107,7 @@ public sealed class MartialSupportEffect : ModProjectile
         switch (Kind)
         {
             case MartialSupportEffectKind.LinGust:
-            case MartialSupportEffectKind.YuWindBlade:
-            case MartialSupportEffectKind.YuHomingBolt:
-            case MartialSupportEffectKind.YuSplashBolt:
-            case MartialSupportEffectKind.YuUmbrellaBolt:
-            case MartialSupportEffectKind.YuUmbrellaHomingBolt:
-                Fly(owner, authority);
+                AdvanceGust(owner, authority);
                 break;
             case MartialSupportEffectKind.YiWindLane when authority && (age - 1) % 6 == 0:
                 RefreshWindHaste(owner);
@@ -145,16 +126,11 @@ public sealed class MartialSupportEffect : ModProjectile
             Animate();
     }
 
-    private void Fly(Player owner, bool authority)
+    private void AdvanceGust(Player owner, bool authority)
     {
         if (Projectile.velocity == Vector2.Zero)
             return;
-        if (Homing)
-            Guide(authority);
-
         Vector2 start = Projectile.Center;
-        if (Homing)
-            RecordHomingTrail(start);
         Vector2 step = Collision.TileCollision(start - new Vector2(4f), Projectile.velocity, 8, 8, fallThrough: true);
         Vector2 end = MartialCombatMath.KeepInWorld(start + step);
         bool blocked = Vector2.DistanceSquared(end - start, Projectile.velocity) > .01f;
@@ -162,55 +138,12 @@ public sealed class MartialSupportEffect : ModProjectile
 
         if (authority)
         {
-            if (Kind == MartialSupportEffectKind.LinGust)
-                HealAlong(owner, start, end);
-            else if (Kind == MartialSupportEffectKind.YuWindBlade)
-                PierceAlong(owner, start, end);
-            else
-                HitWithBolt(owner, start, end);
-
-            if (Projectile.active && blocked)
+            HealAlong(owner, start, end);
+            if (blocked)
                 Finish(owner, authority: true);
         }
         else if (blocked)
             Projectile.velocity = Vector2.Zero;
-    }
-
-    private void Guide(bool authority)
-    {
-        int index = Data - 1;
-        NPC target = (uint)index < Main.maxNPCs ? Main.npc[index] : null;
-        if (target != null && (!MartialCombatMath.CanAutoTarget(target) || !MartialCombatMath.Visible(Projectile.Center, target)))
-            target = null;
-
-        if (target == null && authority && (age - 1) % 6 == 0)
-        {
-            target = MartialCombatMath.NearestEnemy(Projectile.Center, 370f, Projectile.Center);
-            int next = target == null ? 0 : target.whoAmI + 1;
-            if (next != Data)
-            {
-                Projectile.ai[2] = next;
-                Projectile.netUpdate = true;
-            }
-        }
-
-        if (target != null)
-        {
-            Vector2 current = Projectile.velocity.SafeNormalize(Vector2.UnitX);
-            Vector2 desired = (target.Center - Projectile.Center).SafeNormalize(current);
-            float turn = MathHelper.WrapAngle(desired.ToRotation() - current.ToRotation());
-            Projectile.velocity = current.RotatedBy(MathHelper.Clamp(turn, -.19f, .19f)) * 16f;
-            if (authority && age % 12 == 0)
-                Projectile.netUpdate = true;
-        }
-    }
-
-    private void RecordHomingTrail(Vector2 position)
-    {
-        for (int i = homingTrail.Length - 1; i > 0; i--)
-            homingTrail[i] = homingTrail[i - 1];
-        homingTrail[0] = position;
-        homingTrailLength = Math.Min(homingTrailLength + 1, homingTrail.Length);
     }
 
     private static bool Touches(Vector2 start, Vector2 end, float width, Entity target) =>
@@ -224,50 +157,6 @@ public sealed class MartialSupportEffect : ModProjectile
             if (Touches(start, end, 66f, ally) && affected.Add(ally.whoAmI))
                 ally.GetModPlayer<MartialCombatPlayer>().Heal(16);
         }
-    }
-
-    private void PierceAlong(Player owner, Vector2 start, Vector2 end)
-    {
-        foreach (NPC npc in Main.ActiveNPCs)
-        {
-            if (MartialCombatMath.CanStrike(npc) && Touches(start, end, 34f, npc))
-                MartialSupport.StrikeOnce(owner, npc, start, attack, 1.18f, .65f, affected);
-        }
-    }
-
-    private void HitWithBolt(Player owner, Vector2 start, Vector2 end)
-    {
-        NPC closest = null;
-        float closestDistance = float.PositiveInfinity;
-        foreach (NPC npc in Main.ActiveNPCs)
-        {
-            if (!MartialCombatMath.CanStrike(npc) || !Touches(start, end, 19f, npc))
-                continue;
-
-            float distance = Vector2.DistanceSquared(start, npc.Center);
-            if (distance < closestDistance)
-            {
-                closest = npc;
-                closestDistance = distance;
-            }
-        }
-
-        if (closest == null || !MartialSupport.StrikeOnce(owner, closest, start, attack, .86f, .46f, affected))
-            return;
-
-        if (Kind == MartialSupportEffectKind.YuSplashBolt)
-        {
-            Vector2 impact = closest.Center;
-            foreach (NPC npc in Main.ActiveNPCs)
-            {
-                if (MartialCombatMath.CanStrike(npc) && MartialCombatMath.Near(impact, SplashRadius, npc.Hitbox)
-                    && MartialCombatMath.Visible(impact, npc))
-                    MartialSupport.StrikeOnce(owner, npc, impact, attack, .54f, .32f, affected);
-            }
-            Spawn(Projectile.GetSource_FromAI(), owner, MartialSupportEffectKind.YuSplashFlash,
-                MartialCombatMath.KeepInWorld(impact), Vector2.Zero, attack, SplashRadius);
-        }
-        Projectile.Kill();
     }
 
     private void RefreshWindHaste(Player owner)
@@ -319,17 +208,13 @@ public sealed class MartialSupportEffect : ModProjectile
     {
         MartialSupportEffectKind.LinMend or MartialSupportEffectKind.LinGust or MartialSupportEffectKind.LinShield
             or MartialSupportEffectKind.LinHealRing => LinColor,
-        MartialSupportEffectKind.YuWindBlade or MartialSupportEffectKind.YuHomingBolt
-            or MartialSupportEffectKind.YuUmbrellaBolt or MartialSupportEffectKind.YuUmbrellaHomingBolt => YuColor,
-        MartialSupportEffectKind.YuSplashBolt or MartialSupportEffectKind.YuSplashFlash => new Color(233, 159, 255),
         MartialSupportEffectKind.DustCatchFlash => DustArt.Gold,
         _ => WindColor
     };
 
     private void Animate()
     {
-        if (age == 1 && !Homing && Kind is not (MartialSupportEffectKind.YuUmbrellaBolt
-            or MartialSupportEffectKind.LinHealRing))
+        if (age == 1 && Kind != MartialSupportEffectKind.LinHealRing)
         {
             var cue = Kind is MartialSupportEffectKind.YiDrumPulse or MartialSupportEffectKind.YiDrumHaste
                 ? SoundID.Item41 : SoundID.Item29;
@@ -359,23 +244,10 @@ public sealed class MartialSupportEffect : ModProjectile
         switch (Kind)
         {
             case MartialSupportEffectKind.LinGust:
-            case MartialSupportEffectKind.YuWindBlade:
                 var texture = TextureAssets.Projectile[Type].Value;
-                float scale = Kind == MartialSupportEffectKind.LinGust ? 1.45f : 1.03f;
+                const float scale = 1.45f;
                 DustArt.Sprite(texture, center - direction * 13f, direction.ToRotation(), scale * 1.1f, color * (.45f * fade));
                 DustArt.Sprite(texture, center, direction.ToRotation(), scale, Color.Lerp(color, Color.White, .29f) * fade);
-                break;
-            case MartialSupportEffectKind.YuHomingBolt:
-            case MartialSupportEffectKind.YuSplashBolt:
-            case MartialSupportEffectKind.YuUmbrellaBolt:
-            case MartialSupportEffectKind.YuUmbrellaHomingBolt:
-                if (Homing)
-                    DrawHomingRibbon(center, color, fade);
-                else
-                {
-                    DustArt.Line(center - direction * 20f, center + direction * 6f, color * (.65f * fade), 5f);
-                    DustArt.Line(center - direction * 9f, center + direction * 8f, Color.Lerp(color, Color.White, .45f) * fade, 2f);
-                }
                 break;
             case MartialSupportEffectKind.LinMend:
                 Vector2 target = center + Projectile.velocity;
@@ -456,24 +328,4 @@ public sealed class MartialSupportEffect : ModProjectile
         }
     }
 
-    private void DrawHomingRibbon(Vector2 center, Color color, float fade)
-    {
-        Vector2 previous = center;
-        int count = Math.Min(homingTrailLength, homingTrail.Length);
-        for (int i = 0; i < count; i++)
-        {
-            Vector2 past = homingTrail[i];
-            Vector2 segment = past - previous;
-            if (segment.LengthSquared() > 1f)
-            {
-                Vector2 normal = segment.SafeNormalize(Vector2.UnitX).RotatedBy(MathHelper.PiOver2);
-                float wave = MathF.Sin(age * .48f + i * .87f) * 4f;
-                Vector2 knot = Vector2.Lerp(previous, past, .5f) + normal * wave;
-                float opacity = .67f * (1f - i / (float)homingTrail.Length) * fade;
-                DustArt.Line(previous, knot, color * opacity, 2.4f);
-                DustArt.Line(knot, past, Color.Lerp(color, Color.White, .28f) * opacity, 1.8f);
-            }
-            previous = past;
-        }
-    }
 }
