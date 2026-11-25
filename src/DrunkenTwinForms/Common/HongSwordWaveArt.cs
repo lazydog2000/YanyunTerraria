@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -17,6 +18,7 @@ internal static class HongSwordWaveArt
     private static readonly Vector2 WaveOrigin = new(44f, 32f);
     private static readonly Color Blue = new(108, 172, 244);
     private static readonly Color Silver = new(240, 249, 255);
+    private static readonly Rectangle MoteFrame = new(0, 0, 1, 1);
 
     internal static void DrawFlight(Vector2 position, Vector2 direction, int age, float distance, float range,
         bool distal)
@@ -43,18 +45,56 @@ internal static class HongSwordWaveArt
         DrawWave(center, angle, CoreFrame, new Vector2(FlightScale), Color.White * fade);
     }
 
-    internal static void DrawCharge(Vector2 guard, Vector2 direction, float charge, int age, float opacity)
+    internal static void DrawCharge(Vector2 guard, float charge, int age, float opacity)
     {
         if (Main.dedServ || opacity <= 0f)
             return;
 
-        float glow = opacity * (.24f + .72f * charge);
-        float radius = 3f + charge * 10f;
-        float turn = direction.ToRotation() - age * .10f;
-        DustArt.Ring(guard, radius * .65f, 16, HongSwordArt.LightBlue * (.42f * glow), 1.35f, turn);
-        DustArt.PartialRing(guard, radius, 24, 10, HongSwordArt.LightBlue * glow, 1.3f + .5f * charge, turn);
-        DustArt.PartialRing(guard, radius, 24, 7, Silver * (.68f * glow), 1.25f, turn + MathHelper.Pi);
-        DrawStar(guard, 1.4f + charge * 3.2f, Silver * glow);
+        float glow = opacity * (.5f + .5f * charge);
+        for (int index = 0; index < 18; index++)
+        {
+            // Recycle each grain only when invisible. All paths end at the current guard position.
+            int lifetime = 14 + index % 6 * 3;
+            float progress = (age + index * 7) % lifetime / (float)lifetime;
+            float remaining = 1f - progress;
+            float angle = index * 2.39996f + remaining * .38f;
+            float radius = (26f + index % 5 * 4f + charge * 10f) * remaining * (.5f + .5f * remaining);
+            float alpha = Math.Min(1f, progress * 6f) * Math.Min(1f, remaining * 5f) * glow;
+            Color color = Color.Lerp(HongSwordArt.LightBlue, Silver, progress);
+            DrawMote(guard + angle.ToRotationVector2() * radius, 1.3f + index % 3 * .62f, color * alpha);
+        }
+
+        DrawMote(guard, 4f + charge * 4f, Blue * (.24f * glow));
+        DrawMote(guard, 1.4f + charge * 2.9f, Silver * glow);
+    }
+
+    internal static void DrawUppercut(Vector2 center, float angle, float side, float reach, float progress, float opacity)
+    {
+        float trail = .23f + .69f * progress;
+        const int samples = 15;
+        for (int index = samples - 1; index >= 0; index--)
+        {
+            float lag = index / (samples - 1f);
+            Vector2 axis = (angle + lag * trail * side).ToRotationVector2();
+            float bow = MathF.Sin(lag * MathHelper.Pi);
+            Vector2 point = center + axis * (reach - 23f + bow * 15f - lag * 12f);
+            float alpha = (.98f - lag * .86f) * opacity;
+            float size = 2f + 4f * MathF.Sin((1f - lag) * 2.35f);
+            DrawMote(point - axis * (4f + 3f * bow), size * .81f, Blue * (alpha * .64f));
+            DrawMote(point, size, Blue * alpha);
+            DrawMote(point + axis * 1.6f, size * .58f,
+                Color.Lerp(Silver, HongSwordArt.LightBlue, lag) * alpha);
+        }
+
+        for (int index = 0; index < 9; index++)
+        {
+            float lag = (index + 1f) / 10f;
+            Vector2 axis = (angle + lag * trail * side).ToRotationVector2();
+            Vector2 tangent = new Vector2(-axis.Y, axis.X) * side;
+            Vector2 point = center + axis * (reach - 13f + (index % 4 - 1) * 7f)
+                + tangent * (MathF.Sin(index * 5.2f) * (4f + 3f * progress));
+            DrawMote(point, 1.35f + (index % 3) * .75f, HongSwordArt.LightBlue * (opacity * (.92f - .54f * lag)));
+        }
     }
 
     internal static void DrawRelease(Vector2 position, Vector2 direction, float progress)
@@ -71,9 +111,7 @@ internal static class HongSwordWaveArt
         Vector2 flash = position + direction * (16f + phase * 9f);
 
         DrawWave(flash, angle, HaloFrame, new Vector2(.54f + .29f * phase), Color.White * fade);
-        DrawStar(flash, 5f * fade + 1.5f, Silver * fade);
-        DustArt.Line(position, flash + direction * 5f,
-            HongSwordArt.LightBlue * (.67f * fade), 2.1f + fade);
+        DrawMote(flash, 4.5f * fade + 1f, Silver * fade);
     }
 
     internal static void DrawImpact(Vector2 position, Vector2 direction, float progress, bool terrain)
@@ -174,6 +212,10 @@ internal static class HongSwordWaveArt
         Main.EntitySpriteDraw(texture, position - Main.screenPosition, frame, tint, rotation,
             WaveOrigin, scale, SpriteEffects.None);
     }
+
+    private static void DrawMote(Vector2 position, float size, Color color) =>
+        Main.EntitySpriteDraw(TextureAssets.MagicPixel.Value, position - Main.screenPosition, MoteFrame, color,
+            0f, new Vector2(.5f), size, SpriteEffects.None);
 
     private static void DrawStar(Vector2 center, float radius, Color color)
     {

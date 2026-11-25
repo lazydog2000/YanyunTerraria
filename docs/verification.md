@@ -254,6 +254,18 @@ PHOB-11 将 PHOB-3 的无名剑点按与蓄力调整纳入正式包。以 Terrar
 
 六流派回归验证了点按只命中一次近敌、技能收招预输入、部分蓄力可取消、左键与 C 发射前移动并改变准星、强化三道剑气同向且间隔 5 帧，以及发出第一道后松手仍能完成连发。基础、肉后和世花的蓄力阈值及世花持续发射也通过。
 
-发布脚本核对了固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `76c9cdaef48d8b7abd7584da3c68209882f5776a9a9ad71cd569f33c0af61e45`，与专服受测包一致。 [v0.10.1 安装包](../releases/DrunkenTwinForms.tmod)
+发布脚本核对了固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `76c9cdaef48d8b7abd7584da3c68209882f5776a9a9ad71cd569f33c0af61e45`，与专服受测包一致。 [v0.10.1 安装包归档 ZIP](../archive/packages/DrunkenTwinForms-v0.10.1.zip)
 
 图形客户端在进入测试世界前停在 Steam 登录检查。无名剑动作、护手光圈与剑气画面的实机效果，以及真实联机仍待验收。日志位于 `.local/multica/PHOB-11/client/client.engine.log`。
+
+## v0.10.2 正式发布与验证
+
+PHOB-13 在 v0.10.1 基线上纳入 PHOB-3 的无名剑动作与特效调整。挥剑和出波移除折线及剑身前的直线，左键和 C 蓄力时蓝白颗粒向护手汇聚，X 先收剑屈臂蓄势，再向斜上方突进挑斩。
+
+以 Terraria 1.4.4.9 和 tModLoader v2025.12.3.0，从 `.local/multica/PHOB-13/source/DrunkenTwinForms` 的固定快照构建。主模组和验证模组均成功编译，尘、樽、六流派、千斤坠和 F6 五组专服回归通过。日志位于 `.local/multica/PHOB-13/verification/reports/verify.engine.log`。
+
+无名剑 X 用例分别覆盖左、右朝向和正、反重力。前 6 帧蓄势期间无位移和命中，第 7 帧前上方突进并先命中低处目标，随后命中高处目标并叠加一层失衡，身后的目标未受击。左键点按、蓄满以最新准星出波、强化剑气三连发和 C 短蓄用例也通过。
+
+发布脚本核对了固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `9460611e12b57c373a848e55be559bb46c331b8ae622e6c83f622cce87ca23ca`，与专服受测包一致。 [v0.10.2 安装包](../releases/DrunkenTwinForms.tmod)
+
+使用同一份包启动静音图形客户端，日志报 `Please ensure Steam is logged in and running.`，启动在进入测试世界前终止。PHOB-3 开发时已离屏预览粒子汇聚及左右上挑弧光。本次正式包的游戏内动作、特效及真实联机仍待验收。客户端日志位于 `.local/multica/PHOB-13/client.engine.log`。

@@ -26,10 +26,15 @@ public sealed partial class MartialTechnique
     private bool IsHongSword => Kind is HongSwordBasic or HongSwordMartial or HongSwordSpecial;
     internal bool ShowsHongSword => IsHongSword && Age > 0 && Age < Duration;
 
-    private Player.CompositeArmStretchAmount FrontArmStretch =>
-        Drinking || Kind is ZunKnucklesMartial or HongSwordSpecial
-            || (Kind == HongSwordMartial && Hardmode && Age is >= 12 and <= 14)
-            ? Player.CompositeArmStretchAmount.ThreeQuarters : Player.CompositeArmStretchAmount.Full;
+    private Player.CompositeArmStretchAmount FrontArmStretch => Kind switch
+    {
+        HongSwordMartial when Age < SwordUppercutFirst => Player.CompositeArmStretchAmount.Quarter,
+        HongSwordMartial when Hardmode && Age is > SwordUppercutLast and < SwordFollowupFirst
+            => Player.CompositeArmStretchAmount.ThreeQuarters,
+        ZunKnucklesMartial or HongSwordSpecial => Player.CompositeArmStretchAmount.ThreeQuarters,
+        _ when Drinking => Player.CompositeArmStretchAmount.ThreeQuarters,
+        _ => Player.CompositeArmStretchAmount.Full
+    };
 
     private Color Glow => Kind switch
     {
@@ -56,6 +61,8 @@ public sealed partial class MartialTechnique
         float angle = PoseAngle(owner);
         float back = Blades ? BackBladeAngle(owner)
             : Forward.ToRotation() + .64f * Facing * owner.gravDir;
+        if (Kind == HongSwordMartial && Age <= SwordUppercutLast)
+            back = Forward.ToRotation() + (Age < SwordUppercutFirst ? 1.55f : 1.13f) * Facing * owner.gravDir;
         owner.SetCompositeArmFront(true, FrontArmStretch, owner.gravDir * angle - MathHelper.PiOver2);
         owner.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.ThreeQuarters,
             owner.gravDir * back - MathHelper.PiOver2);
@@ -76,7 +83,7 @@ public sealed partial class MartialTechnique
         float volume = tigerRelease ? .75f : .55f;
         float pitch = tigerRelease ? -.33f : Fist || Dart ? -.16f : .2f;
         SoundEngine.PlaySound(sound with { Volume = volume, Pitch = pitch }, Pivot);
-        if (Duration >= 22 && Kind != ZunBladesBasic)
+        if (Duration >= 22 && Kind != ZunBladesBasic && !(Kind == HongSwordMartial && Age == SwordUppercutFirst))
         {
             int dust = Fist || Blades || Kind is HongSpearMartial or HongSpearSpecial
                 ? DustID.GoldFlame : DustID.Cloud;
@@ -121,7 +128,8 @@ public sealed partial class MartialTechnique
     {
         ZunBladesBasic => Age is ZunBladeFrontCutStart or ZunBladeRearCutStart,
         ZunKnucklesMartial => Age == 8,
-        HongSwordMartial => Hardmode ? Age is 5 or 15 : Age is 5 or 13 or 17 or 21,
+        HongSwordMartial => Age == SwordUppercutFirst || Age == SwordFollowupFirst
+            || (!Hardmode && Age is 19 or 23),
         HongSpearMartial => Age == 7,
         ZunKnucklesSpecial or ZunKnucklesEmpowered => PunchAge(out _) == 0,
         ZunBladesMartial => Age is 7 or 20,
@@ -212,14 +220,22 @@ public sealed partial class MartialTechnique
                     : 0f;
                 return ahead + cut * side;
             case HongSwordMartial:
-                if (Age < 12)
-                    return Direction.ToRotation() - .35f * side;
+                if (Age < SwordUppercutFirst)
+                    return ahead + MathHelper.SmoothStep(.17f, SwordUppercutLow, Unit(Age / (float)(SwordUppercutFirst - 1))) * side;
+                if (Age <= SwordUppercutLast)
+                    return SwordUppercutAngle(owner);
+                if (Age < SwordFollowupFirst)
+                {
+                    float raised = SwordUppercutAngle(owner);
+                    float next = aim + (Hardmode ? .82f : -.98f) * side;
+                    return raised + MathHelper.WrapAngle(next - raised)
+                        * Unit((Age - SwordUppercutLast) / (float)(SwordFollowupFirst - SwordUppercutLast));
+                }
                 if (Hardmode)
-                    return Age < 15 ? Direction.ToRotation() + .82f * side
-                        : Direction.ToRotation() - .12f * side;
-                return Age < 16 ? SwingAngle(owner, Age, 12, 14, Direction, .20f, -1.18f)
-                    : Age < 20 ? SwingAngle(owner, Age, 16, 18, Direction, -1.05f, .82f)
-                    : SwingAngle(owner, Age, 20, 22, Direction, .25f, -1.22f);
+                    return aim - .12f * side;
+                return Age < 19 ? SwingAngle(owner, Age, SwordFollowupFirst, 17, Direction, -.98f, .67f)
+                    : Age < 23 ? SwingAngle(owner, Age, 19, 21, Direction, .67f, -.98f)
+                    : SwingAngle(owner, Age, 23, 25, Direction, -.98f, .67f);
             case HongSpearBasic:
                 return SpearSpinAge == 0 ? aim - side * .22f : aim + SpearSpinAge * .34f * side;
             case HongSpearMartial or YiDrumBasic:
@@ -233,6 +249,9 @@ public sealed partial class MartialTechnique
                     : SwingAngle(owner, Age, 5, 11, Direction, -.97f, .88f);
         }
     }
+
+    private float SwordUppercutAngle(Player owner) =>
+        SwingAngle(owner, Age, SwordUppercutFirst, SwordUppercutLast, Forward, SwordUppercutLow, SwordUppercutHigh);
 
     private float BasicBladeAngle(Player owner, int age, int windupStart, int cutStart, int cutEnd,
         int recoveryEnd, float readyOffset, float startOffset, float endOffset)
@@ -282,13 +301,15 @@ public sealed partial class MartialTechnique
         else if (Kind == DustUmbrellaMartial)
             DrawSpinningUmbrella(owner, lightColor, fade);
         else if (IsHongSword)
+        {
             DrawHongSword(owner, angle, lightColor, fade);
+            return false;
+        }
         else
             DrawWeapon(angle, lightColor, fade);
 
         MeleeHit? activeMelee = Kind switch
         {
-            HongSwordMartial => NamelessSwordMartialHit(owner),
             HongSpearSpecial => NamelessSpearDashHit(),
             DustDartBasic => null,
             _ => BasicMelee(owner)
@@ -471,7 +492,20 @@ public sealed partial class MartialTechnique
         Vector2 hand = owner.RotatedRelativePoint(owner.GetFrontHandPosition(FrontArmStretch,
             owner.gravDir * angle - MathHelper.PiOver2));
         Vector2 guard = HongSwordArt.DrawSword(hand, angle, Facing, owner.gravDir, light, fade);
-        if (Kind == HongSwordMartial || swordTapStart >= 0)
+        if (Kind == HongSwordMartial)
+        {
+            if (Age < SwordUppercutFirst)
+                HongSwordWaveArt.DrawCharge(guard, Unit(Age / (float)(SwordUppercutFirst - 1)), Age, fade);
+            else if (Age < SwordUppercutLast + 6)
+            {
+                float linger = 1f - Unit((Age - SwordUppercutLast) / 6f);
+                HongSwordWaveArt.DrawUppercut(Pivot, SwordUppercutAngle(owner), Facing * owner.gravDir,
+                    SwordUppercutReach, Unit((Age - SwordUppercutFirst) / (float)(SwordUppercutLast - SwordUppercutFirst)),
+                    fade * linger);
+            }
+            return;
+        }
+        if (swordTapStart >= 0)
             return;
 
         int releaseAge = SwordWaveReleaseAge;
@@ -488,7 +522,7 @@ public sealed partial class MartialTechnique
         int chargeTicks = Kind == HongSwordSpecial ? SwordRelease : SwordChargeTicks;
         float charge = releaseAge < 0 ? 1f + releaseAge / (float)chargeTicks
             : (releaseAge - SwordVolleyRecoveryEnd) / (float)(chargeTicks - SwordVolleyRecoveryEnd);
-        HongSwordWaveArt.DrawCharge(guard, angle.ToRotationVector2(), Unit(charge), Age, fade);
+        HongSwordWaveArt.DrawCharge(guard, Unit(charge), Age, fade);
     }
 
     private void DrawWeapon(float angle, Color light, float fade)

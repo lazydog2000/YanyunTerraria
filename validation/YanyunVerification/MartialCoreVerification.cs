@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
 using Microsoft.Xna.Framework;
@@ -150,6 +151,42 @@ public sealed partial class SixSchoolsVerificationSystem
         {
             Main.myPlayer = owner;
         }
+    }
+
+    private void NamelessSwordUppercut(CombatArena arena)
+    {
+        try
+        {
+            foreach (int gravity in new[] { 1, -1 })
+            foreach (int facing in new[] { 1, -1 })
+            {
+                arena.Reset();
+                arena.Player.gravDir = gravity;
+                CombatArena.Equip<HongSword>(arena.Player);
+                NPC low = arena.Enemy(0, new Vector2(46f * facing, 30f * gravity));
+                NPC high = arena.Enemy(1, new Vector2(51f * facing, -65f * gravity));
+                NPC behind = arena.Enemy(2, new Vector2(-55f * facing, 0f));
+
+                Require(arena.Combat.TryUseMartial(new Vector2(facing, .9f * gravity)),
+                    "Nameless Sword X accepts aim on either side and under either gravity");
+                arena.Tick(6);
+                Require(arena.Player.velocity == Vector2.Zero && low.life == CombatArena.EnemyLife
+                    && high.life == CombatArena.EnemyLife, "the uppercut winds up before moving or hitting");
+                arena.Tick();
+                Require(arena.Player.velocity.X * facing > 8f && arena.Player.velocity.Y * gravity < -4f
+                    && low.life < CombatArena.EnemyLife && high.life == CombatArena.EnemyLife,
+                    "the uppercut launches diagonally up and cuts low first, even with the cursor aimed down");
+                arena.Tick(4);
+                Require(high.life < CombatArena.EnemyLife && behind.life == CombatArena.EnemyLife
+                    && high.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 1,
+                    "the uppercut rises into the upper target once and misses the target behind");
+            }
+        }
+        finally
+        {
+            arena.Player.gravDir = 1f;
+        }
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword X wind-up, diagonal launch, low-to-high hits and mirrored gravity");
     }
 
     private void WeaponTileCutting(CombatArena arena)

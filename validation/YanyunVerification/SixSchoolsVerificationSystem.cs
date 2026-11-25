@@ -1160,6 +1160,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
     private void NamelessPrimaryAndStatus(CombatArena arena)
     {
         NamelessSwordInput(arena);
+        NamelessSwordUppercut(arena);
 
         int SwordCharge(int tier, bool flow, bool endurance)
         {

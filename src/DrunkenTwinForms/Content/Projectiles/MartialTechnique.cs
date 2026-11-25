@@ -55,6 +55,12 @@ public sealed partial class MartialTechnique : ModProjectile
     private const int SwordRelease = 18;
     private const int SwordRetreatStart = 22;
     private const int SwordRetreatEnd = 26;
+    private const int SwordUppercutFirst = 7;
+    private const int SwordUppercutLast = 11;
+    private const float SwordUppercutLow = .64f;
+    private const float SwordUppercutHigh = -.93f;
+    private const float SwordUppercutReach = 89f;
+    private const int SwordFollowupFirst = 15;
     private const int SpearWind = 17;
     private const int SupportRelease = 9;
     private const int DustUmbrellaQuickRelease = 4;
@@ -434,19 +440,26 @@ public sealed partial class MartialTechnique : ModProjectile
 
     private void NamelessSwordMartial(Player owner)
     {
-        DriveAlongAim(owner, 11.8f, 3, 9);
+        if (Age < SwordUppercutFirst)
+            Move(owner, new Vector2(owner.velocity.X * .62f, owner.velocity.Y));
+        else if (Age < SwordUppercutLast)
+            Move(owner, new Vector2(Facing * 9.4f, -4.8f * owner.gravDir));
+        else if (Age == SwordUppercutLast)
+            Move(owner, owner.velocity * .35f);
+
         ApplyMelee(owner, NamelessSwordMartialHit(owner));
     }
 
     private MeleeHit? NamelessSwordMartialHit(Player owner)
     {
-        if (Age <= 9)
-            return ThrustHit(5, 9, Direction, 103f, 25f, .82f, .85f);
+        if (Age <= SwordUppercutLast)
+            return SweepHit(owner, SwordUppercutFirst, SwordUppercutLast, Forward,
+                SwordUppercutLow, SwordUppercutHigh, SwordUppercutReach, 26f, .82f);
         if (Hardmode)
-            return ThrustHit(15, 18, Direction, 148f, 32f, .94f, 1.05f, phase: 1);
-        return SweepHit(owner, 12, 14, Direction, .20f, -1.18f, 109f, 26f, .70f, phase: 1, knockback: .9f)
-            ?? SweepHit(owner, 16, 18, Direction, -1.05f, .82f, 103f, 25f, .67f, phase: 2, knockback: .9f)
-            ?? SweepHit(owner, 20, 22, Direction, .25f, -1.22f, 112f, 27f, .75f, phase: 3, knockback: 1f);
+            return ThrustHit(SwordFollowupFirst, 18, Direction, 148f, 32f, .94f, 1.05f, phase: 1);
+        return SweepHit(owner, SwordFollowupFirst, 17, Direction, -.98f, .67f, 109f, 26f, .70f, phase: 1, knockback: .9f)
+            ?? SweepHit(owner, 19, 21, Direction, .67f, -.98f, 103f, 25f, .67f, phase: 2, knockback: .9f)
+            ?? SweepHit(owner, 23, 25, Direction, -.98f, .67f, 112f, 27f, .75f, phase: 3, knockback: 1f);
     }
 
     private MeleeHit? NamelessSpearDashHit() => ThrustHit(5, 15, Direction, 184f, 28f, 1.16f, .55f);
