@@ -14,10 +14,12 @@ public sealed class YuFanGust : ModProjectile
 {
     private const float Speed = 18f;
     private const float HalfWidth = 42f;
+    private const float LaunchContactRadius = 12f;
     private const int Lifetime = 40;
 
     private readonly HashSet<int> struck = new();
     private MartialAttack attack;
+    private Vector2 launchOrigin;
     private int age;
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
@@ -32,6 +34,7 @@ public sealed class YuFanGust : ModProjectile
         if ((uint)index < Main.maxProjectiles && Main.projectile[index].ModProjectile is YuFanGust gust)
         {
             gust.attack = attack;
+            gust.launchOrigin = owner.MountedCenter;
             Main.projectile[index].netUpdate = true;
             return index;
         }
@@ -92,8 +95,12 @@ public sealed class YuFanGust : ModProjectile
             Projectile.width, Projectile.height, fallThrough: true);
         Vector2 end = start + safe;
 
-        if (MartialCombatMath.Authority && safe.LengthSquared() > .01f)
-            StrikeAlong(Main.player[OwnerId], start, end);
+        if (MartialCombatMath.Authority && (age == 0 || safe.LengthSquared() > .01f))
+        {
+            // The shot starts ahead of the fan visually. Its first hit check starts at the caster.
+            bool firstStep = age == 0;
+            StrikeAlong(Main.player[OwnerId], firstStep ? launchOrigin : start, end, firstStep);
+        }
 
         Projectile.Center = end;
         age++;
@@ -107,17 +114,19 @@ public sealed class YuFanGust : ModProjectile
             Animate(direction);
     }
 
-    private void StrikeAlong(Player owner, Vector2 start, Vector2 end)
+    private void StrikeAlong(Player owner, Vector2 start, Vector2 end, bool includeLaunchContact)
     {
+        MartialHitPath path = MartialHitPath.Line(start, end, HalfWidth * 2f,
+            includeLaunchContact ? LaunchContactRadius : 0f);
+        path.CutTiles();
         foreach (NPC npc in Main.ActiveNPCs)
         {
             int rootId = MartialCombatMath.Root(npc).whoAmI;
-            if (struck.Contains(rootId) || !MartialCombatMath.CanStrike(npc)
-                || !MartialCombatMath.Along(start, end, HalfWidth * 2f, npc.Hitbox)
-                || !MartialCombatMath.Visible(start, npc))
+            if (struck.Contains(rootId) || !MartialCombatMath.CanStrike(npc) || !path.Intersects(npc.Hitbox))
                 continue;
 
-            if (!MartialCombatMath.Strike(owner, npc, start, attack, .76f, .22f, ballistic: true))
+            if (!MartialCombatMath.Visible(start, npc)
+                || !MartialCombatMath.Strike(owner, npc, start, attack, .76f, .22f, ballistic: true))
                 continue;
             struck.Add(rootId);
             YuLinks.ApplyBone(npc, Tier);

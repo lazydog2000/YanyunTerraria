@@ -204,7 +204,7 @@ public sealed class ZunVerificationSystem : ModSystem
         Require(MarkVisuals(arena, arena.Player.whoAmI).Length == 0,
             "an NPC slot reused by a fresh instance cannot inherit an old mark");
 
-        VerifyMarkedDiveRoute(arena, new Vector2(0, 116), SnakeDiveRoute.PathOnly);
+        VerifyMarkedDiveRoute(arena, new Vector2(0, 100), SnakeDiveRoute.PathOnly);
         VerifyMarkedDiveRoute(arena, new Vector2(80, 0), SnakeDiveRoute.ImpactOnly);
         VerifyMarkedDiveRoute(arena, new Vector2(0, 48), SnakeDiveRoute.PathAndImpact);
         Mod.Logger.Info("ZUN_CHECK X mark and miss, per-player ownership, segmented-root identity, slot reuse, path and endpoint snake follow-ups");
@@ -310,7 +310,7 @@ public sealed class ZunVerificationSystem : ModSystem
             && launcherTarget.life < CombatArena.EnemyLife,
             "a blade launcher hit primes the aerial dive");
         Vector2 start = arena.Player.Center;
-        Vector2 aim = new(0f, -180f);
+        Vector2 aim = new(150f, 12f);
         Vector2 requestedPoint = arena.Player.MountedCenter + aim;
         NPC destination = arena.Enemy(1, aim);
         arena.Player.selectedItem = 0;
@@ -335,7 +335,8 @@ public sealed class ZunVerificationSystem : ModSystem
             impact = arena.Attacks<CrescentDiveImpact>().FirstOrDefault();
         }
 
-        Require(highest >= 38, "the empowered special visibly lifts the player before the dive");
+        Require(highest is >= 70 and <= 80,
+            $"the empowered special lifts the player about 75 pixels before the dive (height={highest})");
         Require(impact != null, "the empowered dive spawns a synchronized impact at its endpoint");
         Require(Vector2.Distance(impact.Projectile.Center, requestedPoint) <= 23f,
             "the queued dive retains its mouse world point while the player moves");
@@ -344,6 +345,57 @@ public sealed class ZunVerificationSystem : ModSystem
             "the path or endpoint shockwave reaches the aimed enemy");
         Require(arena.Combat.CanUsePrimary && arena.Combat.SpecialCooldownTicks > 0,
             "the action enters a synchronized short recovery after its impact");
+
+        arena.Reset();
+        CombatArena.Equip<CrescentPair>(arena.Player);
+        launcherTarget = arena.Enemy(0, new Vector2(27, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => arena.Combat.ZunEmpowerTicks > 0, 30) >= 0
+            && launcherTarget.life < CombatArena.EnemyLife,
+            "a third blade launcher hit primes the overhead clearance test");
+        arena.Tick(35);
+        arena.Player.velocity = Vector2.Zero;
+        start = arena.Player.Center;
+        float playerTop = arena.Player.Center.Y - arena.Player.height * .5f;
+        int ceilingY = (int)MathF.Floor((playerTop - 1f) / 16f) - 1;
+        int playerTileX = (int)MathF.Floor(arena.Player.Center.X / 16f);
+        for (int tileX = playerTileX - 1; tileX <= playerTileX + 1; tileX++)
+        {
+            var tile = Main.tile[tileX, ceilingY];
+            tile.ClearEverything();
+            tile.HasTile = true;
+            tile.TileType = TileID.Stone;
+        }
+
+        Vector2 ceilingAim = new(160f, 0f);
+        Vector2 ceilingPoint = arena.Player.MountedCenter + ceilingAim;
+        Require(arena.Combat.TryUseSpecial(ceilingAim)
+            && Has(arena, MartialTechniqueKind.ZunBladesEmpowered),
+            "the empowered dive accepts an aimed point under a low ceiling");
+        impact = null;
+        float ceilingLeft = (playerTileX - 1) * 16f;
+        float ceilingRight = (playerTileX + 2) * 16f;
+        float highestCenterUnderCeiling = start.Y;
+        for (int tick = 0; tick < 65 && impact == null; tick++)
+        {
+            arena.Tick();
+            Vector2 movement = Collision.TileCollision(arena.Player.position, arena.Player.velocity,
+                arena.Player.width, arena.Player.height, gravDir: (int)arena.Player.gravDir);
+            arena.Player.position += movement;
+            float playerLeft = arena.Player.Center.X - arena.Player.width * .5f;
+            float playerRight = arena.Player.Center.X + arena.Player.width * .5f;
+            if (playerRight > ceilingLeft && playerLeft < ceilingRight)
+                highestCenterUnderCeiling = Math.Min(highestCenterUnderCeiling, arena.Player.Center.Y);
+            impact = arena.Attacks<CrescentDiveImpact>().FirstOrDefault();
+        }
+
+        float ceilingBottom = (ceilingY + 1) * 16f;
+        float ceilingClearance = highestCenterUnderCeiling - arena.Player.height * .5f - ceilingBottom;
+        Require(ceilingClearance >= -1f,
+            "the higher launch remains below a solid ceiling");
+        Require(impact != null && Vector2.Distance(impact.Projectile.Center, ceilingPoint) <= 23f,
+            "the ceiling-safe launch can still reach and impact its aimed point");
+        Mod.Logger.Info($"ZUN_CHECK empowered C rise={highest}px lowCeilingClearance={ceilingClearance:F1}px");
 
         arena.Reset();
         CombatArena.Equip<CrescentPair>(arena.Player);

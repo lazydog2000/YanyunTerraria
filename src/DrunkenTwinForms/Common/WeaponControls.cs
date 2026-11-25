@@ -23,5 +23,11 @@ public sealed class WeaponControls : GlobalItem
                 DrunkenHudSystem.AltUseBinding());
             tooltips.Add(new TooltipLine(Mod, "YuFollowUp", followUp));
         }
+        else if (item.ModItem is YiFan or YiDrum)
+        {
+            string followUp = Language.GetTextValue("Mods.DrunkenTwinForms.Hud.YiFollowUpControl",
+                DrunkenHudSystem.AltUseBinding());
+            tooltips.Add(new TooltipLine(Mod, "YiFollowUp", followUp));
+        }
     }
 }

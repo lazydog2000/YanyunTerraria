@@ -92,16 +92,6 @@ public sealed class YuUmbrellaPlayer : ModPlayer
         PublishBlossomState();
     }
 
-    internal bool SpendBlossom(int amount)
-    {
-        if (!MartialCombatMath.Authority || amount < 0 || blossom < amount)
-            return false;
-
-        blossom -= amount;
-        PublishBlossomState();
-        return true;
-    }
-
     internal bool DrainHoverBlossom()
     {
         if (!MartialCombatMath.Authority || deployedUmbrella?.Projectile.active != true || blossom <= 0)

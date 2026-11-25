@@ -9,10 +9,10 @@ namespace DrunkenTwinForms.Common;
 
 internal static class YuUmbrellaCombat
 {
-    private const int PrimaryMana = 8;
-    private const int MartialMana = 24;
-    private const int SpecialMana = 14;
-    private const int SpecialBlossomCost = 35;
+    private const int PrimaryMana = 4;
+    internal const int MartialMana = 10;
+    internal const int SpecialMana = 6;
+    internal const int MinimumBlossom = 30;
 
     internal static bool TryCast(Player owner, YuMove move, Vector2 direction, Vector2 target,
         MartialAttack attack, out int lockTicks)
@@ -100,23 +100,17 @@ internal static class YuUmbrellaCombat
                 return true;
 
             case YuMove.Special:
-                if (state.HasDeployedUmbrella || state.Blossom < SpecialBlossomCost
+                if (state.HasDeployedUmbrella || state.Blossom < MinimumBlossom
                     || !YuCasting.CanPay(owner, SpecialMana))
                     return false;
                 int specialMana = YuCasting.ManaCost(owner, SpecialMana);
                 if (!YuCasting.Pay(owner, SpecialMana))
                     return false;
-                if (!state.SpendBlossom(SpecialBlossomCost))
-                {
-                    YuCasting.Restore(owner, specialMana);
-                    return false;
-                }
                 lockTicks = 14;
                 if (!MartialUmbrella.Deploy(source, owner, owner.MountedCenter, direction,
                     MartialUmbrellaKind.Yu, attack))
                 {
                     YuCasting.Restore(owner, specialMana);
-                    state.AddBlossom(SpecialBlossomCost);
                     return false;
                 }
                 return true;

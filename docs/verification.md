@@ -133,6 +133,111 @@ X 在实际命中的存活敌人中选择最靠近准星的一名挂印。专服
 
 同一安装包在 tModLoader v2026.09.3.1 静音客户端完成樽双刀普攻验收。原生输入的两次命中分别发生在第 6 帧和第 14 帧，长按每 25 帧起手，共捕获 64 张验证画面。玉扇、玉伞和翊扇的单人与双客户端联动见上一节。
 
-v0.8.0 包含 54 个打包条目，SHA-256 为 `d44cd0b260066865190e7b1891aae74d53c18136d98d9a99598e69c140b58926`。[v0.8.0 安装包](../releases/DrunkenTwinForms.tmod)
+v0.8.0 包含 54 个打包条目，SHA-256 为 `d44cd0b260066865190e7b1891aae74d53c18136d98d9a99598e69c140b58926`。[v0.8.0 归档包](../archive/packages/DrunkenTwinForms-v0.8.0.zip)
 
 归档中的 v0.7.0 包与原安装包 SHA-256 `b7ff29d5903d37b6be93e32cb44796ec8f60845a1cc766d018f96c2e0f143356` 一致。[v0.7.0 归档包](../archive/packages/DrunkenTwinForms-v0.7.0.zip)
+
+## 2026-11-24 开发版玉系开荒耗魔验证
+
+Terraria 1.4.4.9 的引擎数据中，火花魔棒、紫晶法杖、Thunder Zapper、魔刺分别耗 2、5、7、10 魔力。以初始 20 魔力为预算，玉伞基础档可完成普攻、粉炮和挂伞，玉扇基础档可完成龙卷与派生。
+
+开发候选包在 tModLoader v2025.12.3.0 通过尘、樽、六流派、千斤坠和 F6 五组专服回归。玉伞普攻和粉炮实击后可用最后 6 魔力挂伞，起手保留已攒繁花。29 繁花时施放失败且保留魔力，30 繁花时第一发自动粉弹可以命中，耗尽后收回原伞。玉扇实击龙卷和派生后余 6 魔力，地牢派生耗 5 魔力。
+
+同一候选包在 tModLoader v2026.09.3.1 的静音简体中文客户端通过 `YU_STARTER_HUD PASS`。实际画面核对了繁花不足时挂伞灰显、魔力不足时粉炮灰显、粉炮命中攒到 120 繁花后两招亮起。
+
+## 2026-11-24 开发版樽双刀强化 C 跃起高度验证
+
+以 v0.8.0 开发源码在 tModLoader v2025.12.3.0 执行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/zun-blade-lift-20261124`。模组、验证模组构建成功，尘、樽、六流派、千斤坠及 F6 五组专服回归均通过。日志位于 `.local/zun-blade-lift-20261124/reports/verify.engine.log`。
+
+强化 C 在起跳阶段从角色中心升高 74 像素。低顶用例中，角色升到实心顶棚下沿时停止上升，随后冲到鼠标世界落点。排队中的强化 C 在角色横移 46 像素后仍保留原落点。提高起跳后，验证靶上移以继续覆盖仅路径命中、仅落点命中和两处均命中三种蛇印追击。
+
+在 tModLoader v2026.09.3.1 的同一静音客户端场景中，对照 v0.8.0 发行包与开发候选包。开阔地面跃升从 52.8 像素提高到 73.8 像素，两种命中场景的鼠标落点误差均为 0.0 像素。开发版的路径和落点命中均触发了两次蛇击。对照日志位于 `.local/zun-blade-lift-client-20261124/client-baseline.log` 和 `.local/zun-blade-lift-client-20261124/client-check.log`。
+
+本次验证候选位于 `.local/zun-blade-lift-20261124/Mods/DrunkenTwinForms.tmod`，SHA-256 为 `ce366745e363789afa8e1b4448bee6c49d5f76fd63650b6766364615568e477c`。正式 v0.8.0 安装包 SHA-256 仍为 `d44cd0b260066865190e7b1891aae74d53c18136d98d9a99598e69c140b58926`。
+
+## 2026-11-24 开发版无名武学验证
+
+以 v0.8.0 开发源码和 Terraria 1.4.4.9、tModLoader v2025.12.3.0 执行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/multica/PHOB-3/verification`。模组、验证模组构建成功，尘、樽、六流派、千斤坠和 F6 五组专服回归均通过。引擎日志位于 `.local/multica/PHOB-3/verification/reports/verify.engine.log`，验收包 SHA-256 为 `f8c39f4ef8412f83484008cdfe1535cabc75a036f4e2b58473781e1a0c35ae59`。
+
+六流派回归逐项检查无名剑 90/60/30 帧蓄力、流云或减伤触发三道齐射、地牢蓄力脉冲与护甲暴击加成、世花每 30 帧重发；X 的失衡、基础三斩护盾、肉后居合突刺与 10% 伤害回血、世花 X/C 释放无敌；特殊护盾减伤及世花每 30 帧回血。无名枪检查 120 帧起转、流云缩短起手、移动与耗魔、地牢弹道格挡、普通敌人定身与首领减速、肉后周围定身和灼烧火圈、世花定点火圈，以及 C 冲刺和伤害护盾。
+
+本轮未做客户端画面逐帧检查；上述结果来自 tModLoader 专服中的引擎回归。未新增像素素材，沿用现有动作与贴图。工单附件下载被运行环境对 `static.multica.ai` 的网络限制拦截，验收依据为工单正文列出的完整规格；正式 v0.8.0 安装包未改动。
+
+## v0.9.0 正式发布与验证
+
+2026 年 11 月 25 日，使用 Terraria 1.4.4.9 和 tModLoader v2025.12.3.0 构建固定源码快照 `.local/multica/PHOB-3/release-v0.9.0/source/DrunkenTwinForms`。模组和验证模组构建成功，尘、樽、六流派、千斤坠与单人 F6 五组专服回归均通过。六流派回归覆盖无名武学和玉系开荒耗魔，樽系回归包含双刀强化 C 起跳与低顶棚碰撞。日志位于 `.local/multica/PHOB-3/release-v0.9.0/reports/verify.engine.log`。本次发布验证使用无界面专服。
+
+正式包包含 54 个打包条目，SHA-256 为 `897a31cb7f2106ae94801b97a8c998923458e7804fc2598cdb35015fbf145233`，与专服验证包一致。[v0.9.0 安装包归档 ZIP](../archive/packages/DrunkenTwinForms-v0.9.0.zip)
+
+## 2026-11-25 玉扇贴身普攻修复验证
+
+用与 v0.9.0 正式包相同的模组源码复现。原生左键向左、向右攻击时，玉扇龙卷都漏掉与角色重叠和贴身的目标，仍能命中前方 185 像素处的目标。同样的贴身用例中，霖扇和翊扇均通过。复现日志位于 `.local/multica/PHOB-3/fan-contact-baseline/reports/verify.engine.log`。
+
+修复后以 Terraria 1.4.4.9、tModLoader v2025.12.3.0 运行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/multica/PHOB-3/fan-contact-verification`。模组及验证模组构建成功，五组专服回归全部通过。验证覆盖三把扇子的左右贴身命中、原有普通攻击距离和每次攻击对同一敌人仅命中一次。玉扇贴身命中施加滞骨且每次释放耗魔 6 点，一格厚的墙挡住龙卷及其伤害。验证使用无界面专服。
+
+工单验收测试包的模组版本为 v0.9.0，SHA-256 为 `1453a5216d576c13a13300323c6f91c39baeb0996577d6673530c05d72cefa25`。日志位于 `.local/multica/PHOB-3/fan-contact-verification/reports/verify.engine.log`。
+
+## 2026-11-25 武器判定、收招与可破坏物件验证
+
+用上一轮 v0.9.0 验收包复现霖扇 C 收招时点按一次左键后普攻丢失。复现日志位于 `.local/multica/PHOB-3/combat-contact-baseline/reports/verify.engine.log`。修复后，霖扇 C 和玉扇 X 收招时的一次原生左键会在技能结束后出招，保留点按方向。专服还验证了换武器取消预输入，以及无名剑蓄力需要继续按住左键。
+
+命中和近战有效帧的刃光共用攻击路径。向左右两侧分别验证霖扇、尘绳镖、翊鼓普攻与无名枪 X，范围内的靶受伤，范围外的靶未受伤。十二件武器的普攻逐件通过原版植株裁切用例。玉扇另通过完整陶罐、藤条与蘑菇植株的破坏用例，实心支撑和一格墙后植株维持原状。
+
+在 Terraria 1.4.4.9、tModLoader v2025.12.3.0 上构建并运行五组专服回归，全部通过。测试包模组版本 v0.9.0，SHA-256 为 `26ae4bee2cf13a30ab15094af3d13edd51991dd343f426c6b7bc67f5c4babd08`。专服日志位于 `.local/multica/PHOB-3/combat-contact-verification/reports/verify.engine.log`。图形客户端的 Steam 登录检查未通过，实机画面尚未验收，客户端日志位于 `.local/multica/PHOB-3/combat-contact-client/client-check.log`。
+
+## 2026-11-25 尘伞定点与飞行贴图
+
+在 Terraria 1.4.4.9、tModLoader v2025.12.3.0 下执行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/multica/PHOB-7/verification`。模组与验证模组构建成功，五组专服回归全部通过。尘伞用例按下 C 后移动准星，验证手边、近处、中距、540 像素边界及超距折返。近距用例还在出手前移动人物。近处与中距用例以实际落点为中心放置圈内、圈外各一只史莱姆，后续用普通投掷触发共鸣，仅圈内目标受伤。原有穿墙、往返命中、接伞及世花扫击也通过。引擎日志位于 `.local/multica/PHOB-7/verification/reports/verify.engine.log`。
+
+验收测试包为 `DrunkenTwinForms` v0.9.0，SHA-256 为 `83aba4cf089e9b1f6f8400b4d5cf28624220a300f8655496c2a477e9795669ce`。已检查 24×24 像素源图和 48×48 透明游戏贴图，包内包含飞行纹理。运行 `./tools/Start-ValidationClient.ps1 -SandboxDirectory .local/multica/PHOB-7/client` 时，客户端因 Steam 登录检查退出，左右方向的游戏内画面和真实联机仍待验收。客户端日志位于 `.local/multica/PHOB-7/client/client-check.log`。
+
+图形客户端复验步骤
+
+1. 在单人开放场地按 F6 取得尘伞。定住角色，分别把准星放在约 5 格、18 格、33¾ 格（540 像素）和 45 格处，点按 C 后立即移开准星。每次等真伞返手再试。前三次检查伞影与按键时准星重合，最后一次检查伞影停在原方向约 33¾ 格处。
+2. 在近、中距的落点旁各重复一轮，把假人放在离飞行直线约 6 格的位置，另在约 10 格处放一只。待 C 的真伞返手后用左键沿原路径掷伞，观察落点附近的假人出现伤害数字，以及远处的假人未受共鸣伤害。
+3. 向左、向右分别用左键和 C 掷伞，观察去程和回程的伞面始终朝上、伞柄在下方。
+
+### PHOB-7 粉紫油纸伞
+
+使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0 执行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/multica/PHOB-7/oil-paper/verification`。主模组和验证模组构建成功，尘、樽、六流派、千斤坠与 F6 五组专服回归通过。隔离构建为 v0.9.0，SHA-256 为 `c25a7e492ceb88ddc0d3b4b5204bf2822305bc4f49a078dfe0f144f78a5fe430`，与 `reports/verified-package.sha256` 相符。
+
+物品原图为 26×26，飞行和伞面原图均为 24×24。已核对三张贴图的透明边缘、2 倍像素放大及包内每个像素的 RGBA 值。霖伞与玉伞共用的部署纹理逐字节比对一致。
+
+静音客户端在 Steam 登录检查处停住，日志位于 `.local/multica/PHOB-7/oil-paper/client/client.engine.log`。图形复验时按 F6 取得尘伞，先检查背包图标，再按上方第 3 步观察左右往返时的粉紫伞面、直柄与垂穗。点按 X 和 C，分别观察旋伞和共鸣伞影上的梅枝。
+
+### PHOB-7 飞行旋转
+
+使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0 执行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/multica/PHOB-7/spinning-umbrella/verification`。模组编译为 0 错误、0 警告，五组专服回归通过。隔离构建为 v0.9.0，SHA-256 为 `61f084e642306fb8ce37eed1898043ef8c9d9de265afa487c68f6cae8597263b`，与 `reports/verified-package.sha256` 相符。
+
+飞行源图从上到下排列八张 24×24 帧，导入和打包后的帧为 48×48。已逐帧比对源图、图集、包内 RGBA 和循环动图，检查透明边缘与竹柄位置。每帧显示 3 个游戏刻，每圈 24 刻。
+
+静音客户端在 Steam 登录检查处停住，日志位于 `.local/multica/PHOB-7/spinning-umbrella/client/client.engine.log`。实机复验时，按 F6 取得尘伞，左右各用左键和 C 投掷一次，观察伞面朝上、竹柄竖直，以及折返时伞骨、梅枝和垂穗继续循环。
+
+## PHOB-9 牵丝翊重做
+
+在 Terraria 1.4.4.9、tModLoader v2025.12.3.0 上运行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/multica/PHOB-9/acceptance`，模组及验证模组构建成功，尘、樽、六流派、千斤坠与 F6 五组专服回归通过。六流派用例覆盖翊扇的蓄力、两段往返、浮空、三段扇风、阵内满流风、最多五个目标的追击、免耗魔储风及世花吸血和风蚀。翊鼓用例覆盖点按和蓄力、定身沉默与解缚、雅韵上限、队友护盾、鼓阵吸血、三次主动敲击、世花五次额度、悬停、主动终止和超时补敲。
+
+验收测试包为 `DrunkenTwinForms` v0.9.0，SHA-256 为 `6d3ae714ab3fc17018c432076b863fd15bbee810e057ddfdf3e48ab27e28a3b7`，与 `reports/verified-package.sha256` 一致。包和日志分别在 `.local/multica/PHOB-9/acceptance/Mods/DrunkenTwinForms.tmod` 和 `.local/multica/PHOB-9/acceptance/reports/verify.engine.log`。
+
+腰鼓为 18×12 透明像素源图，包内 36×24 贴图按原图逐像素放大，均已核对。静音客户端启动于 `.local/multica/PHOB-9/client`，启动日志记录 Steam 登录检查失败，尚未进入世界验收画面和真实联机。客户端日志位于 `.local/multica/PHOB-9/client/client.engine.log`。
+
+图形客户端复验时，可在单人世界按 F6 取得翊鼓，左右各点按及长按一次左键，观察腰鼓朝向、飘带甩动和带尾碰地。对怪群用普攻接右键和 X 二段攒满雅韵后，按 C 起飞，观察悬停、上下移动时飘带摆动，以及主动敲击和超时补敲的黄色光圈。
+
+## PHOB-3 无名剑外观
+
+在 Terraria 1.4.4.9、tModLoader v2025.12.3.0 上构建固定源码快照 `.local/multica/PHOB-3/sword-art/source-final/DrunkenTwinForms`。无名剑蓄力时长、连发、C 剑气、碰撞与射程均通过现有专服用例。尘、樽、六流派、千斤坠和 F6 五组回归通过，日志位于 `.local/multica/PHOB-3/sword-art/final-verification/reports/verify.engine.log`。
+
+四张透明像素源图在 `art/hong`。逐像素核对了游戏贴图的 2 倍放大，并确认四张贴图均进入隔离构建。离屏预览核对了左右朝向、反重力时的贴图翻转，以及剑气沿左右、上下和斜向飞行时的白色刃心、淡蓝弧光与拖尾变化。
+
+tModLoader v2025.12.3.0 和 v2026.09.3.1 的图形客户端均未通过 Steam 登录检查，画面与联机待实机验收。日志位于 `.local/multica/PHOB-3/sword-art/client/client-check.log` 和 `.local/multica/PHOB-3/sword-art/client-steam/client-check.log`。复验时按 F6 取得无名剑，选中后观察左右转身时的佩剑，边移动边按住左键观察前手握剑，放开并换栏确认佩剑随选中状态切换。分别朝左右、上下和斜向发剑气，观察淡蓝弧光沿本次发射方向拖曳。点按 C 和在世花档持续按住左键可复验起手和重复发射的特效。
+
+## v0.10.0 正式发布与验证
+
+本版纳入 PHOB-3、PHOB-7 与 PHOB-9。使用 Terraria 1.4.4.9 和 tModLoader v2025.12.3.0，从 `.local/multica/PHOB-10/source` 的固定快照构建主模组和验证模组。五组专服回归全部通过，日志位于 `.local/multica/PHOB-10/verification/reports/verify.engine.log`。
+
+- 尘系覆盖尘伞 C 在近处、中距、540 像素边界及超距的定点、以实际落点为中心的共鸣，以及尘伞往返和绳镖回程。
+- 六流派覆盖玉扇贴身命中、左右攻击范围、技能收招预输入、原版陶罐与植物裁切、无名剑蓄力与剑气，以及翊扇的流风追击、储风和翊鼓的束缚、引爆、护盾与飞行敲鼓。
+- 樽系验证普攻时序、双蛇追击和强化 C。千斤坠与 F6 用例通过，F6 生成十二件武器、江湖手札和千斤坠挂坠，共 14 件。
+- 发布脚本核对固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `1f1d2e2007032230e60b891ef4839951162d9db21a200d6e4760cb67aca51865`，与专服受测包相同。 [v0.10.0 安装包](../releases/DrunkenTwinForms.tmod)
+
+图形客户端在进入测试世界前停在 Steam 登录检查，日志位于 `.local/multica/PHOB-10/client/client.engine.log`。无名剑佩剑和剑气、尘伞旋转、翊系武器动作和特效的实机渲染，以及真实多人联机仍待验收。

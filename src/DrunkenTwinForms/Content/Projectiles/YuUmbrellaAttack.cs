@@ -27,6 +27,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
     internal const int ProxyStabTicks = 12;
 
     private const int BlossomPerPrimaryHit = 3;
+    private const int BlossomPerChainedPrimaryHit = 5;
     private const int BlossomPerChainHoverHit = 2;
     private const int CannonBlossomReward = 120;
     private const int HoverShotInterval = 42;
@@ -199,6 +200,8 @@ public sealed class YuUmbrellaAttack : ModProjectile
         if (impacted != null)
             end = ClosestPointOnSegment(start, end, impacted.Hitbox.Center.ToVector2());
         Projectile.Center = end;
+        if (MartialCombatMath.Authority)
+            MartialHitPath.Line(start, end, FlightHitWidth).CutTiles();
 
         if (MartialCombatMath.Authority && impacted != null)
         {
@@ -227,11 +230,12 @@ public sealed class YuUmbrellaAttack : ModProjectile
 
         if (MartialCombatMath.Authority && age is >= 3 and <= 7)
         {
-            Vector2 tip = origin + direction * reach;
+            MartialHitPath path = MartialHitPath.Line(origin, origin + direction * reach, 24f);
+            path.CutTiles();
             foreach (NPC npc in Main.ActiveNPCs)
             {
                 if (MartialCombatMath.CanStrike(npc)
-                    && MartialCombatMath.Along(origin, tip, 24f, npc.Hitbox))
+                    && path.Intersects(npc.Hitbox))
                     MartialSupport.StrikeOnce(owner, npc, origin, attack, ProxyPower, .35f, hitRoots);
             }
         }
@@ -257,6 +261,8 @@ public sealed class YuUmbrellaAttack : ModProjectile
         Projectile.velocity = steered;
     }
 
+    private float FlightHitWidth => Kind == YuUmbrellaAttackKind.Cannon ? 22f : 15f;
+
     private NPC FindFirstTarget(Vector2 start, Vector2 end)
     {
         NPC first = null;
@@ -265,8 +271,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
         {
             if (!MartialCombatMath.CanStrike(npc)
                 || hitRoots.Contains(MartialCombatMath.Root(npc).whoAmI)
-                || !MartialCombatMath.Along(start, end, Kind == YuUmbrellaAttackKind.Cannon ? 22f : 15f,
-                    npc.Hitbox))
+                || !MartialCombatMath.Along(start, end, FlightHitWidth, npc.Hitbox))
                 continue;
 
             float along = Vector2.DistanceSquared(start, ClosestPointOnSegment(start, end, npc.Center));
@@ -288,7 +293,10 @@ public sealed class YuUmbrellaAttack : ModProjectile
         if (Kind == YuUmbrellaAttackKind.PrimaryDart)
         {
             YuLinks.ApplyBone(npc, Tier);
-            owner.GetModPlayer<YuUmbrellaPlayer>().AddBlossom(BlossomPerPrimaryHit);
+            int blossomReward = YuLinks.HasChain(npc)
+                ? BlossomPerChainedPrimaryHit
+                : BlossomPerPrimaryHit;
+            owner.GetModPlayer<YuUmbrellaPlayer>().AddBlossom(blossomReward);
             return;
         }
 
@@ -328,6 +336,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
         if (radius <= 0f)
             return;
 
+        MartialHitPath.Circle(center, radius).CutTiles();
         foreach (NPC npc in Main.ActiveNPCs)
         {
             if (!MartialCombatMath.CanStrike(npc) || !MartialCombatMath.Near(center, radius, npc.Hitbox)

@@ -125,11 +125,13 @@ public sealed class YuFanWindBlade : ModProjectile
 
     private void StrikeAlong(Player owner, Vector2 start, Vector2 end)
     {
+        MartialHitPath path = MartialHitPath.Line(start, end, 26f);
+        path.CutTiles();
         foreach (NPC npc in Main.ActiveNPCs)
         {
             int rootId = MartialCombatMath.Root(npc).whoAmI;
             if (struck.Contains(rootId) || !MartialCombatMath.CanStrike(npc)
-                || !MartialCombatMath.Along(start, end, 26f, npc.Hitbox)
+                || !path.Intersects(npc.Hitbox)
                 || !MartialCombatMath.Visible(start, npc))
                 continue;
 

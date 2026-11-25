@@ -18,6 +18,7 @@ public sealed partial class DustVerificationSystem : ModSystem
         using var arena = new CombatArena();
         UmbrellaRoundTrip(arena);
         NativeThrowAndCatch(arena);
+        TargetedAfterimage(arena);
         AfterimageResonance(arena);
         FlightIndependence(arena);
         RopeDart(arena);
@@ -41,6 +42,7 @@ public sealed partial class DustVerificationSystem : ModSystem
         try
         {
             NPC behind = arena.Enemy(0, new Vector2(235, 0));
+            arena.Aim(CombatArena.Right * 540);
             arena.Press("Special");
             Require(arena.WaitFor(() => arena.Combat.DeployedUmbrella is { Kind: MartialUmbrellaKind.Dust }, 30) >= 0,
                 "a single C launches one flying Dust umbrella");
@@ -147,12 +149,55 @@ public sealed partial class DustVerificationSystem : ModSystem
         Mod.Logger.Info("DUST_CHECK native left-click wall crossing, one flight, missed and held catches, timed click and one-use faster throw");
     }
 
+    private void TargetedAfterimage(CombatArena arena)
+    {
+        void CheckLanding(string label, Vector2 aim, Vector2 landing, bool checkResonance = false, bool move = false)
+        {
+            arena.Reset();
+            CombatArena.Equip<SpringUmbrella>(arena.Player);
+            Vector2 target = arena.Player.MountedCenter + landing;
+            arena.Aim(aim);
+            arena.Press("Special");
+            if (move)
+                arena.Player.Center += new Vector2(18, 10);
+            arena.Aim(new Vector2(-160, 12));
+
+            Require(arena.WaitFor(() => arena.Combat.DeployedUmbrella is { IsReturning: false } flight
+                && Vector2.DistanceSquared(flight.Projectile.Center, target) < .01f, 45) >= 0,
+                label + " C reaches the expected world point on its outward leg");
+            Require(arena.WaitFor(() => arena.Attacks<DustAfterimage>().Any(), 2) >= 0,
+                label + " C spawns an afterimage at the turn");
+            DustAfterimage image = arena.Attacks<DustAfterimage>().Single();
+            Require(Vector2.DistanceSquared(image.Projectile.Center, target) < .01f,
+                label + " afterimage is centered at the actual landing point");
+            Require(arena.WaitFor(() => arena.Combat.DeployedUmbrella == null, 75) >= 0 && !image.HasResonated,
+                label + " C returns without triggering its own afterimage");
+            if (!checkResonance)
+                return;
+
+            NPC inside = arena.Enemy(0, target - CombatArena.Origin + new Vector2(0, 113));
+            NPC outside = arena.Enemy(1, target - CombatArena.Origin + new Vector2(0, -145));
+            Require(arena.Combat.TryUsePrimary(target - arena.Player.MountedCenter),
+                label + " primary throw starts toward the placed afterimage");
+            Require(arena.WaitFor(() => image.ResonanceCount == 1 && inside.life < CombatArena.EnemyLife, 40) >= 0
+                && outside.life == CombatArena.EnemyLife,
+                label + " resonance damages the target inside the landing-centered radius and leaves the outside target intact");
+        }
+
+        CheckLanding("at hand", Vector2.Zero, Vector2.Zero);
+        CheckLanding("near", new Vector2(72, -36), new Vector2(72, -36), checkResonance: true, move: true);
+        CheckLanding("middle", new Vector2(-280, 84), new Vector2(-280, 84), checkResonance: true);
+        CheckLanding("at range", new Vector2(324, 432), new Vector2(324, 432));
+        CheckLanding("beyond range", new Vector2(-1296, -1728), new Vector2(-324, -432));
+        Mod.Logger.Info("DUST_CHECK mouse-world C at hand, near, middle, 540px and over range, fixed aim during windup, and landing-centered resonance");
+    }
+
     private void AfterimageResonance(CombatArena arena)
     {
         arena.Reset();
         CombatArena.Equip<SpringUmbrella>(arena.Player);
         CombatArena.Equip<SpringUmbrella>(arena.Ally);
-        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && arena.WaitFor(() => arena.Combat.DeployedUmbrella != null, 22) >= 0,
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right * 540) && arena.WaitFor(() => arena.Combat.DeployedUmbrella != null, 22) >= 0,
             "C launches the real umbrella used to create the afterimage");
         Require(arena.WaitFor(() => arena.Attacks<DustAfterimage>().Any(image => image.OwnerId == arena.Player.whoAmI), 55) >= 0,
             "base C leaves its afterimage at the turn point");
@@ -195,7 +240,7 @@ public sealed partial class DustVerificationSystem : ModSystem
             "the same living afterimage can resonate once more with a different real flight");
         Require(arena.WaitFor(() => arena.Combat.DeployedUmbrella == null, 60) >= 0 && arena.Attacks<DustAfterimage>().Contains(image),
             "the original afterimage remains after the next normal flight");
-        Require(arena.Combat.TryUseSpecial(-CombatArena.Right) && arena.WaitFor(() =>
+        Require(arena.Combat.TryUseSpecial(-CombatArena.Right * 540) && arena.WaitFor(() =>
             arena.Attacks<DustAfterimage>().Any(next => next.OwnerId == arena.Player.whoAmI && !ReferenceEquals(next, image)), 55) >= 0,
             "another C leaves a new afterimage at its own turn");
         Require(arena.Attacks<DustAfterimage>().Count(afterimage => afterimage.OwnerId == arena.Player.whoAmI) == 1
@@ -210,7 +255,7 @@ public sealed partial class DustVerificationSystem : ModSystem
             arena.Reset(tier);
             CombatArena.Equip<SpringUmbrella>(arena.Player, tier: tier);
             NPC offCenter = arena.Enemy(0, new Vector2(220, 40));
-            Require(arena.Combat.TryUseSpecial(CombatArena.Right), "umbrella starts its width probe");
+            Require(arena.Combat.TryUseSpecial(CombatArena.Right * 540), "umbrella starts its width probe");
             Require(arena.WaitFor(() => arena.Combat.DeployedUmbrella?.IsReturning == true, 70) >= 0,
                 "umbrella begins returning in its width probe");
             Require(offCenter.life == CombatArena.EnemyLife, "a slightly offset target stays outside the outgoing path");
@@ -222,8 +267,8 @@ public sealed partial class DustVerificationSystem : ModSystem
         arena.Reset(6);
         CombatArena.Equip<SpringUmbrella>(arena.Player, tier: 6);
         CombatArena.Equip<SpringUmbrella>(arena.Ally);
-        Require(arena.Combat.TryUseSpecial(CombatArena.Right), "Plantera umbrella starts");
-        Require(arena.Ally.GetModPlayer<MartialCombatPlayer>().TryUseSpecial(-CombatArena.Right),
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right * 540), "Plantera umbrella starts");
+        Require(arena.Ally.GetModPlayer<MartialCombatPlayer>().TryUseSpecial(-CombatArena.Right * 540),
             "another player can deploy their own umbrella");
         Require(arena.WaitFor(() => arena.Attacks<MartialUmbrella>().Count() == 2, 30) >= 0,
             "both players' umbrellas coexist");

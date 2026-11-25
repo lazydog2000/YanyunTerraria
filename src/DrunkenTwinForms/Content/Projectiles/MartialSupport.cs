@@ -26,7 +26,8 @@ internal static class MartialSupport
                     combat.ConsumeDustQuickThrow();
                 break;
             case MartialTechniqueKind.DustUmbrellaSpecial:
-                MartialUmbrella.Deploy(source, owner, origin, aimDirection, MartialUmbrellaKind.Dust, attack, DustUmbrellaCast.Special);
+                MartialUmbrella.Deploy(source, owner, origin, aimDirection, MartialUmbrellaKind.Dust, attack,
+                    DustUmbrellaCast.Special, aimTarget);
                 break;
             case MartialTechniqueKind.LinFanMartial:
                 EmergencyHeal(source, owner, origin, aimDirection, aimTarget, attack);

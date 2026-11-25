@@ -46,8 +46,10 @@ internal static class MartialCombatMath
 
     internal static bool CanAutoTarget(NPC npc) => npc.type != NPCID.TargetDummy && CanStrike(npc);
 
-    internal static bool CanControl(NPC npc) => CanStrike(npc) && npc.type != NPCID.TargetDummy
-        && !npc.boss && npc.realLife < 0 && !NPCID.Sets.ShouldBeCountedAsBoss[npc.type] && npc.knockBackResist > 0f
+    internal static bool CanControl(NPC npc) => CanImmobilize(npc) && npc.knockBackResist > 0f;
+
+    internal static bool CanImmobilize(NPC npc) => CanStrike(npc) && npc.type != NPCID.TargetDummy
+        && !npc.boss && npc.realLife < 0 && !NPCID.Sets.ShouldBeCountedAsBoss[npc.type]
         && npc.type is not (NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail or NPCID.SkeletronHand
             or NPCID.PrimeCannon or NPCID.PrimeSaw or NPCID.PrimeVice or NPCID.PrimeLaser);
 

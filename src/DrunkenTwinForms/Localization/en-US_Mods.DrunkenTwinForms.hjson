@@ -46,22 +46,22 @@ Items: {
 
 	YiFan: {
 		DisplayName: Yi Fan
-		Tooltip: Ride an updraft that launches small nearby enemies, and lay a wind path for allies.
+		Tooltip: Charge and throw the fan, applying Ink and Favor with your wind. Full Flow unlocks a blink pursuit.
 	}
 
 	YiDrum: {
 		DisplayName: Yi Drum
-		Tooltip: Knock small enemies away and help the team move together.
+		Tooltip: Lash your ribbons and strike your waist drum. Fill Rhythm to fly and unleash resonant beats.
 	}
 
 	HongSword: {
-		DisplayName: Hong Sword
-		Tooltip: Tap the special to wind up and launch a sword wave along the locked aim.
+		DisplayName: Nameless Sword
+		Tooltip: Hold to charge and fire a sword wave. X dashes into a three-cut combo and grants a shield; C fires a wave, retreats, and grants Flowing Cloud.
 	}
 
 	HongSpear: {
-		DisplayName: Hong Spear
-		Tooltip: Fight at reach and push enemies back as you retreat.
+		DisplayName: Nameless Spear
+		Tooltip: Hold to charge a mobile spinning attack. X roots enemies and leaves a fire ring; C thrusts toward your aim and grants Flowing Cloud.
 	}
 
 	DustCodex: {
@@ -109,7 +109,8 @@ Projectiles: {
 	ZunTigerImpact.DisplayName: Tiger Head Impact
 	CrescentDiveImpact.DisplayName: Scimitar Dive Impact
 	HeavyLandingImpact.DisplayName: Heavy Landing
-	HongSwordWaveImpact.DisplayName: Hong Sword Wave Impact
+	HongSwordWaveImpact.DisplayName: Nameless Sword Wave Impact
+	NamelessFlameRing.DisplayName: Nameless Spear Fire Ring
 	YuFanTechnique.DisplayName: Yu Fan Technique
 	YuFanGust.DisplayName: Yu Fan Tornado
 	YuFanWindWall.DisplayName: Yu Fan Wind Wall
@@ -118,9 +119,57 @@ Projectiles: {
 	YuUmbrellaAttack.DisplayName: Yu Umbrella Shot
 	ZunSnakeMarkVisual.DisplayName: Zun Snake Mark Visual
 	ZunSnakeStrike.DisplayName: Zun Snake Strike
+	YiEffect.DisplayName: Yi Technique Effect
+	YiField.DisplayName: Yi Field
+	YiGust.DisplayName: Yi Fan Gust
 }
 
 Buffs: {
+	YiRibbonBuff: {
+		DisplayName: Ribbon Bind
+		Description: Rooted by the Yi Drum's ribbons
+	}
+
+	YiFavorBuff: {
+		DisplayName: Favor
+		Description: Increases damage dealt
+	}
+
+	YiSongBuff: {
+		DisplayName: Resonance
+		Description: Increases damage dealt
+	}
+
+	YiFlowBuff: {
+		DisplayName: Flow
+		Description: Five stacks unlock the Yi Fan follow-up
+	}
+
+	YiInkBuff: {
+		DisplayName: Ink
+		Description: Increases damage taken
+	}
+
+	YiRootBuff: {
+		DisplayName: Rooted
+		Description: Prevents movement briefly
+	}
+
+	YiWindburnBuff: {
+		DisplayName: Windburn
+		Description: Takes damage from the wind field over time
+	}
+
+	NamelessFlowBuff: {
+		DisplayName: Flowing Cloud
+		Description: Empowers Nameless Sword waves and shortens Nameless Spear's spin-up.
+	}
+
+	NamelessImbalanceBuff: {
+		DisplayName: Imbalance
+		Description: Increases melee damage taken. Repeated applications stack.
+	}
+
 	YuBoneBuff: {
 		DisplayName: Stagger
 		Description: Takes more projectile damage and enables Yu Fan pursuit. At the Plantera tier, Stagger amplifies all damage.
@@ -164,7 +213,7 @@ WeaponSkills: {
 	SpringUmbrella: {
 		Basic: Throw through terrain. Tap when the returning umbrella flashes gold to speed up the next throw.
 		Martial: Sweep the area around you.
-		Special: Leave an afterimage at the turn. Passing through it on a later throw sends a damaging pulse outward.
+		Special: Throw toward the cursor and leave an afterimage there, up to the umbrella's maximum range. A later throw through the afterimage damages nearby enemies.
 		Dungeon: The return sweep is wider.
 		Plantera: The afterimage strikes the area once when it appears.
 	}
@@ -194,7 +243,7 @@ WeaponSkills: {
 	}
 
 	YuFan: {
-		Basic: Briefly charge and spend mana on a tornado that strikes and Staggers enemies along its path.
+		Basic: Briefly charge and spend mana on a tornado that hits and Staggers enemies at point-blank range and along its path.
 		Martial: Raise a wind wall against hostile shots, and fire fast wind blades that Stagger on impact.
 		Special: Dash toward the cursor, silencing and Staggering enemies along the route.
 		FollowUp: Spend mana to close on a visible Airborne or Staggered target and deal projectile damage while invulnerable.
@@ -213,35 +262,41 @@ WeaponSkills: {
 	}
 
 	YiFan: {
-		Basic: Send a small wind bolt forward.
-		Martial: Ride an updraft that launches nearby ordinary enemies, enabling Yu Fan pursuit.
-		Special: Create a wind path that speeds up teammates who pass through it.
-		Dungeon: The wind path is longer.
-		Plantera: Teammates keep the speed boost briefly after leaving the path.
+		Basic: Charge briefly and throw the fan. A hit starts an invulnerable two-part rush that launches ordinary enemies.
+		Martial: Spend mana to repel enemies and leave a Flow field. Favor adds a larger second ring. Favored allies in the field gain five Flow immediately.
+		Special: Spend mana to fan out three gusts and leap backward. The gusts apply Ink to enemies and Favor to teammates and yourself.
+		FollowUp: Spend five Flow to blink to up to five on-screen Ink targets and root them, then return and strike again with extended Airborne.
+		Dungeon: Primary hits grant Favor. The special makes you invulnerable and sends arcs to the screen edge, weakening at range.
+		Hardmode: The special extends invulnerability and stores up to three free casts. The field repels ordinary enemies and shields allies at full Flow once.
+		Plantera: Charging drains mana and grants invulnerability. The rush heals and bursts. The field costs more, applies Windburn, and briefly protects Favored allies on entry.
 	}
 
 	YiDrum: {
-		Basic: Beat the drum to release a short sound wave.
-		Martial: Blast ordinary enemies back with a drumbeat.
-		Special: Immediately speed up yourself and nearby teammates for a short time.
-		Dungeon: Increase the reach of the drumbeat.
-		Plantera: While sped up, the first hit deals less knockback.
+		Basic: Tap for three ribbon lashes. The last pulls and silences ordinary enemies. Hold to advance while reducing damage and resisting knockback. Both ready a beat.
+		Martial: Spend mana to bind nearby enemies, rooting and silencing ordinary ones. Recast to detonate for 30 Rhythm per target hit, up to 60.
+		Special: Full Rhythm unlocks 20 seconds of flight and hover. Left-click to drum up to three times. Waiting without drumming triggers one beat at the end.
+		FollowUp: After a primary, drum to knock back and launch enemies for up to 40 Rhythm. Otherwise spend mana to bind Inked or Airborne enemies and recast for up to 30. In flight, stop and retain 60.
+		Dungeon: Each flight beat gives brief invulnerability and creates a field that grants allies Resonance.
+		Hardmode: Starting flight shields nearby teammates. Inked teammates receive a shield equal to current life with a one-minute cooldown. The ordinary follow-up grants invulnerability.
+		Plantera: Skills cost more. Follow-ups and flight grant invulnerability. Fly with up to five beats. The fields let you steal life and lash and detonate nearby ordinary enemies.
 	}
 
 	HongSword: {
-		Basic: Slash enemies at close range.
-		Martial: Cut diagonally upward.
-		Special: Aim and tap to lock the direction. After an automatic brief windup, release a straight piercing wave.
-		Dungeon: The sword wave travels farther.
-		Plantera: Enemies near the far end of the wave take more damage.
+		Basic: Hold to charge for 1.5 seconds and fire a wave. Shield, damage reduction, or Flowing Cloud grants a three-wave volley.
+		Martial: Dash through a target to stack Imbalance. The base tier follows with three cuts; Hardmode replaces them with an Iai thrust. Gain a shield equal to second-phase damage, and restore 10% of that damage as life in Hardmode.
+		Special: Fire a wave toward your aim, retreat, and gain Flowing Cloud shared with Nameless Spear.
+		Dungeon: Damage nearby enemies while charging; gain wave critical chance from defense.
+		Hardmode: Charge faster and increase wave knockback.
+		Plantera: Keep firing without a buff; gain immunity during X and C and regenerate life while the special shield remains.
 	}
 
 	HongSpear: {
-		Basic: Thrust the spear along your aim.
-		Martial: Make a long forward thrust.
-		Special: Step backward and sweep, pushing away ordinary enemies in front of you.
-		Dungeon: Step back farther.
-		Plantera: Automatically send a spear gust forward after the sweep.
+		Basic: Hold for 2 seconds to spin while moving and spending mana over time.
+		Martial: Root ordinary enemies, slow bosses, and apply Imbalance. In Hardmode, root nearby enemies and create a burning ring; at Plantera, the ring stays at the cast location.
+		Special: Dash with the spear toward your aim, slow struck enemies, and gain Flowing Cloud. At Hardmode, gain a temporary shield equal to damage dealt.
+		Dungeon: Flowing Cloud shortens spin-up to 1 second, or 0.5 seconds at the Dungeon tier; spinning blocks hostile projectiles.
+		Hardmode: Spin damage and reach grow with charge, with the shield raising the growth cap.
+		Plantera: The spin fires spear waves that travel faster as charge builds.
 	}
 }
 
@@ -262,11 +317,31 @@ Hud: {
 	UseWeapon: Primary Attack
 	YuFollowUp: Wind Pursuit
 	FollowUpControl: "[{0}] Pursue an Airborne or Staggered enemy"
+	YiFollowUpControl: "[{0}] Follow-up"
+	YiRhythm: Rhythm {0}/{1}
+	YiFullRhythm: Requires full Rhythm
+	YiRhythmMana: Full Rhythm and {0} mana
+	YiFlight: Flight {0}s · {1} beats left
+	YiWindCharges: Stored Gusts {0}/3
+	YiFlow: Flow {0}/5
+	YiDetonate: Detonate Ribbons
+	YiBeat: Drumbeat
+	YiEndFlight: End Flight, Retain 60 Rhythm
+	YiPursuit: Flow Pursuit
+	YiBindMarked: Bind Inked or Airborne Enemies
+	YiFlowShield: Flow Shield
+	YiDrumShield: Drum Shield {0}
 	Blossom: Blossom {0}/{1}
+	ManaCost: "{0} mana"
+	UmbrellaCost: "{0} mana, at least {1} Blossom"
+	UmbrellaDeployed: Umbrella deployed
 	BorrowedShortsword: Holding a copper shortsword while the umbrella is deployed
 	DustCatch: Perfect Catch
 	DustQuickThrow: Quick Throw Ready
 	Skill: "[{0}] {1}"
+	SkillRequirement: "{0} · {1}"
+	NamelessShield: Special Shield {0} · {1}s
+	NamelessFlow: Flowing Cloud · {0}s
 	Cooldown: "[{0}] {1} · {2}s"
 	Empowerment: "{0} · {1}s to follow up"
 
@@ -314,13 +389,13 @@ Hud: {
 		}
 
 		YiFan: {
-			Martial: Updraft
-			Special: Wind Lane
+			Martial: Flow Field
+			Special: Triple Gust
 		}
 
 		YiDrum: {
-			Martial: Drum Shock
-			Special: Rally Beat
+			Martial: Ribbon Bind
+			Special: Rhythm Flight
 		}
 
 		HongSword: {

@@ -46,22 +46,22 @@ Items: {
 
 	YiFan: {
 		DisplayName: 翊扇
-		Tooltip: 乘风升空并击飞附近小怪，为队友铺设加速路线。
+		Tooltip: 蓄力掷扇，施加墨韵和扶风。叠满流风后可闪现追击。
 	}
 
 	YiDrum: {
 		DisplayName: 翊鼓
-		Tooltip: 震开小怪，给队友加速转移。
+		Tooltip: 甩带和敲腰鼓，攒满雅韵后可飞行并敲响范围鼓震。
 	}
 
 	HongSword: {
-		DisplayName: 虹剑
-		Tooltip: 点按特殊技，自动短蓄并按锁定的方向发出剑气。
+		DisplayName: 无名剑
+		Tooltip: 长按蓄力发射剑气；X 突进连斩并获得护盾，C 发出剑气后后撤并获得流云。
 	}
 
 	HongSpear: {
-		DisplayName: 虹枪
-		Tooltip: 长刺控距，后撤时扫开近敌。
+		DisplayName: 无名枪
+		Tooltip: 长按蓄力转枪；X 定身并留下火圈，C 朝准星突刺并获得流云。
 	}
 
 	DustCodex: {
@@ -109,7 +109,8 @@ Projectiles: {
 	ZunTigerImpact.DisplayName: 虎头冲击
 	CrescentDiveImpact.DisplayName: 弧刀落点冲击
 	HeavyLandingImpact.DisplayName: 千斤坠落地
-	HongSwordWaveImpact.DisplayName: 虹剑气冲击
+	HongSwordWaveImpact.DisplayName: 无名剑气冲击
+	NamelessFlameRing.DisplayName: 无名枪火圈
 	YuFanTechnique.DisplayName: 玉扇招式
 	YuFanGust.DisplayName: 玉扇龙卷
 	YuFanWindWall.DisplayName: 玉扇风墙
@@ -118,9 +119,57 @@ Projectiles: {
 	YuUmbrellaAttack.DisplayName: 玉伞粉弹
 	// ZunSnakeMarkVisual.DisplayName: Zun Snake Mark Visual
 	// ZunSnakeStrike.DisplayName: Zun Snake Strike
+	YiEffect.DisplayName: 牵丝翊招式特效
+	YiField.DisplayName: 牵丝翊法阵
+	YiGust.DisplayName: 翊扇扇风
 }
 
 Buffs: {
+	YiRibbonBuff: {
+		DisplayName: 缚带
+		Description: 被翊鼓的飘带定身
+	}
+
+	YiFavorBuff: {
+		DisplayName: 扶风
+		Description: 提高造成的伤害
+	}
+
+	YiSongBuff: {
+		DisplayName: 雅意
+		Description: 提高造成的伤害
+	}
+
+	YiFlowBuff: {
+		DisplayName: 流风
+		Description: 叠满五层可施展翊扇派生
+	}
+
+	YiInkBuff: {
+		DisplayName: 墨韵
+		Description: 受到的伤害提高
+	}
+
+	YiRootBuff: {
+		DisplayName: 定身
+		Description: 暂时无法移动
+	}
+
+	YiWindburnBuff: {
+		DisplayName: 风蚀
+		Description: 持续受到风阵伤害
+	}
+
+	NamelessFlowBuff: {
+		DisplayName: 流云
+		Description: 提升无名剑蓄力剑气的齐射，并缩短无名枪的转枪起手。
+	}
+
+	NamelessImbalanceBuff: {
+		DisplayName: 失衡
+		Description: 近战承伤提高；重复施加会叠加效果。
+	}
+
 	YuBoneBuff: {
 		DisplayName: 滞骨
 		Description: 更容易受到弹道伤害，可被玉扇追击。世花档施加的滞骨提高受到的各类伤害。
@@ -164,7 +213,7 @@ WeaponSkills: {
 	SpringUmbrella: {
 		Basic: 掷出穿墙回旋伞。返手亮金时点按接伞，下一掷加快。
 		Martial: 旋扫身边的敌人。
-		Special: 掷伞并在折返点留下残影。后续真伞飞过残影时共鸣，伤及周围敌人。
+		Special: 掷伞并在按键时的准星位置留下残影，超出射程时落在射程边缘。后续真伞飞过残影时共鸣，伤及周围敌人。
 		Dungeon: 回程的扫击范围更宽。
 		Plantera: 释放残影时，自动扫击周围一次。
 	}
@@ -194,7 +243,7 @@ WeaponSkills: {
 	}
 
 	YuFan: {
-		Basic: 短蓄后耗魔放出龙卷，打伤沿途敌人并施加滞骨。
+		Basic: 短蓄后耗魔放出龙卷，从贴身处起击中沿途敌人并施加滞骨。
 		Martial: 展开拦截敌对飞弹的风墙，并发出附加滞骨的快风刃。
 		Special: 朝准星冲刺，对路径上的敌人施加滞骨和沉默。
 		FollowUp: 耗魔追向准星附近或最近的可见浮空、滞骨目标，近身期间无敌并打出弹道伤害。
@@ -213,35 +262,41 @@ WeaponSkills: {
 	}
 
 	YiFan: {
-		Basic: 向前发出一枚扇风弹。
-		Martial: 用上升风托起自己，击飞近处可控制的普通敌人并施加浮空，可供玉扇追击。
-		Special: 铺下风道，队友经过时加速。
-		Dungeon: 风道更长。
-		Plantera: 走出风道后，仍可保持片刻加速。
+		Basic: 短暂蓄力后掷扇。命中后无敌往返冲击两次，使普通敌人浮空。
+		Martial: 耗魔释放击退风圈和流风法阵。有扶风时追加更大的风圈，阵内有扶风的友方立即获得五层流风。
+		Special: 耗魔向前连扇三段并后撤。敌人获得墨韵，自己和风中的队友获得扶风。
+		FollowUp: 消耗五层流风，闪现到屏内最多五名墨韵敌人身旁，定身后返回原地再斩并施加长浮空。
+		Dungeon: 普攻命中附带扶风。特殊技释放时无敌，风弧可到屏幕边缘，越远威力越弱。
+		Hardmode: 特殊技延长无敌并可储存三段免费施放。法阵挡普通怪，并给五层流风的友方一次护盾。
+		Plantera: 蓄力耗魔且无敌，命中吸血并爆炸。法阵耗魔提高，可施加风蚀。有扶风的友方入阵时短暂无敌。
 	}
 
 	YiDrum: {
-		Basic: 敲出短距离声波。
-		Martial: 以鼓震击退身边的普通怪。
-		Special: 让自己和附近队友立刻获得短暂加速。
-		Dungeon: 扩大鼓声范围。
-		Plantera: 加速期间第一次受击时减轻击退。
+		Basic: 点按甩带三次，末段拉近并沉默普通怪。长按带减伤和霸体向前持续甩带。结束后可派生敲鼓。
+		Martial: 耗魔给周围敌人缠带，定身沉默普通怪。再次点按引爆，每命中一名敌人获得 30 雅韵，最多 60。
+		Special: 满雅韵进入 20 秒飞行，可悬停，左键敲鼓最多三次。一直未敲则到时自动敲一次。
+		FollowUp: 普攻后敲鼓击退浮空，最多获得 40 雅韵。否则耗魔缠住墨韵或浮空敌人，再按引爆，最多获得 30。飞行时提前结束并保留 60。
+		Dungeon: 飞行敲鼓时短暂无敌，留下给予队友雅意的法阵。
+		Hardmode: 飞行起手给附近队友护盾。带墨韵的队友获得等同当前生命的护盾，冷却一分钟。普通派生无敌。
+		Plantera: 技能耗魔提高，派生和飞行无敌，飞行最多敲五次。鼓阵供自身吸血，并用飘带引爆附近普通怪。
 	}
 
 	HongSword: {
-		Basic: 挥剑近身斩击。
-		Martial: 向斜上方挑斩。
-		Special: 朝准星点按，锁定按键时的方向。自动短蓄后，发出直线贯穿剑气。
-		Dungeon: 剑气飞得更远。
-		Plantera: 剑气远端的命中伤害更高。
+		Basic: 长按蓄力 1.5 秒后发出剑气。拥有护盾、减伤或流云时改为三道齐射。
+		Martial: 突进命中叠加失衡；基础档接三段上下斩，肉后改为居合突刺。按第二段伤害获得等额特殊护盾，肉后按该段伤害回复 10% 生命。
+		Special: 朝准星发射剑气后后撤，获得与无名枪共用的流云。
+		Dungeon: 蓄力期间脉冲伤敌，剑气暴击随护甲提高。
+		Hardmode: 缩短蓄力时间并提高剑气击退。
+		Plantera: 无需增益即可持续齐射；武学技与特殊技释放期间无敌，持有特殊护盾时缓慢回复生命。
 	}
 
 	HongSpear: {
-		Basic: 沿瞄准方向挺枪刺击。
-		Martial: 向前打出长刺。
-		Special: 后撤一步并横扫，推开面前的普通怪。
-		Dungeon: 后撤距离增加。
-		Plantera: 横扫后自动向前补一道枪风。
+		Basic: 长按 2 秒起转，转枪时可移动并持续消耗魔力。
+		Martial: 定身普通敌人、减速首领并施加失衡；肉后定身周围敌人并形成灼烧火圈，世花档留下固定火圈。
+		Special: 举枪朝准星冲刺，命中减速并获得流云；肉后按伤害获得限时特殊护盾。
+		Dungeon: 流云将起转缩短到 1 秒（地牢档缩短到 0.5 秒），转枪可挡住弹道攻击。
+		Hardmode: 转枪的伤害与范围随蓄力增长，护盾提高成长上限。
+		Plantera: 转枪持续发射枪风，蓄力越久飞行越快。
 	}
 }
 
@@ -262,11 +317,31 @@ Hud: {
 	UseWeapon: 普攻
 	YuFollowUp: 浮空追击
 	FollowUpControl: "[{0}] 追击浮空或滞骨目标"
+	YiFollowUpControl: "[{0}] 派生技"
+	YiRhythm: 雅韵 {0}/{1}
+	YiFullRhythm: 需要满雅韵
+	YiRhythmMana: 满雅韵，{0} 魔力
+	YiFlight: 飞行 {0}秒 · 余 {1} 次鼓击
+	YiWindCharges: 储风 {0}/3
+	YiFlow: 流风 {0}/5
+	YiDetonate: 引爆飘带
+	YiBeat: 敲鼓
+	YiEndFlight: 结束飞行，保留 60 雅韵
+	YiPursuit: 流风追击
+	YiBindMarked: 缠绕墨韵或浮空敌人
+	YiFlowShield: 流风护盾
+	YiDrumShield: 鼓阵护盾 {0}
 	Blossom: 繁花 {0}/{1}
+	ManaCost: "{0} 魔力"
+	UmbrellaCost: "{0} 魔力，至少 {1} 繁花"
+	UmbrellaDeployed: 已挂伞
 	BorrowedShortsword: 挂伞期间持铜短剑
 	DustCatch: 完美接伞
 	DustQuickThrow: 快掷就绪
 	Skill: "[{0}] {1}"
+	SkillRequirement: "{0} · {1}"
+	NamelessShield: 特殊护盾 {0} · {1}秒
+	NamelessFlow: 流云 · {0}秒
 	Cooldown: "[{0}] {1} · {2}秒"
 	Empowerment: "{0} · 接酒剩 {1}秒"
 
@@ -314,13 +389,13 @@ Hud: {
 		}
 
 		YiFan: {
-			Martial: 上升风
-			Special: 加速风道
+			Martial: 流风法阵
+			Special: 三叠扇风
 		}
 
 		YiDrum: {
-			Martial: 鼓震
-			Special: 范围加速
+			Martial: 飘带缚敌
+			Special: 雅韵飞行
 		}
 
 		HongSword: {

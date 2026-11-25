@@ -54,20 +54,28 @@ public abstract class MartialWeapon : ModItem
         Item.value = Item.sellPrice(silver: 18);
     }
 
-    public sealed override bool AltFunctionUse(Player player) => Kind == MartialWeaponKind.YuFan
-        && (player.whoAmI != Main.myPlayer
-            || player.GetModPlayer<MartialCombatPlayer>().CanUseYuFollowUpAt(Main.MouseWorld));
+    public sealed override bool AltFunctionUse(Player player) => Kind switch
+    {
+        MartialWeaponKind.YuFan => player.whoAmI != Main.myPlayer
+            || player.GetModPlayer<MartialCombatPlayer>().CanUseYuFollowUpAt(Main.MouseWorld),
+        MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum => player.whoAmI != Main.myPlayer
+            || player.GetModPlayer<YiCombatPlayer>().CanRequest(YiInput.FollowUp),
+        _ => false
+    };
 
     public sealed override bool CanUseItem(Player player)
     {
         if (player.whoAmI != Main.myPlayer)
             return true;
         var combat = player.GetModPlayer<MartialCombatPlayer>();
+        if (Kind is MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
+            return player.GetModPlayer<YiCombatPlayer>().CanRequest(player.altFunctionUse == 2 ? YiInput.FollowUp : YiInput.Primary);
         return player.altFunctionUse == 2 ? combat.CanUseYuFollowUpAt(Main.MouseWorld) : combat.CanUsePrimaryFromItem;
     }
 
     public sealed override bool? CanAutoReuseItem(Player player) =>
-        Kind is MartialWeaponKind.DustUmbrella or MartialWeaponKind.YuFan or MartialWeaponKind.YuUmbrella ? false : null;
+        Kind is MartialWeaponKind.DustUmbrella or MartialWeaponKind.YuFan or MartialWeaponKind.YuUmbrella
+            or MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum ? false : null;
 
     public sealed override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source,
         Vector2 position, Vector2 velocity, int type, int damage, float knockback)
@@ -76,8 +84,13 @@ public abstract class MartialWeapon : ModItem
         {
             Vector2 aim = Main.dedServ ? velocity : Main.MouseWorld - player.MountedCenter;
             var combat = player.GetModPlayer<MartialCombatPlayer>();
-            if (player.altFunctionUse == 2 && Kind == MartialWeaponKind.YuFan)
-                combat.TryUseYuFollowUp(aim);
+            if (player.altFunctionUse == 2)
+            {
+                if (Kind == MartialWeaponKind.YuFan)
+                    combat.TryUseYuFollowUp(aim);
+                else if (Kind is MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
+                    player.GetModPlayer<YiCombatPlayer>().Submit(YiInput.FollowUp, aim);
+            }
             else
                 combat.TryUsePrimaryFromItem(aim);
         }

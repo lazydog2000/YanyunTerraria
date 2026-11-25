@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.ID;
 using Terraria.ModLoader;
 using static DrunkenTwinForms.Content.Projectiles.MartialTechniqueKind;
 
@@ -43,16 +45,21 @@ public sealed partial class MartialTechnique : ModProjectile
     internal const float BladeDiveRange = 560f;
     internal const float BladeDiveSpeed = 17f;
     private const int BladeDiveRiseTicks = 7;
+    private const float BladeDiveLaunchSpeed = 11.5f;
+    private const float BladeDiveRiseSpeed = 10.5f;
     private const int BladeDiveLaunchAge = BladeDrink + 1;
     private const int BladeDiveDashAge = BladeDrink + BladeDiveRiseTicks + 1;
     private const int DartPull = 11;
     private const int DartFollowUp = 16;
     private const float DartPullHalfAngle = MathHelper.Pi * .4f;
     private const int SwordRelease = 18;
+    private const int SwordRetreatStart = 22;
+    private const int SwordRetreatEnd = 26;
     private const int SpearWind = 17;
     private const int SupportRelease = 9;
     private const int DustUmbrellaQuickRelease = 4;
     private const int DustUmbrellaRelease = 8;
+    private const float DustUmbrellaSpinRadius = 106f;
 
     private readonly HashSet<int> struck = new();
     private MartialAttack attack;
@@ -62,6 +69,13 @@ public sealed partial class MartialTechnique : ModProjectile
     private bool opportunityGranted;
     private bool zunSnakeMarkGranted;
     private bool diveFinished;
+    private bool flowSpinInitialized;
+    private bool flowSpinBoost;
+    private bool namelessShieldGranted;
+    private int namelessShieldDamage;
+    private int namelessSwordFollowupDamage;
+    private int spearSpinShield;
+    private int nextSpearWindTick;
 
     public override string Texture => "DrunkenTwinForms/Assets/DustDart";
     public int OwnerId => (int)Projectile.ai[0];
@@ -90,6 +104,7 @@ public sealed partial class MartialTechnique : ModProjectile
     private int Facing => ((int)Projectile.ai[2] & 1) == 0 ? 1 : -1;
     private Vector2 Forward => Vector2.UnitX * Facing;
     private bool Dungeon => Tier >= DustTempering.DungeonTier;
+    private bool Hardmode => Tier >= DustTempering.HardmodeTier;
     private bool Plantera => Tier >= DustTempering.PlanteraTier;
     private bool Empowered => IsEmpowered(Kind);
     private int DrinkTicks => Kind is ZunKnucklesSpecial or ZunKnucklesEmpowered ? Dungeon ? 11 : 18
@@ -111,8 +126,8 @@ public sealed partial class MartialTechnique : ModProjectile
     {
         ZunKnucklesBasic => 15,
         ZunBladesBasic => ZunBladeBasicDuration,
-        HongSwordBasic => 17,
-        DustDartBasic or HongSpearBasic => 19,
+        HongSwordBasic => Plantera ? 36000 : Hardmode ? 66 : 96,
+        HongSpearBasic => 36000,
         ZunKnucklesMartial => 22,
         ZunKnucklesSpecial => DrinkTicks + 28,
         ZunKnucklesEmpowered => DrinkTicks + 36,
@@ -124,9 +139,10 @@ public sealed partial class MartialTechnique : ModProjectile
         DustUmbrellaSpecial => 22,
         DustDartMartial => 26,
         DustDartSpecial => Plantera ? 33 : 23,
-        HongSwordMartial or HongSpearMartial => 23,
-        HongSwordSpecial => 29,
-        HongSpearSpecial => 27,
+        HongSwordMartial => 31,
+        HongSpearMartial => 25,
+        HongSwordSpecial => 30,
+        HongSpearSpecial => 30,
         Parry => 21,
         _ => IsSupport(Kind) ? 24 : 16
     };
@@ -226,13 +242,27 @@ public sealed partial class MartialTechnique : ModProjectile
 
     public override bool? CanDamage() => false;
 
-    public override void SendExtraAI(BinaryWriter writer) => writer.Write((byte)Age);
+    public override void SendExtraAI(BinaryWriter writer)
+    {
+        writer.Write((ushort)Age);
+        if (Kind == HongSpearBasic)
+        {
+            writer.Write(flowSpinBoost);
+            writer.Write((ushort)spearSpinShield);
+        }
+    }
 
     public override void ReceiveExtraAI(BinaryReader reader)
     {
-        int age = reader.ReadByte();
+        int age = reader.ReadUInt16();
+        bool flowBoost = Kind == HongSpearBasic && reader.ReadBoolean();
+        int shield = Kind == HongSpearBasic ? reader.ReadUInt16() : 0;
         if (!MartialCombatMath.Authority)
+        {
             Age = age;
+            flowSpinBoost = flowBoost;
+            spearSpinShield = shield;
+        }
     }
 
     public override void AI()
@@ -244,8 +274,22 @@ public sealed partial class MartialTechnique : ModProjectile
         }
 
         Player owner = Main.player[OwnerId];
+        if (Kind is HongSwordBasic or HongSpearBasic)
+        {
+            bool holdingWeapon = Kind == HongSwordBasic
+                ? owner.HeldItem.ModItem is HongSword
+                : owner.HeldItem.ModItem is HongSpear;
+            if (!owner.controlUseItem || !holdingWeapon)
+            {
+                owner.GetModPlayer<MartialCombatPlayer>().EndHeldPrimaryAction();
+                Projectile.Kill();
+                return;
+            }
+            Projectile.timeLeft = 2;
+        }
         if (Age >= Duration)
         {
+            FinishNamelessTechnique(owner);
             if (Kind == ZunBladesEmpowered && MartialCombatMath.Authority && !diveFinished)
                 FinishBladeDive(owner, owner.Center);
             Projectile.Kill();
@@ -263,6 +307,12 @@ public sealed partial class MartialTechnique : ModProjectile
         Projectile.Center = owner.MountedCenter - Vector2.UnitY * (3f * owner.gravDir);
         if (Kind != Parry)
             owner.ChangeDir(Facing);
+
+        if (Plantera && Kind is HongSwordMartial or HongSwordSpecial)
+        {
+            owner.immune = true;
+            owner.immuneTime = Math.Max(owner.immuneTime, 2);
+        }
 
         if (MartialCombatMath.Authority)
             Execute(owner);
@@ -293,7 +343,7 @@ public sealed partial class MartialTechnique : ModProjectile
                 break;
             case DustUmbrellaMartial:
                 if (Age is >= 7 and <= 15)
-                    Strike(owner, new HitPath(Pivot, Pivot, Pivot, 106f, Radial: true), 1.22f, .85f);
+                    Strike(owner, MartialHitPath.Circle(Pivot, DustUmbrellaSpinRadius), 1.22f, .85f);
                 break;
             case DustDartMartial:
                 Sweep(owner, 6, 17, Direction, -1.25f, 1.25f, 174f, 20f, 1.26f);
@@ -305,20 +355,20 @@ public sealed partial class MartialTechnique : ModProjectile
                     Sweep(owner, DartFollowUp, 24, Forward, -1.3f, 1.3f, 155f, 24f, 1.34f);
                 break;
             case HongSwordMartial:
-                Sweep(owner, 7, 13, Forward, .52f, -1.14f, 105f, 24f, 1.35f);
+                NamelessSwordMartial(owner);
                 break;
             case HongSwordSpecial:
                 if (Age == SwordRelease)
                     Launch(owner, MartialTrailKind.HongSwordWave, Direction);
+                if (Age >= SwordRetreatStart && Age <= SwordRetreatEnd)
+                    Move(owner, -Direction * 8.5f);
                 break;
             case HongSpearMartial:
-                Thrust(owner, 8, 12, Direction, 148f, 19f, 1.42f, 1.15f);
+                NamelessSpearMartial(owner);
                 break;
             case HongSpearSpecial:
-                Drive(owner, -Facing, Dungeon ? 11.8f : 7.6f, 4, Dungeon ? 14 : 11);
-                Sweep(owner, 7, 15, Forward, -1.03f, 1.03f, 157f, 24f, 1.12f, knockback: 0f, push: true);
-                if (Plantera && Age == SpearWind)
-                    Launch(owner, MartialTrailKind.HongSpearWind, Forward);
+                DriveAlongAim(owner, 13.4f, 3, 15);
+                ApplyMelee(owner, NamelessSpearDashHit());
                 break;
             case Parry:
                 break;
@@ -336,36 +386,183 @@ public sealed partial class MartialTechnique : ModProjectile
 
     private void Primary(Player owner)
     {
+        ApplyMelee(owner, BasicMelee(owner));
         switch (Kind)
         {
-            case ZunKnucklesBasic:
-                Thrust(owner, 5, 8, Direction, 53f, 20f, 1f, 1f);
-                break;
-            case ZunBladesBasic:
-                Sweep(owner, ZunBladeFrontCutStart, ZunBladeFrontCutEnd, Direction, -.82f, .68f,
-                    78f, 21f, .60f, phase: 0, knockback: .72f);
-                Sweep(owner, ZunBladeRearCutStart, ZunBladeRearCutEnd, Direction, .72f, -.62f,
-                    61f, 18f, .40f, phase: 1, knockback: .78f);
-                break;
-            case DustDartBasic:
-                Sweep(owner, 6, 12, Direction, -.88f, .88f, 112f, 17f, 1f);
-                break;
-            case LinUmbrellaBasic:
-                Sweep(owner, 5, 10, Direction, -1.02f, .91f, 77f, 24f, 1f);
-                break;
-            case LinFanBasic or YiFanBasic:
-                Sweep(owner, 5, 10, Direction, -.93f, .84f, 70f, 22f, 1f);
-                break;
-            case YiDrumBasic:
-                Thrust(owner, 5, 8, Direction, 58f, 25f, 1f, .85f);
-                break;
             case HongSwordBasic:
-                Sweep(owner, 5, 11, Direction, -.96f, .91f, 83f, 21f, 1f);
+                NamelessSwordBasic(owner);
                 break;
             case HongSpearBasic:
-                Thrust(owner, 6, 10, Direction, 109f, 16f, 1f, .9f);
+                NamelessSpearBasic(owner);
                 break;
         }
+    }
+
+    private MeleeHit? BasicMelee(Player owner) => Kind switch
+    {
+        ZunKnucklesBasic => ThrustHit(5, 8, Direction, 53f, 20f, 1f, 1f),
+        ZunBladesBasic => SweepHit(owner, ZunBladeFrontCutStart, ZunBladeFrontCutEnd, Direction,
+                -.82f, .68f, 78f, 21f, .60f, knockback: .72f)
+            ?? SweepHit(owner, ZunBladeRearCutStart, ZunBladeRearCutEnd, Direction,
+                .72f, -.62f, 61f, 18f, .40f, phase: 1, knockback: .78f),
+        DustDartBasic => SweepHit(owner, 6, 12, Direction, -.88f, .88f, 112f, 17f, 1f),
+        LinUmbrellaBasic => SweepHit(owner, 5, 10, Direction, -1.02f, .91f, 77f, 24f, 1f),
+        LinFanBasic or YiFanBasic => SweepHit(owner, 5, 10, Direction, -.93f, .84f, 70f, 22f, 1f),
+        YiDrumBasic => ThrustHit(5, 8, Direction, 58f, 25f, 1f, .85f),
+        _ => null
+    };
+
+    private int SwordChargeTicks => Plantera ? 30 : Hardmode ? 60 : 90;
+
+    private static bool HasNamelessWaveBlessing(Player owner)
+    {
+        MartialCombatPlayer combat = owner.GetModPlayer<MartialCombatPlayer>();
+        return combat.NamelessShield > 0 || combat.ShieldTicks > 0 || combat.ParryWindowTicks > 0
+            || combat.HasNamelessFlow || owner.HasBuff(BuffID.Endurance) || owner.HasBuff(BuffID.Ironskin);
+    }
+
+    private void NamelessSwordBasic(Player owner)
+    {
+        if (Dungeon && Age < SwordChargeTicks && Age % 15 == 0)
+            Strike(owner, MartialHitPath.Circle(Pivot, 86f), .10f, .12f, phase: 20 + Age / 15);
+
+        bool due = Age == SwordChargeTicks || (Plantera && Age > SwordChargeTicks
+            && (Age - SwordChargeTicks) % 30 == 0);
+        if (!due)
+            return;
+
+        MartialAttack waveAttack = attack;
+        if (Dungeon)
+        {
+            int defense = Math.Max(0, (int)owner.statDefense);
+            waveAttack = waveAttack with { Crit = Math.Clamp(attack.Crit + defense / 2, 0, 100) };
+        }
+
+        if (!HasNamelessWaveBlessing(owner))
+        {
+            MartialTrail.Spawn(Projectile.GetSource_FromThis(), owner, Pivot, Direction,
+                MartialTrailKind.HongSwordWave, waveAttack);
+            return;
+        }
+
+        for (int index = -1; index <= 1; index++)
+            MartialTrail.Spawn(Projectile.GetSource_FromThis(), owner, Pivot,
+                Direction.RotatedBy(index * .16f), MartialTrailKind.HongSwordWave, waveAttack);
+    }
+
+    private void NamelessSwordMartial(Player owner)
+    {
+        DriveAlongAim(owner, 11.8f, 3, 9);
+        ApplyMelee(owner, NamelessSwordMartialHit(owner));
+    }
+
+    private MeleeHit? NamelessSwordMartialHit(Player owner)
+    {
+        if (Age <= 9)
+            return ThrustHit(5, 9, Direction, 103f, 25f, .82f, .85f);
+        if (Hardmode)
+            return ThrustHit(15, 18, Direction, 148f, 32f, .94f, 1.05f, phase: 1);
+        return SweepHit(owner, 12, 14, Direction, .20f, -1.18f, 109f, 26f, .70f, phase: 1, knockback: .9f)
+            ?? SweepHit(owner, 16, 18, Direction, -1.05f, .82f, 103f, 25f, .67f, phase: 2, knockback: .9f)
+            ?? SweepHit(owner, 20, 22, Direction, .25f, -1.22f, 112f, 27f, .75f, phase: 3, knockback: 1f);
+    }
+
+    private MeleeHit? NamelessSpearDashHit() => ThrustHit(5, 15, Direction, 184f, 28f, 1.16f, .55f);
+
+    private MartialHitPath NamelessSpearMartialPath() => Hardmode
+        ? MartialHitPath.Circle(Pivot, 180f) : Line(Direction, 220f, 72f);
+
+    private void NamelessSpearMartial(Player owner)
+    {
+        if (Age == 7)
+            Strike(owner, NamelessSpearMartialPath(), .76f, .15f);
+        if (Age == 8 && Hardmode)
+            NamelessFlameRing.Spawn(Projectile.GetSource_FromThis(), owner, Pivot, attack);
+    }
+
+    private int SpearSpinAge => Math.Max(0, Age - (flowSpinBoost ? Dungeon ? 30 : 60 : 120) + 1);
+    private float SpearSpinGrowth => MathHelper.Clamp(SpearSpinAge / (180f + Math.Min(600, spearSpinShield)), 0f, 1f);
+    private float SpearSpinRadius => Hardmode ? 94f + 48f * SpearSpinGrowth + Math.Min(24f, spearSpinShield / 20f) : 91f;
+
+    private void NamelessSpearBasic(Player owner)
+    {
+        MartialCombatPlayer combat = owner.GetModPlayer<MartialCombatPlayer>();
+        if (!flowSpinInitialized)
+        {
+            flowSpinInitialized = true;
+            flowSpinBoost = combat.ConsumeNamelessFlow();
+            nextSpearWindTick = 45;
+            Projectile.netUpdate = true;
+        }
+
+        int spearSpinTicks = SpearSpinAge;
+        if (spearSpinTicks == 0)
+            return;
+
+        if (spearSpinTicks % 30 == 0 && !YuCasting.Pay(owner, 1))
+        {
+            combat.EndHeldPrimaryAction();
+            Projectile.Kill();
+            return;
+        }
+
+        if (Hardmode && spearSpinShield != combat.NamelessShield)
+        {
+            spearSpinShield = combat.NamelessShield;
+            Projectile.netUpdate = true;
+        }
+        float radius = SpearSpinRadius;
+        float power = Hardmode ? .58f + .65f * SpearSpinGrowth : .72f;
+
+        if (spearSpinTicks % 10 == 0)
+            Strike(owner, MartialHitPath.Circle(Pivot, radius), power, .18f,
+                phase: 100 + spearSpinTicks / 10);
+
+        if (Dungeon && spearSpinTicks % 4 == 0)
+            BlockNearbyProjectiles(owner, radius + 12f);
+
+        if (Plantera && spearSpinTicks >= nextSpearWindTick)
+        {
+            float speed = 1f + Math.Min(1.5f, spearSpinTicks / 180f);
+            Launch(owner, MartialTrailKind.HongSpearWind, Direction, speed);
+            int interval = Math.Max(12, 45 - spearSpinTicks / 45);
+            nextSpearWindTick = spearSpinTicks + interval;
+        }
+
+        Projectile.rotation = spearSpinTicks * .34f * Facing;
+    }
+
+    private void BlockNearbyProjectiles(Player owner, float radius)
+    {
+        foreach (Projectile hostile in Main.ActiveProjectiles)
+        {
+            if (YuLinks.IsBlockableHostile(hostile)
+                && Vector2.DistanceSquared(Pivot, hostile.Center) <= MathF.Pow(radius + hostile.width * .5f, 2f))
+                YuLinks.BlockHostile(hostile);
+        }
+    }
+
+    private void FinishNamelessTechnique(Player owner)
+    {
+        if (!MartialCombatMath.Authority)
+            return;
+
+        MartialCombatPlayer combat = owner.GetModPlayer<MartialCombatPlayer>();
+        if (Kind == HongSwordMartial && !namelessShieldGranted)
+        {
+            namelessShieldGranted = true;
+            combat.GrantNamelessShield(namelessShieldDamage, regeneratesLife: Plantera);
+            if (Hardmode && namelessSwordFollowupDamage > 0)
+                combat.Heal(Math.Max(1, namelessSwordFollowupDamage / 10));
+        }
+        else if (Kind == HongSpearSpecial && Hardmode && !namelessShieldGranted)
+        {
+            namelessShieldGranted = true;
+            combat.GrantNamelessShield(namelessShieldDamage, regeneratesLife: Plantera);
+        }
+
+        if (Kind is HongSwordSpecial or HongSpearSpecial)
+            combat.GrantNamelessFlow(Dungeon ? 240 : 180);
     }
 
     private void PunchSequence(Player owner)
@@ -449,13 +646,13 @@ public sealed partial class MartialTechnique : ModProjectile
 
         if (Age == BladeDiveLaunchAge)
         {
-            Move(owner, new Vector2(owner.velocity.X * .35f, -8.8f * owner.gravDir));
+            Move(owner, new Vector2(owner.velocity.X * .35f, -BladeDiveLaunchSpeed * owner.gravDir));
             return;
         }
 
         if (Age < BladeDiveDashAge)
         {
-            Move(owner, new Vector2(0f, -7.5f * owner.gravDir));
+            Move(owner, new Vector2(0f, -BladeDiveRiseSpeed * owner.gravDir));
             return;
         }
 
@@ -499,7 +696,7 @@ public sealed partial class MartialTechnique : ModProjectile
         if (displacement.LengthSquared() < .01f)
             return;
 
-        Strike(owner, new HitPath(Pivot, Pivot + displacement, Pivot + displacement, 24f),
+        Strike(owner, MartialHitPath.Line(Pivot, Pivot + displacement, 24f),
             .56f, .88f, phase: 2);
     }
 
@@ -563,6 +760,15 @@ public sealed partial class MartialTechnique : ModProjectile
             Move(owner, new Vector2(owner.velocity.X * .35f, owner.velocity.Y));
     }
 
+    private void DriveAlongAim(Player owner, float speed, int first, int last)
+    {
+        Vector2 direction = Direction.SafeNormalize(Forward);
+        if (Age >= first && Age <= last)
+            Move(owner, direction * speed);
+        else if (Age == last + 1 && Vector2.Dot(owner.velocity, direction) > 0f)
+            Move(owner, owner.velocity * .35f);
+    }
+
     private float BladeApproachSpeed(float speed)
     {
         const float strikingGap = 30f;
@@ -602,40 +808,43 @@ public sealed partial class MartialTechnique : ModProjectile
             attack, enemy?.whoAmI ?? -1);
     }
 
-    private void Launch(Player owner, MartialTrailKind kind, Vector2 direction) =>
-        MartialTrail.Spawn(Projectile.GetSource_FromThis(), owner, Pivot, direction, kind, attack);
+    private void Launch(Player owner, MartialTrailKind kind, Vector2 direction, float speedMultiplier = 1f) =>
+        MartialTrail.Spawn(Projectile.GetSource_FromThis(), owner, Pivot, direction, kind, attack,
+            speedMultiplier: speedMultiplier);
 
-    private readonly record struct HitPath(Vector2 Origin, Vector2 End, Vector2 EarlierEnd, float Width, bool Radial = false)
-    {
-        internal bool Intersects(Rectangle hitbox) => Radial ? MartialCombatMath.Near(Origin, Width, hitbox)
-            : MartialCombatMath.Along(Origin, End, Width, hitbox)
-                || (EarlierEnd != End && (MartialCombatMath.Along(Origin, EarlierEnd, Width, hitbox)
-                    || MartialCombatMath.Along(EarlierEnd, End, Width, hitbox)));
-    }
+    private readonly record struct MeleeHit(MartialHitPath Path, float Power, float Knockback, int Phase);
 
-    private HitPath Line(Vector2 direction, float reach, float width)
-    {
-        Vector2 tip = Pivot + direction * reach;
-        return new HitPath(Pivot, tip, tip, width);
-    }
+    private MartialHitPath Line(Vector2 direction, float reach, float width) =>
+        MartialHitPath.Line(Pivot, Pivot + direction * reach, width);
 
     private void Thrust(Player owner, int first, int last, Vector2 direction, float reach, float width,
-        float power, float knockback)
-    {
-        if (Age >= first && Age <= last)
-            Strike(owner, Line(direction, reach, width), power, knockback);
-    }
+        float power, float knockback, int phase = 0) =>
+        ApplyMelee(owner, ThrustHit(first, last, direction, reach, width, power, knockback, phase));
+
+    private MeleeHit? ThrustHit(int first, int last, Vector2 direction, float reach, float width, float power,
+        float knockback, int phase = 0) => Age >= first && Age <= last
+        ? new MeleeHit(Line(direction, reach, width), power, knockback, phase) : null;
 
     private void Sweep(Player owner, int first, int last, Vector2 direction, float startAngle, float endAngle,
-        float reach, float width, float power, int phase = 0, float knockback = .85f, bool push = false)
+        float reach, float width, float power, int phase = 0, float knockback = .85f, bool push = false) =>
+        ApplyMelee(owner, SweepHit(owner, first, last, direction, startAngle, endAngle, reach, width, power, phase, knockback), push);
+
+    private MeleeHit? SweepHit(Player owner, int first, int last, Vector2 direction, float startAngle, float endAngle,
+        float reach, float width, float power, int phase = 0, float knockback = .85f)
     {
         if (Age < first || Age > last)
-            return;
+            return null;
 
         float now = SwingAngle(owner, Age, first, last, direction, startAngle, endAngle);
         float previous = SwingAngle(owner, Age - 1, first, last, direction, startAngle, endAngle);
-        Strike(owner, new HitPath(Pivot, Pivot + now.ToRotationVector2() * reach,
-            Pivot + previous.ToRotationVector2() * reach, width), power, knockback, phase, push);
+        return new MeleeHit(new MartialHitPath(Pivot, Pivot + now.ToRotationVector2() * reach,
+            Pivot + previous.ToRotationVector2() * reach, width), power, knockback, phase);
+    }
+
+    private void ApplyMelee(Player owner, MeleeHit? attack, bool push = false)
+    {
+        if (attack is MeleeHit hit)
+            Strike(owner, hit.Path, hit.Power, hit.Knockback, hit.Phase, push);
     }
 
     private float SwingAngle(Player owner, int age, int first, int last, Vector2 direction,
@@ -645,8 +854,9 @@ public sealed partial class MartialTechnique : ModProjectile
         return direction.ToRotation() + MathHelper.Lerp(startAngle, endAngle, progress) * Facing * owner.gravDir;
     }
 
-    private void Strike(Player owner, HitPath path, float power, float knockback, int phase = 0, bool push = false)
+    private void Strike(Player owner, MartialHitPath path, float power, float knockback, int phase = 0, bool push = false)
     {
+        path.CutTiles();
         if (hitPhase != phase)
         {
             hitPhase = phase;
@@ -660,12 +870,33 @@ public sealed partial class MartialTechnique : ModProjectile
             if (!MartialCombatMath.CanStrike(npc) || !path.Intersects(npc.Hitbox))
                 continue;
             int root = MartialCombatMath.Root(npc).whoAmI;
+            NPC rootNpc = Main.npc[root];
+            int lifeBefore = rootNpc.life;
             if (struck.Contains(root) || !MartialCombatMath.Visible(path.Origin, npc)
                 || !MartialCombatMath.Strike(owner, npc, path.Origin, attack, power, knockback))
                 continue;
 
             struck.Add(root);
             lastTarget = npc.whoAmI;
+            int dealt = Math.Max(0, lifeBefore - rootNpc.life);
+            if (Kind == HongSwordMartial)
+                NamelessCombatGlobalNPC.ApplyImbalance(npc);
+            else if (Kind == HongSpearMartial)
+            {
+                NamelessCombatGlobalNPC.ApplyImbalance(npc);
+                NamelessCombatGlobalNPC.ApplyRootOrSlow(npc, 100);
+            }
+            else if (Kind == HongSpearSpecial)
+                NamelessCombatGlobalNPC.ApplyRootOrSlow(npc, 90);
+
+            if (Kind == HongSwordMartial && phase > 0)
+            {
+                namelessShieldDamage = Math.Min(ushort.MaxValue, namelessShieldDamage + dealt);
+                if (Hardmode)
+                    namelessSwordFollowupDamage = Math.Min(ushort.MaxValue, namelessSwordFollowupDamage + dealt);
+            }
+            else if (Kind == HongSpearSpecial && Hardmode)
+                namelessShieldDamage = Math.Min(ushort.MaxValue, namelessShieldDamage + dealt);
             if (push)
                 MartialCombatMath.Push(npc, path.Origin, 10.5f);
 

@@ -41,7 +41,26 @@ function Import-One($imageName,$relative,$limit,$cropStart=0.0) {
   }finally{$sprite.Dispose()}
  }finally{$im.Dispose()}
 }
-Import-One 'umbrella.png' 'Content/Items/SpringUmbrella.png' 24
 Import-One 'canopy.png' 'Assets/DustCanopy.png' 22
 Import-One 'rope-final.png' 'Content/Items/CloudRopeDart.png' 26
 Import-One 'rope-final.png' 'Assets/DustDart.png' 14 .50
+
+function Import-PixelSprite($imageName, $relative) {
+ $art = [Drawing.Bitmap]::FromFile((Join-Path $ArtSource $imageName))
+ try {
+  $sprite = [Drawing.Bitmap]::new($art.Width * 2, $art.Height * 2)
+  try {
+   for ($y = 0; $y -lt $sprite.Height; $y++) {
+    for ($x = 0; $x -lt $sprite.Width; $x++) {
+     $sprite.SetPixel($x, $y, $art.GetPixel(($x -shr 1), ($y -shr 1)))
+    }
+   }
+   $sprite.Save((Join-Path $ModSource $relative), [Drawing.Imaging.ImageFormat]::Png)
+   Write-Output "$relative $($sprite.Width)x$($sprite.Height)"
+  } finally { $sprite.Dispose() }
+ } finally { $art.Dispose() }
+}
+
+Import-PixelSprite 'umbrella.png' 'Content/Items/SpringUmbrella.png'
+Import-PixelSprite 'umbrella-flight.png' 'Assets/DustUmbrellaFlight.png'
+Import-PixelSprite 'paper-canopy.png' 'Assets/DustPaperCanopy.png'

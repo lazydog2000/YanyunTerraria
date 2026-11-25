@@ -287,8 +287,8 @@ public sealed class DustJournalSystem : ModSystem
 
             string keyX = DrunkenHudSystem.Binding(GameMod.MartialKey);
             string keyC = DrunkenHudSystem.Binding(GameMod.SpecialKey);
-            bool hasFollowUp = weapon is YuFan;
-            bool hasHardmode = weapon is YuFan or YuUmbrella;
+            bool hasFollowUp = weapon is YuFan or YiFan or YiDrum;
+            bool hasHardmode = weapon is YuFan or YuUmbrella or YiFan or YiDrum;
             UpdateSkillRows(hasFollowUp, hasHardmode);
             basic.SetText(T("Basic", Skill(weapon.Name, "Basic")));
             martial.SetText(T("Martial", keyX, Skill(weapon.Name, "Martial")));

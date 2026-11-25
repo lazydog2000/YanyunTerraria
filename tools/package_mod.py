@@ -1,3 +1,4 @@
+from argparse import ArgumentParser
 from hashlib import sha1, sha256
 from io import BytesIO
 from json import loads
@@ -58,8 +59,8 @@ def read_package(file):
     return name, version, loader_version, entries
 
 
-def publish():
-    mod_file = BUILD / "Mods" / f"{MOD.name}.tmod"
+def publish(build=BUILD):
+    mod_file = build / "Mods" / f"{MOD.name}.tmod"
     name, version, loader, packed = read_package(mod_file)
     settings = dict(line.strip().split(" = ", 1) for line in (MOD / "build.txt").read_text("utf-8-sig").splitlines() if " = " in line)
     check(name == MOD.name and version == settings["version"], "Package identity differs from the working source")
@@ -67,7 +68,7 @@ def publish():
     files = sorted(path for path in MOD.rglob("*") if path.is_file()
                    and not any(part in {".git", ".vs", "obj", "bin"} for part in path.relative_to(MOD).parts)
                    and path.suffix not in {".user", ".suo"})
-    reports = BUILD / "reports"
+    reports = build / "reports"
     source_hashes = {path.relative_to(MOD).as_posix(): sha256(path.read_bytes()).hexdigest() for path in files}
     check(source_hashes == loads((reports / "source-manifest.json").read_text("utf-8-sig")),
           "Source has changed. Run Build-Mod.ps1 -Verify from a fixed snapshot.")
@@ -93,7 +94,7 @@ def publish():
     release = ROOT / "releases"
     release.mkdir(exist_ok=True)
     package = release / mod_file.name
-    with TemporaryDirectory(dir=ROOT / ".local", prefix="package-") as temp:
+    with TemporaryDirectory(dir=build, prefix="package-") as temp:
         stage = Path(temp) / package.name
         stage.write_bytes(data)
         if package.exists() and package.read_bytes() != data:
@@ -119,4 +120,7 @@ def publish():
 
 
 if __name__ == "__main__":
-    publish()
+    parser = ArgumentParser(description="Publish a verified DrunkenTwinForms package.")
+    parser.add_argument("--sandbox-directory", type=Path, default=BUILD,
+                        help="Build-Mod.ps1 sandbox containing Mods and reports")
+    publish(parser.parse_args().sandbox_directory)

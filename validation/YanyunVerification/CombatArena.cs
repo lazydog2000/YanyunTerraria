@@ -93,13 +93,20 @@ internal sealed class CombatArena : IDisposable
             player.velocity = Vector2.Zero;
             player.statLife = player.statLifeMax2 = 400;
             player.dead = player.ghost = player.noItems = false;
+            player.statMana = player.statManaMax2 = 200;
             player.hostile = false;
+            player.immune = false;
+            player.immuneTime = 0;
             player.controlUseItem = player.controlUseTile = false;
+            player.controlLeft = player.controlRight = player.controlUp = player.controlDown = player.controlJump = false;
+            Array.Clear(player.buffType);
+            Array.Clear(player.buffTime);
             player.releaseUseItem = true;
             player.itemTime = player.itemAnimation = player.altFunctionUse = 0;
             player.selectedItem = 0;
             player.GetModPlayer<MartialCombatPlayer>().OnEnterWorld();
             player.GetModPlayer<YuUmbrellaPlayer>().OnEnterWorld();
+            player.GetModPlayer<YiCombatPlayer>().OnEnterWorld();
         }
 
         Ally.Center += new Vector2(100, 0);
@@ -214,6 +221,7 @@ internal sealed class CombatArena : IDisposable
             {
                 player.GetModPlayer<MartialCombatPlayer>().PreUpdate();
                 player.GetModPlayer<YuUmbrellaPlayer>().PreUpdate();
+                player.GetModPlayer<YiCombatPlayer>().PreUpdate();
                 if (player.itemTime > 0) player.itemTime--;
                 if (player.itemAnimation > 0) player.itemAnimation--;
             }
@@ -223,8 +231,11 @@ internal sealed class CombatArena : IDisposable
 
             if (simulatePlayerMovement)
                 foreach (Player player in new[] { Player, Ally, Outsider })
+                {
+                    player.GetModPlayer<YiCombatPlayer>().PreUpdateMovement();
                     player.position += Collision.TileCollision(player.position, player.velocity,
                         player.width, player.height, fallThrough: true, gravDir: (int)player.gravDir);
+                }
 
             foreach (NPC enemy in Main.npc.Take(oldEnemies.Length).Where(enemy => enemy.active))
                 for (int i = 0; i < oldPlayers.Length; i++)

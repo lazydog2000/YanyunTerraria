@@ -15,9 +15,9 @@ internal static class YuCasting
 
     internal static int ManaCost(Player player, int mana) => Math.Max(0, (int)(mana * player.manaCost));
 
-    internal static bool Pay(Player player, int mana)
+    internal static bool Pay(Player player, int mana, int minimumMana = 0)
     {
-        int cost = ManaCost(player, mana);
+        int cost = Math.Max(minimumMana, ManaCost(player, mana));
         if (!CanCast(player) || !player.CheckMana(player.HeldItem, cost, pay: true, blockQuickMana: true))
             return false;
 

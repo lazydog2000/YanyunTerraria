@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
 using Microsoft.Xna.Framework;
@@ -24,6 +25,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     private const byte DustCatch = 86;
     private const byte MovementPosition = 87;
     private const byte YuMana = 88;
+    private const byte NamelessShieldUsed = 89;
     private const byte ParryDefense = 1;
     private const byte UmbrellaDefense = 2;
     private const byte DrumDefense = 4;
@@ -31,11 +33,13 @@ public sealed class MartialCombatPlayer : ModPlayer
     private const int DustQuickThrowDuration = 210;
     private const int DustReturnPacketGrace = 18;
     private const int DustCatchResponseWait = 45;
+    private const int PrimaryBufferTicks = 12;
     private const float MaximumAimDistance = 1500f;
 
     private readonly int[] martialCooldowns = new int[Enum.GetValues<MartialWeaponKind>().Length];
     private readonly int[] specialCooldowns = new int[Enum.GetValues<MartialWeaponKind>().Length];
     private int actionTicks;
+    private bool recoveringSkill;
     private int parryCooldown;
     private MartialUmbrella umbrella;
     private DustAfterimage dustAfterimage;
@@ -43,6 +47,8 @@ public sealed class MartialCombatPlayer : ModPlayer
     private uint? nativeDustInputFlight;
     private uint requestedDustCatch;
     private int dustCatchResponseTicks;
+    private int namelessShieldTicks;
+    private int namelessShieldHealTicks;
     private uint returnedDustFlight;
     private int returnedDustGraceTicks;
     private PendingAction? pendingAction;
@@ -63,6 +69,18 @@ public sealed class MartialCombatPlayer : ModPlayer
     public int ZunEmpowerTicks { get; private set; }
     public int ParryWindowTicks { get; private set; }
     public int ShieldTicks { get; private set; }
+    public int NamelessShield { get; private set; }
+    public int NamelessShieldTicks => namelessShieldTicks;
+    public bool NamelessShieldRegeneratesLife { get; private set; }
+    public bool HasNamelessFlow => Player.HasBuff(ModContent.BuffType<NamelessFlowBuff>());
+    public int NamelessFlowTicks
+    {
+        get
+        {
+            int index = Player.FindBuffIndex(ModContent.BuffType<NamelessFlowBuff>());
+            return index < 0 ? 0 : Player.buffTime[index];
+        }
+    }
     public int YuInvulnerabilityTicks { get; private set; }
     public int WindHasteTicks { get; private set; }
     public int DrumHasteTicks { get; private set; }
@@ -71,12 +89,14 @@ public sealed class MartialCombatPlayer : ModPlayer
     public bool DustCatchReady => HoldingDustUmbrella && DustFlightForInput is { CatchReady: true, FlightId: not 0 };
     public int DustQuickThrowTicks { get; private set; }
     internal bool HasZunSnakeMark => zunSnakeMarkTicks > 0 && IsZunSnakeMarkCurrent();
-    public bool CanUsePrimary => CanAct() && (DustCatchReady || CanStartPrimary);
+    public bool CanUsePrimary => CanAct() && (Held?.Kind is (MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
+        ? Player.GetModPlayer<YiCombatPlayer>().CanRequest(YiInput.Primary) : DustCatchReady || CanRequestPrimary);
     internal bool CanUsePrimaryFromItem => CanUsePrimary && (!HoldingDustUmbrella || nativeDustInputFlight.HasValue);
     internal bool DustQuickThrowQueued { get; private set; }
     internal DustAfterimage DeployedDustAfterimage => dustAfterimage?.Projectile.active == true ? dustAfterimage : null;
     private bool HoldingDustUmbrella => Held?.Kind == MartialWeaponKind.DustUmbrella;
-    private bool CanStartPrimary => actionTicks == 0 && pendingAction == null && (!HoldingDustUmbrella || DustFlightForInput == null);
+    private bool CanRequestPrimary => pendingAction == null && (!HoldingDustUmbrella || DustFlightForInput == null)
+        && (actionTicks == 0 || (recoveringSkill && actionTicks <= PrimaryBufferTicks));
     private MartialUmbrella DustFlightForInput => DeployedUmbrella is { Kind: MartialUmbrellaKind.Dust } flight
         && (MartialCombatMath.Authority || requestedDustCatch == 0 || flight.FlightId != requestedDustCatch) ? flight : null;
 
@@ -162,6 +182,18 @@ public sealed class MartialCombatPlayer : ModPlayer
         ZunEmpowerTicks = Math.Max(0, ZunEmpowerTicks - 1);
         ParryWindowTicks = Math.Max(0, ParryWindowTicks - 1);
         ShieldTicks = Math.Max(0, ShieldTicks - 1);
+        if (NamelessShield > 0 && --namelessShieldTicks <= 0)
+        {
+            NamelessShield = 0;
+            NamelessShieldRegeneratesLife = false;
+            namelessShieldHealTicks = 0;
+            SendState();
+        }
+        if (NamelessShield > 0 && NamelessShieldRegeneratesLife && ++namelessShieldHealTicks >= 30)
+        {
+            namelessShieldHealTicks = 0;
+            Heal(1);
+        }
         YuInvulnerabilityTicks = Math.Max(0, YuInvulnerabilityTicks - 1);
         WindHasteTicks = Math.Max(0, WindHasteTicks - 1);
         DrumHasteTicks = Math.Max(0, DrumHasteTicks - 1);
@@ -172,7 +204,9 @@ public sealed class MartialCombatPlayer : ModPlayer
         if (MartialCombatMath.Authority && actionTicks == 0 && pendingAction is PendingAction request)
         {
             pendingAction = null;
-            if (Player.selectedItem == request.Slot && Player.HeldItem.type == request.ItemType)
+            bool releasedCharge = request.Input == Action.Primary && !Player.controlUseItem
+                && Held?.Kind is (MartialWeaponKind.HongSword or MartialWeaponKind.HongSpear);
+            if (Player.selectedItem == request.Slot && Player.HeldItem.type == request.ItemType && !releasedCharge)
                 Accept(request.Input, request.Aim, request.WorldAim);
         }
     }
@@ -183,6 +217,8 @@ public sealed class MartialCombatPlayer : ModPlayer
     public override void UpdateDead()
     {
         ZunEmpowerTicks = ShieldTicks = ParryWindowTicks = WindHasteTicks = DrumHasteTicks = 0;
+        NamelessShield = namelessShieldTicks = namelessShieldHealTicks = 0;
+        NamelessShieldRegeneratesLife = false;
         YuInvulnerabilityTicks = 0;
         DustQuickThrowTicks = 0;
         DustQuickThrowQueued = false;
@@ -193,6 +229,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         DrumKnockbackReady = false;
         pendingAction = null;
         actionTicks = 0;
+        recoveringSkill = false;
         if (MartialCombatMath.Authority)
         {
             ClearZunSnakeMark();
@@ -216,6 +253,36 @@ public sealed class MartialCombatPlayer : ModPlayer
     {
         if (modifiers.PvP)
             return;
+
+            if (NamelessShield > 0)
+        {
+            modifiers.ModifyHurtInfo += (ref Player.HurtInfo info) =>
+            {
+                if (Player.whoAmI != Main.myPlayer)
+                    return;
+
+                int absorbed = Math.Min(NamelessShield, Math.Max(0, info.Damage - 1));
+                if (absorbed <= 0)
+                    return;
+
+                info.Damage -= absorbed;
+                if (MartialCombatMath.Authority)
+                    ConsumeNamelessShield(absorbed);
+                else
+                {
+                    NamelessShield -= absorbed;
+                    if (NamelessShield == 0)
+                    {
+                        namelessShieldTicks = namelessShieldHealTicks = 0;
+                        NamelessShieldRegeneratesLife = false;
+                    }
+                    ModPacket packet = Mod.GetPacket();
+                    packet.Write(NamelessShieldUsed);
+                    packet.Write((ushort)absorbed);
+                    packet.Send();
+                }
+            };
+        }
 
         byte consumed = 0;
         if (ParryWindowTicks > 0)
@@ -274,7 +341,7 @@ public sealed class MartialCombatPlayer : ModPlayer
 
     private bool IsReady(Action action) => action switch
     {
-        Action.Primary => CanStartPrimary,
+        Action.Primary => CanRequestPrimary,
         Action.Martial => MartialCooldownTicks == 0,
         Action.Special => SpecialCooldownTicks == 0,
         Action.Parry => parryCooldown == 0,
@@ -284,6 +351,17 @@ public sealed class MartialCombatPlayer : ModPlayer
 
     private bool Submit(Action action, Vector2 aim)
     {
+        if (action != Action.Parry && Held?.Kind is (MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum))
+        {
+            YiInput input = action switch
+            {
+                Action.Primary => YiInput.Primary,
+                Action.Martial => YiInput.Martial,
+                Action.Special => YiInput.Special,
+                _ => YiInput.FollowUp
+            };
+            return CanAct() && Player.GetModPlayer<YiCombatPlayer>().Submit(input, aim);
+        }
         if (!CanAct() || !IsReady(action) || !MartialCombatMath.Finite(aim))
             return false;
 
@@ -301,7 +379,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         packet.Write((byte)action);
         packet.Write((byte)Player.selectedItem);
         packet.Write(Player.HeldItem.type);
-        bool worldAim = IsBladeSpecial(action) && (ZunEmpowerTicks > 0 || actionTicks > 0);
+        bool worldAim = IsWorldTargetSpecial(action) && (HoldingDustUmbrella || ZunEmpowerTicks > 0 || actionTicks > 0);
         packet.Write(worldAim);
         packet.WriteVector2(worldAim ? Player.MountedCenter + aim : aim);
         packet.Send();
@@ -357,18 +435,20 @@ public sealed class MartialCombatPlayer : ModPlayer
     {
         if (!CanAct() || !IsReady(action) || !MartialCombatMath.Finite(aim))
             return false;
+        if (action != Action.Parry && Held.Kind is (MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum))
+            return false;
 
-        bool bladeSpecial = IsBladeSpecial(action);
-        bool aimIsWorldPoint = worldAim && bladeSpecial;
+        bool worldTargetSpecial = IsWorldTargetSpecial(action);
+        bool aimIsWorldPoint = worldAim && worldTargetSpecial;
         if (actionTicks > 0 && action != Action.Parry)
         {
             if (pendingAction != null)
                 return false;
-            Vector2 queuedAim = bladeSpecial
+            Vector2 queuedAim = worldTargetSpecial
                 ? aimIsWorldPoint ? aim : Player.MountedCenter + aim
                 : aim;
             pendingAction = new PendingAction(action, queuedAim,
-                Player.selectedItem, Player.HeldItem.type, bladeSpecial);
+                Player.selectedItem, Player.HeldItem.type, worldTargetSpecial);
             return true;
         }
 
@@ -378,7 +458,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         Vector2 facing = Vector2.UnitX * Player.direction;
         Vector2 direction = largestComponent > 1f
             ? (aimOffset / largestComponent).SafeNormalize(facing) : aimOffset.SafeNormalize(facing);
-        if (aimOffset.LengthSquared() > MaximumAimDistance * MaximumAimDistance)
+        if (!(action == Action.Special && HoldingDustUmbrella)
+            && aimOffset.LengthSquared() > MaximumAimDistance * MaximumAimDistance)
         {
             aimOffset = direction * MaximumAimDistance;
             worldTarget = Player.MountedCenter + aimOffset;
@@ -404,7 +485,10 @@ public sealed class MartialCombatPlayer : ModPlayer
             return false;
 
         if (action != Action.Parry)
+        {
             actionTicks = technique.Duration;
+            recoveringSkill = action != Action.Primary;
+        }
         if (weapon == MartialWeaponKind.DustUmbrella && action is Action.Primary or Action.Special)
         {
             returnedDustFlight = 0;
@@ -449,6 +533,7 @@ public sealed class MartialCombatPlayer : ModPlayer
             return false;
 
         actionTicks = lockTicks;
+        recoveringSkill = action != Action.Primary;
         if (weapon == MartialWeaponKind.YuFan)
         {
             if (action == Action.Martial)
@@ -532,8 +617,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         zunSnakeMarkProjectile = -1;
     }
 
-    private bool IsBladeSpecial(Action action) => action == Action.Special
-        && Held?.Kind == MartialWeaponKind.ZunBlades;
+    private bool IsWorldTargetSpecial(Action action) => action == Action.Special
+        && Held?.Kind is MartialWeaponKind.DustUmbrella or MartialWeaponKind.ZunBlades;
 
     internal void GrantShield()
     {
@@ -648,6 +733,70 @@ public sealed class MartialCombatPlayer : ModPlayer
         SendState();
     }
 
+    internal void EndHeldPrimaryAction()
+    {
+        if (!MartialCombatMath.Authority && Player.whoAmI != Main.myPlayer)
+            return;
+        if (actionTicks <= 0 || recoveringSkill)
+            return;
+
+        actionTicks = 0;
+        if (MartialCombatMath.Authority)
+            SendState();
+    }
+
+    internal void GrantNamelessShield(int amount, int duration = 300, bool regeneratesLife = false)
+    {
+        if (!MartialCombatMath.Authority || !MartialCombatMath.Available(Player) || amount <= 0)
+            return;
+
+        NamelessShield = Math.Min(ushort.MaxValue, NamelessShield + amount);
+        namelessShieldTicks = Math.Max(namelessShieldTicks, duration);
+        NamelessShieldRegeneratesLife |= regeneratesLife;
+        namelessShieldHealTicks = 0;
+        SendState();
+    }
+
+    private void ConsumeNamelessShield(int amount)
+    {
+        if (!MartialCombatMath.Authority || amount <= 0 || NamelessShield <= 0)
+            return;
+
+        NamelessShield = Math.Max(0, NamelessShield - amount);
+        if (NamelessShield == 0)
+        {
+            namelessShieldTicks = 0;
+            namelessShieldHealTicks = 0;
+            NamelessShieldRegeneratesLife = false;
+        }
+        SendState();
+    }
+
+    internal void GrantNamelessFlow(int duration = 180)
+    {
+        if (!MartialCombatMath.Authority || !MartialCombatMath.Available(Player) || duration <= 0)
+            return;
+
+        Player.AddBuff(ModContent.BuffType<NamelessFlowBuff>(), duration);
+        if (Main.netMode == NetmodeID.Server)
+            NetMessage.SendData(MessageID.PlayerBuffs, number: Player.whoAmI);
+    }
+
+    internal bool ConsumeNamelessFlow()
+    {
+        if (!MartialCombatMath.Authority)
+            return false;
+
+        int buff = Player.FindBuffIndex(ModContent.BuffType<NamelessFlowBuff>());
+        if (buff < 0)
+            return false;
+
+        Player.DelBuff(buff);
+        if (Main.netMode == NetmodeID.Server)
+            NetMessage.SendData(MessageID.PlayerBuffs, number: Player.whoAmI);
+        return true;
+    }
+
     private void ApplySafeVelocity(Vector2 desired)
     {
         if (MartialCombatMath.Finite(desired))
@@ -707,10 +856,14 @@ public sealed class MartialCombatPlayer : ModPlayer
         ModPacket packet = Mod.GetPacket();
         packet.Write(State);
         packet.Write((ushort)actionTicks);
+        packet.Write(recoveringSkill);
         packet.Write((ushort)parryCooldown);
         packet.Write((ushort)ZunEmpowerTicks);
         packet.Write((ushort)ParryWindowTicks);
         packet.Write((ushort)ShieldTicks);
+        packet.Write((ushort)NamelessShield);
+        packet.Write((ushort)namelessShieldTicks);
+        packet.Write(NamelessShieldRegeneratesLife);
         packet.Write((ushort)YuInvulnerabilityTicks);
         packet.Write((ushort)DrumHasteTicks);
         packet.Write(DrumKnockbackReady);
@@ -726,10 +879,14 @@ public sealed class MartialCombatPlayer : ModPlayer
     private void ReadState(BinaryReader reader)
     {
         actionTicks = reader.ReadUInt16();
+        recoveringSkill = reader.ReadBoolean();
         parryCooldown = reader.ReadUInt16();
         ZunEmpowerTicks = reader.ReadUInt16();
         ParryWindowTicks = reader.ReadUInt16();
         ShieldTicks = reader.ReadUInt16();
+        NamelessShield = reader.ReadUInt16();
+        namelessShieldTicks = reader.ReadUInt16();
+        NamelessShieldRegeneratesLife = reader.ReadBoolean();
         YuInvulnerabilityTicks = reader.ReadUInt16();
         DrumHasteTicks = reader.ReadUInt16();
         DrumKnockbackReady = reader.ReadBoolean();
@@ -773,6 +930,12 @@ public sealed class MartialCombatPlayer : ModPlayer
                 if (slot < 59 && flightId != 0)
                     Main.QueueMainThreadAction(() => Main.player[sender].GetModPlayer<MartialCombatPlayer>()
                         .ReceiveDustCatch(slot, itemType, flightId));
+            }
+            else if (opcode == NamelessShieldUsed)
+            {
+                int amount = reader.ReadUInt16();
+                Main.QueueMainThreadAction(() => Main.player[sender].GetModPlayer<MartialCombatPlayer>()
+                    .ConsumeNamelessShield(amount));
             }
             return;
         }
@@ -827,7 +990,7 @@ public sealed class MartialCombatPlayer : ModPlayer
             || Player.selectedItem != slot || Player.HeldItem.type != itemType)
             return;
         lastRequestTick = Main.GameUpdateCount;
-        if (worldAim && !IsBladeSpecial(action))
+        if (worldAim && !IsWorldTargetSpecial(action))
             return;
         Accept(action, aim, worldAim);
     }

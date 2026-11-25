@@ -42,11 +42,11 @@ internal static class YuLinks
         }
     }
 
-    internal static void ApplyAirborne(NPC npc) => Apply(npc, AirborneBuff, AirborneDuration);
+    internal static void ApplyAirborne(NPC npc, int duration = AirborneDuration) => Apply(npc, AirborneBuff, duration);
 
     internal static void ApplyChain(NPC npc) => Apply(npc, ChainBuff, ChainDuration);
 
-    internal static void ApplySilence(NPC npc) => Apply(npc, SilenceBuff, SilenceDuration);
+    internal static void ApplySilence(NPC npc, int duration = SilenceDuration) => Apply(npc, SilenceBuff, duration);
 
     internal static bool HasBone(NPC npc) => HasBuff(npc, BoneBuff);
 

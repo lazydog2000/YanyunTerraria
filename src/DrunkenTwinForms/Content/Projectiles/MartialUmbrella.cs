@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using DrunkenTwinForms.Common;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -20,6 +21,10 @@ public sealed class MartialUmbrella : ModProjectile
 {
     private const float DustCatchRadius = 18f;
     private const float DustPromptRadius = 138f;
+    private const float DustSpecialSpeed = 18f;
+    private const float DustSpecialRange = DustSpecialSpeed * 30;
+    private const int DustFlightFrames = 8;
+    private const int DustFlightFrameTicks = 3;
     private const int HoverDuration = 360;
     private const int LinPulseInterval = 50;
     private const float LinRadius = 155f;
@@ -31,6 +36,7 @@ public sealed class MartialUmbrella : ModProjectile
     private readonly HashSet<int> returnHits = new();
     private static uint nextDustFlightId;
     private MartialAttack attack;
+    private Vector2 dustSpecialTarget;
     private int age;
     private bool observed;
     private bool offeredCatch;
@@ -51,12 +57,7 @@ public sealed class MartialUmbrella : ModProjectile
     private bool Plantera => Tier >= DustTempering.PlanteraTier;
     internal int TemperingTier => Tier;
     private float HealRadius => Dungeon ? LinDungeonRadius : LinRadius;
-    private int DustOutboundTicks => Cast switch
-    {
-        DustUmbrellaCast.Special => 30,
-        DustUmbrellaCast.Quick => 20,
-        _ => 28
-    };
+    private int DustOutboundTicks => QuickThrow ? 20 : 28;
 
     public int EstimatedReturnTicks
     {
@@ -65,8 +66,21 @@ public sealed class MartialUmbrella : ModProjectile
             if (Kind != MartialUmbrellaKind.Dust || !Projectile.active || (uint)OwnerId >= Main.maxPlayers)
                 return 0;
 
-            int outbound = IsReturning ? 0 : Math.Max(0, DustOutboundTicks - age);
-            Vector2 turn = MartialCombatMath.KeepInWorld(Projectile.Center + Projectile.velocity * outbound);
+            Vector2 turn = Projectile.Center;
+            int outbound = 0;
+            if (!IsReturning)
+            {
+                if (Cast == DustUmbrellaCast.Special)
+                {
+                    turn = MartialCombatMath.KeepInWorld(dustSpecialTarget);
+                    outbound = (int)MathF.Ceiling(Vector2.Distance(Projectile.Center, turn) / DustSpecialSpeed);
+                }
+                else
+                {
+                    outbound = Math.Max(0, DustOutboundTicks - age);
+                    turn = MartialCombatMath.KeepInWorld(Projectile.Center + Projectile.velocity * outbound);
+                }
+            }
             Vector2 hand = DustHand(Main.player[OwnerId]);
             float distance = Vector2.Distance(turn, hand);
             int returnTicks = (int)MathF.Ceiling(Math.Max(0f, distance - DustCatchRadius) / DustReturnSpeed(distance * .45f));
@@ -75,7 +89,8 @@ public sealed class MartialUmbrella : ModProjectile
     }
 
     internal static bool Deploy(IEntitySource source, Player owner, Vector2 position, Vector2 direction,
-        MartialUmbrellaKind kind, MartialAttack attack, DustUmbrellaCast cast = DustUmbrellaCast.Basic)
+        MartialUmbrellaKind kind, MartialAttack attack, DustUmbrellaCast cast = DustUmbrellaCast.Basic,
+        Vector2 specialTarget = default)
     {
         if (!MartialCombatMath.Authority)
             return false;
@@ -84,7 +99,19 @@ public sealed class MartialUmbrella : ModProjectile
         if (kind == MartialUmbrellaKind.Dust && combat.DeployedUmbrella is { Kind: MartialUmbrellaKind.Dust })
             return false;
 
-        float speed = cast switch { DustUmbrellaCast.Special => 18f, DustUmbrellaCast.Quick => 28f, _ => 20f };
+        float speed = cast == DustUmbrellaCast.Quick ? 28f : 20f;
+        if (cast == DustUmbrellaCast.Special)
+        {
+            Vector2 offset = specialTarget - position;
+            if (offset.LengthSquared() > DustSpecialRange * DustSpecialRange)
+            {
+                float largestComponent = MathF.Max(MathF.Abs(offset.X), MathF.Abs(offset.Y));
+                offset = (offset / largestComponent).SafeNormalize(direction) * DustSpecialRange;
+                specialTarget = position + offset;
+            }
+            direction = offset.SafeNormalize(Vector2.Zero);
+            speed = DustSpecialSpeed;
+        }
         Vector2 velocity = kind == MartialUmbrellaKind.Dust ? direction * speed : Vector2.Zero;
         int index = Projectile.NewProjectile(source, position, velocity, ModContent.ProjectileType<MartialUmbrella>(),
             0, 0f, Main.myPlayer, owner.whoAmI, (attack.Tier << 4) | ((int)cast << 2) | (int)kind);
@@ -94,6 +121,7 @@ public sealed class MartialUmbrella : ModProjectile
         MartialUmbrella replaced = combat.DeployedUmbrella;
         replaced?.Projectile.Kill();
         next.attack = attack;
+        next.dustSpecialTarget = specialTarget;
         if (kind == MartialUmbrellaKind.Dust)
         {
             if (++nextDustFlightId == 0)
@@ -169,14 +197,23 @@ public sealed class MartialUmbrella : ModProjectile
     private void FlyDust(Player owner, bool authority)
     {
         Vector2 start = Projectile.Center;
-        Vector2 end = MartialCombatMath.KeepInWorld(start + Projectile.velocity);
-        if (!IsReturning && (age > DustOutboundTicks || end != start + Projectile.velocity))
+        Vector2 next = start + Projectile.velocity;
+        bool special = Cast == DustUmbrellaCast.Special;
+        if (special && !IsReturning)
+        {
+            Vector2 toTarget = dustSpecialTarget - start;
+            float distance = toTarget.Length();
+            next = distance <= DustSpecialSpeed ? dustSpecialTarget : start + toTarget * (DustSpecialSpeed / distance);
+        }
+
+        Vector2 end = MartialCombatMath.KeepInWorld(next);
+        if (!IsReturning && ((special ? start == dustSpecialTarget : age > DustOutboundTicks) || end != next))
         {
             Projectile.ai[2] = 1f;
             if (authority)
             {
                 Projectile.netUpdate = true;
-                if (Cast == DustUmbrellaCast.Special)
+                if (special)
                     DustAfterimage.Deploy(Projectile.GetSource_FromAI(), owner, start, attack, FlightId);
             }
         }
@@ -217,11 +254,13 @@ public sealed class MartialUmbrella : ModProjectile
     {
         bool returning = IsReturning;
         float width = returning && Dungeon ? 68f : 35f;
+        MartialHitPath path = MartialHitPath.Line(start, end, width);
+        path.CutTiles(passesThroughTerrain: true);
         HashSet<int> hits = returning ? returnHits : outboundHits;
         float power = Cast == DustUmbrellaCast.Special ? returning ? .78f : 1.1f : returning ? .62f : .89f;
         foreach (NPC npc in Main.ActiveNPCs)
         {
-            if (!MartialCombatMath.CanStrike(npc) || !MartialCombatMath.Along(start, end, width, npc.Hitbox))
+            if (!MartialCombatMath.CanStrike(npc) || !path.Intersects(npc.Hitbox))
                 continue;
 
             MartialSupport.StrikeOnce(owner, npc, start, attack, power, returning ? .45f : .75f, hits);
@@ -300,16 +339,20 @@ public sealed class MartialUmbrella : ModProjectile
     {
         writer.Write(age);
         writer.Write(FlightId);
+        if (Cast == DustUmbrellaCast.Special)
+            writer.WriteVector2(dustSpecialTarget);
     }
 
     public override void ReceiveExtraAI(BinaryReader reader)
     {
         int replicatedAge = reader.ReadInt32();
         uint replicatedFlight = reader.ReadUInt32();
+        Vector2 replicatedTarget = Cast == DustUmbrellaCast.Special ? reader.ReadVector2() : Vector2.Zero;
         if (!MartialCombatMath.Authority)
         {
             age = replicatedAge;
             FlightId = replicatedFlight;
+            dustSpecialTarget = replicatedTarget;
         }
     }
 
@@ -358,11 +401,13 @@ public sealed class MartialUmbrella : ModProjectile
 
     public override bool PreDraw(ref Color lightColor)
     {
-        var texture = TextureAssets.Projectile[Type].Value;
         if (Kind == MartialUmbrellaKind.Dust)
         {
+            Texture2D flightTexture = ModContent.Request<Texture2D>("DrunkenTwinForms/Assets/DustUmbrellaFlight").Value;
+            Rectangle FlightFrame(int delay) => flightTexture.Frame(1, DustFlightFrames, 0,
+                Math.Max(0, age - delay) / DustFlightFrameTicks % DustFlightFrames);
+
             Color glow = DustFlightColor;
-            float rotation = age * (IsReturning ? -.3f : .38f);
             if (QuickThrow)
             {
                 Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
@@ -371,19 +416,20 @@ public sealed class MartialUmbrella : ModProjectile
                 DustArt.Line(Projectile.Center - direction * 31f, Projectile.Center - direction * 12f,
                     Color.Lerp(DustArt.Gold, Color.White, .4f) * .38f, 1f);
             }
-            DustArt.Sprite(texture, Projectile.Center - Projectile.velocity * 1.2f, rotation + .41f, .90f, glow * .20f);
-            DustArt.Sprite(texture, Projectile.Center - Projectile.velocity * .66f, rotation + .26f, .94f, glow * .42f);
-            DustArt.Sprite(texture, Projectile.Center, rotation, 1f, Color.Lerp(lightColor, Color.White, .68f));
+            DustArt.Sprite(flightTexture, Projectile.Center - Projectile.velocity * 1.2f, 0f, .90f, glow * .20f, FlightFrame(2));
+            DustArt.Sprite(flightTexture, Projectile.Center - Projectile.velocity * .66f, 0f, .94f, glow * .42f, FlightFrame(1));
+            DustArt.Sprite(flightTexture, Projectile.Center, 0f, 1f, Color.Lerp(lightColor, Color.White, .68f), FlightFrame(0));
             if (CatchReady)
             {
                 float pulse = .5f + .5f * MathF.Sin(age * .61f);
                 DustArt.Ring(Projectile.Center, 26f + 7f * pulse, 16, glow * .92f, 2.8f, age * .15f);
             }
             else if (IsReturning && Dungeon)
-                DustArt.Ring(Projectile.Center, 33f, 14, glow * .72f, 2.5f, rotation);
+                DustArt.Ring(Projectile.Center, 33f, 14, glow * .72f, 2.5f, -age * .3f);
             return false;
         }
 
+        var texture = TextureAssets.Projectile[Type].Value;
         Color color = Kind == MartialUmbrellaKind.Lin ? MartialSupportEffect.LinColor : MartialSupportEffect.YuColor;
         float tilt = MathF.Sin(age * .1f) * .14f;
         DustArt.Sprite(texture, Projectile.Center + new Vector2(0, 3f), tilt, 1.11f, color * .44f);

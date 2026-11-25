@@ -12,9 +12,9 @@ namespace DrunkenTwinForms.Common;
 
 internal static class YuFanCombat
 {
-    internal const int FollowUpMana = 18;
-    internal const int DungeonFollowUpMana = 10;
-    internal const int PrimaryMana = 22;
+    internal const int FollowUpMana = 8;
+    internal const int DungeonFollowUpMana = 5;
+    internal const int PrimaryMana = 6;
     internal const int FollowUpRange = 360;
 
     private const int PrimaryLock = 18;
@@ -269,6 +269,9 @@ public sealed class YuFanTechnique : ModProjectile
         }
 
         Vector2 origin = SafeSpawnCenter(owner, Projectile.velocity, 42f);
+        // A single displacement can place the visual spawn past a thin wall.
+        if (!Collision.CanHitLine(owner.MountedCenter, 1, 1, origin, 1, 1))
+            origin = owner.MountedCenter;
         int gustIndex = YuFanGust.Spawn(Projectile.GetSource_FromThis(), owner, origin, Projectile.velocity, attack);
         if ((uint)gustIndex >= Main.maxProjectiles)
         {

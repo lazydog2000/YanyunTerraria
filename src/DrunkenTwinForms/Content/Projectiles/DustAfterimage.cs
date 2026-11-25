@@ -27,7 +27,7 @@ public sealed class DustAfterimage : ModProjectile
     private int age;
     private int animatedResonance;
 
-    public override string Texture => "DrunkenTwinForms/Assets/DustCanopy";
+    public override string Texture => DustArt.PaperCanopyTexture;
     public int OwnerId => (int)Projectile.ai[0];
     public int ResonanceCount { get; private set; }
     public bool HasResonated => ResonanceCount > 0;
@@ -193,7 +193,7 @@ public sealed class DustAfterimage : ModProjectile
         float fade = IsResonating ? 1f : MathHelper.Clamp((Duration - age) / 25f, 0f, 1f);
         var texture = TextureAssets.Projectile[Type].Value;
         DustArt.Sprite(texture, center + new Vector2(0f, 3f), -age * .016f, 1.06f, color * (.34f * fade));
-        DustArt.Sprite(texture, center, age * .035f, .89f, Color.Lerp(color, Color.White, .28f) * (.72f * fade));
+        DustArt.Sprite(texture, center, age * .035f, .89f, Color.Lerp(color, Color.White, .78f) * (.72f * fade));
         DustArt.Ring(center, TriggerRadius, 14, color * (.71f * fade), 1.4f, -age * .024f);
 
         if (Plantera && age < 26)

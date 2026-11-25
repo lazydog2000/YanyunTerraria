@@ -8,6 +8,14 @@
 
 `v0.4.3-combat-source` 保存六流派改版前的尘、樽战斗源码。
 
+## v0.9.0 玩家指南与安装包
+
+v0.9.0 的[玩家指南](docs/v0.9.0/weapon-player-guide.md)和[安装包归档 ZIP](packages/DrunkenTwinForms-v0.9.0.zip)记录该版玩法。 ZIP 内包含 `DrunkenTwinForms.tmod`。
+
+## v0.8.0 玩家指南与安装包
+
+v0.8.0 的[玩家指南](docs/v0.8.0/weapon-player-guide.md)和[安装包归档 ZIP](packages/DrunkenTwinForms-v0.8.0.zip)记录该版已发布内容。当前玩法请看[现行六流派玩家指南](../docs/weapon-player-guide.md)。
+
 ## v0.7.0 玩家指南与安装包
 
 v0.7.0 的[玩家指南](docs/v0.7.0/weapon-player-guide.md)和[安装包归档 ZIP](packages/DrunkenTwinForms-v0.7.0.zip)记录该版已发布内容。解压 ZIP 后可取得 `DrunkenTwinForms.tmod`。当前玩法请看[现行六流派玩家指南](../docs/weapon-player-guide.md)。

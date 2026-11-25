@@ -5,6 +5,7 @@ using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.GameInput;
+using Terraria.GameContent;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
@@ -64,14 +65,55 @@ public sealed class DrunkenHudSystem : ModSystem
 
         var combat = player.GetModPlayer<MartialCombatPlayer>();
         string keys = "Skills." + weapon.Name + ".";
-        DrawSkill(y, global::DrunkenTwinForms.DrunkenTwinForms.MartialKey, T(keys + "Martial"), combat.MartialCooldownTicks);
-
+        string martial = T(keys + "Martial");
         int opportunity = weapon.Kind is MartialWeaponKind.ZunKnuckles or MartialWeaponKind.ZunBlades ? combat.ZunEmpowerTicks : 0;
         string special = opportunity > 0
             ? T("Empowerment", T(keys + "Empowered"), Seconds(opportunity))
             : T(keys + "Special");
+        bool martialUnavailable = false;
+        bool specialUnavailable = false;
+        int martialCooldown = combat.MartialCooldownTicks;
+        int specialCooldown = combat.SpecialCooldownTicks;
+        if (weapon.Kind == MartialWeaponKind.YuUmbrella)
+        {
+            int martialMana = YuCasting.ManaCost(player, YuUmbrellaCombat.MartialMana);
+            int specialMana = YuCasting.ManaCost(player, YuUmbrellaCombat.SpecialMana);
+            martial = T("SkillRequirement", martial, T("ManaCost", martialMana));
+            special = T("SkillRequirement", special, yu.HasDeployedUmbrella ? T("UmbrellaDeployed")
+                : T("UmbrellaCost", specialMana, YuUmbrellaCombat.MinimumBlossom));
+            martialUnavailable = player.statMana < martialMana;
+            specialUnavailable = yu.HasDeployedUmbrella || player.statMana < specialMana
+                || yu.Blossom < YuUmbrellaCombat.MinimumBlossom;
+        }
+        var yi = player.GetModPlayer<YiCombatPlayer>();
+        if (weapon.Kind is MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
+        {
+            int tier = DustTempering.EffectiveTier(player.HeldItem);
+            bool drum = weapon.Kind == MartialWeaponKind.YiDrum;
+            int martialMana = YuCasting.ManaCost(player, drum ? YiCombatPlayer.DrumMartialMana(tier)
+                : YiCombatPlayer.FanMartialMana(tier));
+            int specialMana = YuCasting.ManaCost(player, drum ? YiCombatPlayer.DrumFlightMana(tier)
+                : YiCombatPlayer.FanSpecialMana);
+            martial = drum && yi.HasMartialBinding ? T("YiDetonate")
+                : T("SkillRequirement", martial, T("ManaCost", martialMana));
+            if (drum && yi.FlightTicks > 0)
+                special = T("YiFlight", Seconds(yi.FlightTicks), yi.FlightBeatsLeft);
+            else if (drum)
+                special = T("SkillRequirement", special, specialMana > 0
+                    ? T("YiRhythmMana", specialMana) : T("YiFullRhythm"));
+            else
+                special = T("SkillRequirement", special, yi.WindCharges > 0 && tier >= DustTempering.HardmodeTier
+                    ? T("YiWindCharges", yi.WindCharges) : T("ManaCost", specialMana));
+            martialCooldown = yi.MartialDelay;
+            specialCooldown = drum && yi.FlightTicks > 0 ? 0 : yi.SpecialDelay;
+            martialUnavailable = !yi.CanRequest(YiInput.Martial);
+            specialUnavailable = yi.FlightTicks == 0 && !yi.CanRequest(YiInput.Special);
+        }
+
+        DrawSkill(y, global::DrunkenTwinForms.DrunkenTwinForms.MartialKey, martial, martialCooldown,
+            unavailable: martialUnavailable);
         DrawSkill(y + 23, global::DrunkenTwinForms.DrunkenTwinForms.SpecialKey, special,
-            combat.SpecialCooldownTicks, opportunity > 0);
+            specialCooldown, empowered: opportunity > 0, unavailable: specialUnavailable);
         DrawSkill(y + 46, global::DrunkenTwinForms.DrunkenTwinForms.ParryKey, T("Parry"), combat.ParryCooldownTicks);
         int nextLine = y + 69;
         if (weapon.Kind == MartialWeaponKind.YuFan && combat.CanUseYuFollowUpAt(Main.MouseWorld))
@@ -87,9 +129,62 @@ public sealed class DrunkenHudSystem : ModSystem
             DrawLine(nextLine, T("Skill", input, action), Empowered);
             nextLine += 23;
         }
+        if (weapon.Kind is MartialWeaponKind.HongSword or MartialWeaponKind.HongSpear)
+        {
+            if (combat.NamelessShield > 0)
+            {
+                DrawLine(nextLine, T("NamelessShield", combat.NamelessShield, Seconds(combat.NamelessShieldTicks)), Empowered);
+                nextLine += 23;
+            }
+            if (combat.NamelessFlowTicks > 0)
+            {
+                DrawLine(nextLine, T("NamelessFlow", Seconds(combat.NamelessFlowTicks)), Empowered);
+                nextLine += 23;
+            }
+        }
+        if (weapon.Kind is MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
+            nextLine = DrawYi(nextLine, yi, weapon.Kind == MartialWeaponKind.YiDrum);
         if (showBlossom)
             DrawBlossom(nextLine, yu);
         return true;
+    }
+
+    private static int DrawYi(int y, YiCombatPlayer yi, bool drum)
+    {
+        if (drum)
+        {
+            DrawLine(y, T("YiRhythm", yi.Rhythm, YiCombatPlayer.MaximumRhythm), Empowered);
+            var pixel = TextureAssets.MagicPixel.Value;
+            Main.spriteBatch.Draw(pixel, new Rectangle(21, y + 19, 116, 5), new Rectangle(0, 0, 1, 1), new Color(65, 46, 38));
+            Main.spriteBatch.Draw(pixel, new Rectangle(21, y + 19, 116 * yi.Rhythm / YiCombatPlayer.MaximumRhythm, 5),
+                new Rectangle(0, 0, 1, 1), YiArt.Gold);
+            y += 30;
+            if (yi.FlightTicks > 0)
+            {
+                string input = T(PlayerInput.UsingGamepad ? "UseWeapon" : "LeftClick");
+                DrawLine(y, T("Skill", input, T("YiBeat")), yi.CanPlayFlightBeat ? Empowered : Cooling);
+                y += 23;
+            }
+        }
+        else if (yi.FlowStacks > 0)
+        {
+            DrawLine(y, T("YiFlow", yi.FlowStacks), Ready);
+            y += 23;
+        }
+
+        if (drum || yi.FlowStacks == 5)
+        {
+            string followUp = !drum ? "YiPursuit" : yi.FlightTicks > 0 ? "YiEndFlight" : yi.HasOrdinaryBeat
+                ? "YiBeat" : yi.HasFollowUpBinding ? "YiDetonate" : "YiBindMarked";
+            DrawLine(y, T("Skill", AltUseBinding(), T(followUp)), yi.CanRequest(YiInput.FollowUp) ? Empowered : Cooling);
+            y += 23;
+        }
+        if (yi.HasFlowShield || yi.YiShield > 0)
+        {
+            DrawLine(y, yi.HasFlowShield ? T("YiFlowShield") : T("YiDrumShield", yi.YiShield), Empowered);
+            y += 23;
+        }
+        return y;
     }
 
     private static void DrawBlossom(int y, YuUmbrellaPlayer yu) =>
@@ -97,11 +192,12 @@ public sealed class DrunkenHudSystem : ModSystem
 
     private static string Seconds(int ticks) => (ticks / 60d).ToString("0.0");
 
-    private static void DrawSkill(int y, ModKeybind key, string skill, int cooldown, bool empowered = false)
+    private static void DrawSkill(int y, ModKeybind key, string skill, int cooldown,
+        bool empowered = false, bool unavailable = false)
     {
         string binding = Binding(key);
         string text = cooldown > 0 ? T("Cooldown", binding, skill, Seconds(cooldown)) : T("Skill", binding, skill);
-        Color color = cooldown > 0 ? Cooling : empowered ? Empowered : Ready;
+        Color color = cooldown > 0 || unavailable ? Cooling : empowered ? Empowered : Ready;
         DrawLine(y, text, color);
     }
 

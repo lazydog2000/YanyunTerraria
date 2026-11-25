@@ -8,13 +8,16 @@ namespace DrunkenTwinForms.Common;
 
 internal static class DustArt
 {
+    internal const string PaperCanopyTexture = "DrunkenTwinForms/Assets/DustPaperCanopy";
     internal static readonly Color Jade = new(134, 224, 191);
     internal static readonly Color Gold = new(255, 209, 128);
     internal static readonly Color Violet = new(177, 130, 247);
 
-    internal static void Sprite(Texture2D texture, Vector2 world, float angle, float scale, Color color) =>
-        Main.EntitySpriteDraw(texture, world - Main.screenPosition, null, color, angle,
-            new Vector2(texture.Width, texture.Height) * .5f, scale, SpriteEffects.None);
+    internal static void Sprite(Texture2D texture, Vector2 world, float angle, float scale, Color color,
+        Rectangle? source = null) =>
+        Main.EntitySpriteDraw(texture, world - Main.screenPosition, source, color, angle,
+            new Vector2(source?.Width ?? texture.Width, source?.Height ?? texture.Height) * .5f,
+            scale, SpriteEffects.None);
 
     internal static void Line(Vector2 start, Vector2 end, Color color, float width)
     {

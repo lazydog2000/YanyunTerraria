@@ -38,5 +38,7 @@ public sealed class DrunkenTwinForms : Mod
             HeavyLandingPlayer.Receive(opcode, reader, whoAmI);
         else if (opcode == 98)
             YuUmbrellaPlayer.Receive(reader, whoAmI);
+        else if (opcode is >= 99 and <= 101)
+            YiCombatPlayer.Receive(opcode, reader, whoAmI);
     }
 }

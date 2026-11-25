@@ -32,6 +32,7 @@ public sealed class MartialTrail : ModProjectile
     public int OwnerId => (int)Projectile.ai[0];
     public int Age { get; private set; }
     public float Distance { get; private set; }
+    public int AttackCrit => attack.Crit;
     private int Tier => (int)Projectile.ai[2];
     private bool IsFalcon => Kind == MartialTrailKind.ZunFalcon;
     private bool IsTiger => Kind == MartialTrailKind.ZunTigerHead;
@@ -56,12 +57,13 @@ public sealed class MartialTrail : ModProjectile
     };
 
     internal static void Spawn(IEntitySource source, Player owner, Vector2 origin, Vector2 direction,
-        MartialTrailKind kind, MartialAttack attack, int targetId = -1)
+        MartialTrailKind kind, MartialAttack attack, int targetId = -1, float speedMultiplier = 1f)
     {
         if (!MartialCombatMath.Authority || attack.Damage <= 0)
             return;
 
-        Vector2 velocity = direction.SafeNormalize(Vector2.UnitX * owner.direction) * Speed(kind);
+        Vector2 velocity = direction.SafeNormalize(Vector2.UnitX * owner.direction)
+            * (Speed(kind) * MathHelper.Clamp(speedMultiplier, .5f, 3f));
         int detail = kind switch
         {
             MartialTrailKind.ZunFalcon => targetId + 1,
@@ -150,7 +152,7 @@ public sealed class MartialTrail : ModProjectile
             return;
         }
 
-        Vector2 desired = heading * Math.Min(left, Speed(Kind));
+        Vector2 desired = heading * Math.Min(left, Projectile.velocity.Length());
         Vector2 end = StopAtTerrain(start, desired);
         float distance = Vector2.Distance(start, end);
         Projectile.Center = end;
@@ -207,12 +209,14 @@ public sealed class MartialTrail : ModProjectile
     private bool StrikeAlong(Player owner, Vector2 start, Vector2 end, Vector2 direction)
     {
         float width = IsTiger ? 42f : IsFalcon ? 17f : 27f;
+        MartialHitPath path = MartialHitPath.Line(start, end, width);
+        path.CutTiles();
         float step = Vector2.Distance(start, end);
         bool paintedTigerImpact = false;
         bool paintedHongImpact = false;
         foreach (NPC npc in Main.ActiveNPCs)
         {
-            if (!MartialCombatMath.CanStrike(npc) || !MartialCombatMath.Along(start, end, width, npc.Hitbox))
+            if (!MartialCombatMath.CanStrike(npc) || !path.Intersects(npc.Hitbox))
                 continue;
             int root = MartialCombatMath.Root(npc).whoAmI;
             if (struck.Contains(root) || !MartialCombatMath.Visible(start, npc))
@@ -228,7 +232,8 @@ public sealed class MartialTrail : ModProjectile
                 MartialTrailKind.HongSwordWave => 1.24f,
                 _ => .97f
             };
-            float knockback = IsTiger ? 1.1f : IsFalcon ? .55f : .48f;
+            float knockback = IsTiger ? 1.1f : IsFalcon ? .55f
+                : IsHongSwordWave && attack.Hardmode ? .9f : .48f;
             if (!MartialCombatMath.Strike(owner, npc, start, attack, power, knockback))
                 continue;
 
@@ -269,7 +274,7 @@ public sealed class MartialTrail : ModProjectile
         if (IsHongSwordWave)
         {
             bool distal = Tier >= DustTempering.PlanteraTier && Distance >= MaximumDistance * .68f;
-            HongSwordWaveArt.EmitFlightParticles(Projectile.Center, direction, Age, Distance, distal);
+            HongSwordWaveArt.EmitFlightParticles(Projectile.Center, direction, Age, distal);
             return;
         }
 

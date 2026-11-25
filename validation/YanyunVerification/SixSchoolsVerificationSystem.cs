@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Content.Items;
@@ -16,7 +17,7 @@ using GameMod = DrunkenTwinForms.DrunkenTwinForms;
 
 namespace YanyunVerification;
 
-public sealed class SixSchoolsVerificationSystem : ModSystem
+public sealed partial class SixSchoolsVerificationSystem : ModSystem
 {
     private static MartialCombatPlayer Combat(Player player) => player.GetModPlayer<MartialCombatPlayer>();
 
@@ -35,13 +36,103 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
     public override void OnWorldLoad()
     {
         using var arena = new CombatArena();
+        RecoveryPrimary(arena);
+        WeaponTileCutting(arena);
+        WeaponReachBoundaries(arena);
+        FanPrimaryContact(arena);
         Lin(arena);
         Yu(arena);
         Yi(arena);
         Hong(arena);
+        NamelessPrimaryAndStatus(arena);
         SharedDefense(arena);
         UmbrellaReplacement(arena);
         Mod.Logger.Info("SIX_SCHOOLS_CHECK ALL PASSED");
+    }
+
+    private void FanPrimaryContact(CombatArena arena)
+    {
+        var failures = new List<string>();
+
+        void CheckFan<T>(float alignedDistance) where T : MartialWeapon
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                arena.Reset();
+                CombatArena.Equip<T>(arena.Player);
+                arena.Player.statMana = arena.Player.statManaMax2 = 20;
+                Vector2 pivot = arena.Player.MountedCenter - CombatArena.Origin;
+
+                NPC SmallTarget(int index, Vector2 offset)
+                {
+                    NPC npc = arena.Enemy(index, Vector2.Zero);
+                    npc.width = npc.height = 12;
+                    npc.Center = CombatArena.Origin + pivot + offset;
+                    return npc;
+                }
+
+                NPC overlapping = SmallTarget(0, new Vector2(-8f * side, 4f));
+                NPC touching = SmallTarget(1, new Vector2(15f * side, 2f));
+                NPC aligned = SmallTarget(2, new Vector2(alignedDistance * side, 0f));
+                NPC behind = SmallTarget(3, new Vector2(-46f * side, 0f));
+                arena.Aim(new Vector2(100f * side, 0f));
+                arena.UseItem();
+                if (arena.WaitFor(() => overlapping.life < CombatArena.EnemyLife
+                    && touching.life < CombatArena.EnemyLife, 18) < 0)
+                    failures.Add($"{typeof(T).Name} side {side}: overlap damage {CombatArena.EnemyLife - overlapping.life}, contact damage {CombatArena.EnemyLife - touching.life}");
+
+                int overlapLife = overlapping.life;
+                int touchingLife = touching.life;
+                Require(arena.WaitFor(() => aligned.life < CombatArena.EnemyLife, 24) >= 0,
+                    $"{typeof(T).Name} still hits along its original range");
+                int alignedLife = aligned.life;
+                arena.Tick(24);
+                Require(behind.life == CombatArena.EnemyLife,
+                    $"{typeof(T).Name} leaves an enemy behind the swing unharmed");
+                Require(overlapping.life == overlapLife && touching.life == touchingLife && aligned.life == alignedLife,
+                    $"{typeof(T).Name} deals at most one hit per target per swing");
+                if (typeof(T) == typeof(YuFan) && overlapLife < CombatArena.EnemyLife && touchingLife < CombatArena.EnemyLife)
+                    Require(HasBone(overlapping) && HasBone(touching) && arena.Player.statMana == 14,
+                        "the Yu fan's contact hits apply Bone and cost mana once per cast");
+            }
+        }
+
+        int originalOwner = Main.myPlayer;
+        try
+        {
+            // Resolve native item input with the same projectile owner on each engine tick.
+            Main.myPlayer = arena.Player.whoAmI;
+            CheckFan<LinFan>(65f);
+            CheckFan<YuFan>(185f);
+
+            arena.Reset();
+            CombatArena.Equip<YuFan>(arena.Player);
+            arena.Player.statMana = arena.Player.statManaMax2 = 20;
+            arena.Player.Center -= Vector2.UnitX * 11f;
+            CombatArena.Wall((int)(CombatArena.Origin.X / 16f), active: true);
+            NPC wallContact = arena.Enemy(0, Vector2.Zero);
+            wallContact.width = wallContact.height = 10;
+            wallContact.Center = arena.Player.MountedCenter + Vector2.UnitX * 5f;
+            NPC throughWall = arena.Enemy(1, new Vector2(40f, 0f));
+            arena.Aim(Vector2.UnitX * 100f);
+            arena.UseItem();
+            Require(arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), 18) >= 0
+                && arena.Attacks<YuFanGust>().Single().Projectile.Center.X < CombatArena.Origin.X,
+                "Yu fan's launch position stays on the caster's side of a one-tile wall");
+            Require(arena.WaitFor(() => wallContact.life < CombatArena.EnemyLife && HasBone(wallContact), 18) >= 0,
+                "Yu fan's launch contact hits an enemy on the caster's side even when the wall stops the gust");
+            arena.Tick(40);
+            Require(throughWall.life == CombatArena.EnemyLife && !HasBone(throughWall),
+                "Yu fan's first sweep cannot hit or mark enemies across a solid wall");
+        }
+        finally
+        {
+            Main.myPlayer = originalOwner;
+        }
+        Require(failures.Count == 0, "three fans hit overlapping and touching targets on both sides: "
+            + string.Join(" / ", failures));
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK fan contact on both sides, one hit per target, and Yu fan launch contact, mana, Bone and wall collision");
+        arena.Reset();
     }
 
     private void Lin(CombatArena arena)
@@ -137,6 +228,7 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
     {
         arena.Reset();
         arena.Player.statMana = arena.Player.statManaMax2 = 200;
+        LogVanillaMagicWeaponReference();
         CombatArena.Equip<YuFan>(arena.Player);
         int floorY = (int)(CombatArena.Origin.Y / 16f) + 2;
         int tileX = (int)(CombatArena.Origin.X / 16f);
@@ -154,7 +246,7 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
         Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Yu fan's charged left click starts");
         Require(arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), 18) == 12,
             "the fan gust releases after its short charge");
-        Require(arena.Player.statMana == mana - 22,
+        Require(arena.Player.statMana == mana - 6,
             "the charged shot consumes mana once, when it releases");
         Require(arena.WaitFor(() => near.life < CombatArena.EnemyLife && HasBone(near)
             && far.life < CombatArena.EnemyLife && HasBone(far), 22) >= 0,
@@ -281,20 +373,21 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
         arena.Player.statMana = 200;
         CombatArena.Equip<YiFan>(arena.Ally);
         CombatArena.Equip<YuFan>(arena.Player);
-        NPC lifted = arena.Enemy(0, new Vector2(100, 0));
-        Require(Combat(arena.Ally).TryUseMartial(CombatArena.Right),
-            "a teammate can lift an enemy with Yu fan's follow-up setup");
-        Require(arena.WaitFor(() => HasAirborne(lifted), 24) >= 0 && lifted.velocity.Y < 0f,
-            "the ally's Yi fan X really lifts and marks the enemy");
+        NPC lifted = arena.Enemy(0, new Vector2(160, 0));
+        Require(Combat(arena.Ally).TryUsePrimary(CombatArena.Right),
+            "an allied Yi fan can start a lift for Yu fan's follow-up");
+        Require(arena.WaitFor(() => HasAirborne(lifted), 34) >= 0 && lifted.velocity.Y < 0f,
+            "the ally's Yi fan rush lifts and marks the enemy");
         Vector2 start = arena.Player.Center;
         int followStartMana = arena.Player.statMana;
-        Require(arena.Combat.TryUseYuFollowUp(new Vector2(100, 0)),
+        int liftedLife = lifted.life;
+        Require(arena.Combat.TryUseYuFollowUp(new Vector2(160, 0)),
             "Yu fan follows up on a teammate's airborne mark");
-        Require(arena.WaitFor(() => lifted.life < CombatArena.EnemyLife, 32) >= 0
+        Require(arena.WaitFor(() => lifted.life < liftedLife && arena.Combat.YuInvulnerabilityTicks > 0, 32) >= 0
             && Vector2.DistanceSquared(start, arena.Player.Center) > 0f
             && arena.Combat.YuInvulnerabilityTicks > 0,
             "the follow-up pursues, deals ballistic damage and grants brief invulnerability");
-        Require(arena.Player.statMana == followStartMana - 18,
+        Require(arena.Player.statMana == followStartMana - 8,
             "the ordinary follow-up spends its displayed mana cost");
 
         arena.Reset(6);
@@ -324,8 +417,116 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
         Require(arena.WaitFor(() => arena.Player.statMana > 100, 18) >= 0
             && arena.Combat.YuInvulnerabilityTicks > 0, "Plantera X restores mana and grants brief invulnerability");
 
+        YuStarterManaProgression(arena);
+
         YuUmbrella(arena);
         Mod.Logger.Info("SIX_SCHOOLS_CHECK Yu mana, ballistic tags, wind wall filtering, three-way X, dash, allied follow-up, and Plantera cap");
+    }
+
+    private void YuStarterManaProgression(CombatArena arena)
+    {
+        const int minimumBlossom = 30;
+        foreach (Player player in new[] { arena.Player, arena.Ally, arena.Outsider })
+            foreach (Item item in player.inventory)
+                item.TurnToAir();
+
+        arena.Reset();
+        arena.Player.statManaMax2 = arena.Player.statMana = 20;
+        CombatArena.Equip<YuUmbrella>(arena.Player);
+        CombatArena.PutWeapon<YuFan>(arena.Player, slot: 1);
+        NPC target = arena.Enemy(0, new Vector2(155, 0));
+        YuUmbrellaPlayer state = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
+
+        Require(arena.Player.statManaMax2 == 20 && arena.Combat.TryUsePrimary(CombatArena.Right)
+            && arena.Player.statMana == 16 && YuUmbrellaAttacks(arena, 0).Any(),
+            "a fresh 20-mana character starts the Yu umbrella's 4-mana primary");
+        Require(arena.WaitFor(() => target.life < CombatArena.EnemyLife && state.Blossom > 0, 48) >= 0,
+            "the starter primary hits a real target and earns blossom");
+        Require(arena.WaitFor(() => arena.Combat.CanUsePrimary, 20) >= 0
+            && arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.Player.statMana == 6,
+            "the starter character can use Yu umbrella X for 10 more mana");
+        Require(arena.WaitFor(() => HasChain(target) && state.Blossom >= minimumBlossom, 36) >= 0,
+            "the real X hit marks its target and earns enough blossom to deploy");
+        int blossomsBeforeDeployment = state.Blossom;
+        Require(arena.WaitFor(() => arena.Combat.CanUsePrimary, 20) >= 0
+            && arena.Combat.TryUseSpecial(CombatArena.Right)
+            && arena.Player.statMana == 0 && state.HasDeployedUmbrella
+            && state.Blossom == blossomsBeforeDeployment
+            && arena.Player.selectedItem == 1,
+            "a 20-mana starter can spend its final 6 mana on C, retain its blossom, and switch to the carried fan");
+
+        arena.Reset();
+        arena.Player.statManaMax2 = arena.Player.statMana = 20;
+        CombatArena.Equip<YuUmbrella>(arena.Player);
+        YuUmbrellaPlayer thresholdState = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
+        NPC hoverTarget = arena.Enemy(0, new Vector2(140, 0));
+        SetBlossomForVerification(thresholdState, 29);
+        Require(!arena.Combat.TryUseSpecial(CombatArena.Right) && arena.Player.statMana == 20,
+            "Yu umbrella C rejects 29 blossom without consuming mana");
+        SetBlossomForVerification(thresholdState, minimumBlossom);
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right)
+            && arena.Player.statMana == 14 && thresholdState.Blossom == minimumBlossom
+            && thresholdState.HasDeployedUmbrella,
+            "exactly 30 blossom starts C, preserves the resource at deployment, and spends 6 mana");
+        Require(arena.WaitFor(() => hoverTarget.life < CombatArena.EnemyLife, 59) >= 0
+            && thresholdState.HasDeployedUmbrella,
+            "a minimum-resource umbrella survives long enough for its first bolt to hit");
+        Require(arena.WaitFor(() => !thresholdState.HasDeployedUmbrella, 20) >= 0
+            && thresholdState.Blossom == 0 && arena.Player.selectedItem == 0,
+            "a minimum-resource umbrella returns to hand when its blossom runs out");
+
+        arena.Reset();
+        arena.Player.statManaMax2 = arena.Player.statMana = 20;
+        CombatArena.Equip<YuFan>(arena.Player);
+        NPC fanTarget = arena.Enemy(0, new Vector2(115, 0));
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right)
+            && arena.WaitFor(() => fanTarget.life < CombatArena.EnemyLife && HasBone(fanTarget), 30) >= 0
+            && arena.Player.statMana == 14,
+            "a fresh 20-mana character casts and hits a real target with the 6-mana Yu fan gust");
+        int lifeBeforeFollowUp = fanTarget.life;
+        Require(arena.WaitFor(() => arena.Combat.CanUsePrimary, 20) >= 0
+            && arena.Combat.TryUseYuFollowUp(new Vector2(115, 0))
+            && arena.Player.statMana == 6
+            && arena.WaitFor(() => fanTarget.life < lifeBeforeFollowUp, 32) >= 0,
+            "the 8-mana starter follow-up strikes the marked enemy, leaving 6 mana");
+
+        arena.Reset(2);
+        arena.Player.statManaMax2 = arena.Player.statMana = 20;
+        CombatArena.Equip<YuFan>(arena.Player, tier: 2);
+        NPC dungeonTarget = arena.Enemy(0, new Vector2(92, 0));
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right)
+            && arena.WaitFor(() => dungeonTarget.life < CombatArena.EnemyLife && HasBone(dungeonTarget), 24) >= 0
+            && arena.Player.statMana == 14,
+            "the Dungeon Yu fan gust retains its 6-mana cost");
+        Require(arena.WaitFor(() => arena.Combat.CanUsePrimary, 20) >= 0
+            && arena.Combat.TryUseYuFollowUp(new Vector2(92, 0)) && arena.Player.statMana == 9,
+            "the Dungeon follow-up spends 5 mana after the 6-mana primary");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yu 20-mana starter chains, real hit-earned blossom, and first umbrella attack at the 30-blossom threshold");
+    }
+
+    private static void SetBlossomForVerification(YuUmbrellaPlayer state, int value)
+    {
+        FieldInfo field = typeof(YuUmbrellaPlayer).GetField("blossom", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("Could not locate the Yu umbrella blossom state for verification.");
+        field.SetValue(state, value);
+    }
+
+    private void LogVanillaMagicWeaponReference()
+    {
+        (string Name, int Type)[] weapons =
+        {
+            ("Wand of Sparking", ItemID.WandofSparking),
+            ("Amethyst Staff", ItemID.AmethystStaff),
+            ("Thunder Zapper", ItemID.ThunderStaff),
+            ("Vilethorn", ItemID.Vilethorn)
+        };
+        foreach ((string name, int type) in weapons)
+        {
+            var item = new Item();
+            item.SetDefaults(type);
+            Mod.Logger.Info($"VANILLA_MAGIC_REFERENCE {name}: damage={item.damage}, mana={item.mana}, useTime={item.useTime}");
+        }
     }
 
     private static bool HasBone(NPC npc) => npc.HasBuff(ModContent.BuffType<YuBoneBuff>());
@@ -384,12 +585,12 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
 
         arena.Reset();
         ClearInventory();
-        arena.Player.statMana = 200;
+        arena.Player.statManaMax2 = arena.Player.statMana = 200;
         CombatArena.Equip<YuUmbrella>(arena.Player);
         NPC missed = arena.Enemy(0, new Vector2(130, -130));
         int mana = arena.Player.statMana;
         Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Yu umbrella's charged left click starts");
-        Require(arena.Player.statMana == mana - 8 && YuUmbrellaAttacks(arena, 0).Any(),
+        Require(arena.Player.statMana == mana - 4 && YuUmbrellaAttacks(arena, 0).Any(),
             "left click consumes mana and begins its visible charge");
         Require(arena.WaitFor(() => arena.Player.velocity.Y < 0f && YuUmbrellaAttacks(arena, 1).Any(), 16) >= 0,
             "the full charge launches its fast volley as the player jumps");
@@ -423,7 +624,7 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
             if (tier >= DustTempering.PlanteraTier)
                 Require(YuUmbrellaAttacks(arena, 2).Count() == 3,
                     "Plantera Yu umbrella X emits three tracking cannonballs before impact");
-            Require(arena.Player.statMana == manaBefore - 24
+            Require(arena.Player.statMana == manaBefore - 10
                 && arena.WaitFor(() => targets.All(HasChain), 36) >= 0,
                 "X's cannon blasts its target area and applies chain at tier " + tier);
             Require(arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom == 120,
@@ -460,10 +661,10 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
         Require(state.Blossom == 120, "cannon fills 120 of the 300 point blossom resource");
         mana = arena.Player.statMana;
         Require(arena.Combat.TryUseSpecial(CombatArena.Right)
-            && arena.Player.statMana == mana - 14
+            && arena.Player.statMana == mana - 6
             && arena.WaitFor(() => state.HasDeployedUmbrella, 3) >= 0,
-            "C spends mana and 35 blossom to deploy the hovering umbrella");
-        Require(state.Blossom == 85 && arena.Combat.DeployedUmbrella?.Kind == MartialUmbrellaKind.Yu
+            "C spends mana and deploys the hovering umbrella when enough blossom is available");
+        Require(state.Blossom == 120 && arena.Combat.DeployedUmbrella?.Kind == MartialUmbrellaKind.Yu
             && arena.Player.selectedItem == 1 && !state.UsingBorrowedShortsword,
             "the deployed umbrella shares the slot and automatically selects the carried fan");
         arena.Tick(15);
@@ -556,7 +757,7 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
         state = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
         Require(state.Blossom == 120 && arena.Combat.TryUseSpecial(CombatArena.Right)
             && WaitUmbrella(arena, MartialUmbrellaKind.Yu),
-            "Plantera spends cannon-earned blossom to deploy the real hovering umbrella");
+            "Plantera deploys the real hovering umbrella without an upfront blossom cost");
         arena.Tick(15);
         arena.Player.statLife = 350;
         arena.Player.statMana = 0;
@@ -572,53 +773,200 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
     {
         arena.Reset();
         CombatArena.Equip<YiFan>(arena.Player);
-        Require(arena.Combat.TryUseMartial(CombatArena.Right) && arena.WaitFor(() => arena.Player.velocity.Y < -5f, 25) >= 0,
-            "Yi fan X lifts its player");
+        var yi = arena.Player.GetModPlayer<YiCombatPlayer>();
+        var ally = arena.Ally.GetModPlayer<YiCombatPlayer>();
+        NPC chargeTarget = arena.Enemy(0, new Vector2(144f, 0f));
+        arena.Aim(CombatArena.Right * 144f);
+        arena.UseItem();
+        Require(arena.WaitFor(() => chargeTarget.life < CombatArena.EnemyLife, 33) >= 0
+            && yi.ImmuneTo(default, 0, true), "native Yi fan primary charges, hits and opens an immune rush");
+        int rushLife = chargeTarget.life;
+        arena.Tick(14);
+        Require(chargeTarget.life < rushLife && HasAirborne(chargeTarget), "Yi fan rush hits twice and deals Airborne");
 
-        int LaneReach(int tier, int targetDistance)
-        {
-            arena.Reset(tier);
-            CombatArena.Equip<YiFan>(arena.Player, tier: tier);
-            arena.Ally.Center = CombatArena.Origin + new Vector2(targetDistance, 0);
-            Require(arena.Combat.TryUseSpecial(CombatArena.Right), "Yi fan C starts a wind lane");
-            arena.Tick(35);
-            Require(Combat(arena.Outsider).WindHasteTicks == 0, "another team cannot gain wind-lane haste");
-            int duration = Combat(arena.Ally).WindHasteTicks;
-            if (duration > 0)
-            {
-                arena.Ally.maxRunSpeed = arena.Ally.accRunSpeed = 4f;
-                arena.Ally.runAcceleration = 1f;
-                Combat(arena.Ally).PostUpdateRunSpeeds();
-                Require(arena.Ally.maxRunSpeed > 4f && arena.Ally.runAcceleration > 1f, "the wind lane modifies actual run speeds");
-            }
-            arena.Ally.Center += new Vector2(0, 200);
-            arena.Tick(24);
-            return Combat(arena.Ally).WindHasteTicks;
-        }
-
-        Require(LaneReach(0, 500) == 0 && LaneReach(2, 500) == 0 && LaneReach(6, 500) > 45,
-            "Plantera's stronger wind continues after leaving the extended lane");
-        arena.Reset(2);
-        CombatArena.Equip<YiFan>(arena.Player, tier: 2);
-        arena.Ally.Center = CombatArena.Origin + new Vector2(500, 0);
-        Require(arena.Combat.TryUseSpecial(CombatArena.Right)
-            && arena.WaitFor(() => Combat(arena.Ally).WindHasteTicks > 0, 28) >= 0, "Dungeon extends the wind lane's reach");
+        arena.Reset(3);
+        CombatArena.Equip<YiFan>(arena.Player, tier: 3);
+        NPC[] inked = Enumerable.Range(0, 6).Select(i => arena.Enemy(i, new Vector2(81 + 24 * i, 0))).ToArray();
+        NPC outside = arena.Enemy(6, new Vector2(440f, 300f));
+        arena.Player.hostile = arena.Outsider.hostile = true;
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && arena.Player.statMana == 190
+            && arena.Player.velocity.X < 0 && yi.ImmuneTo(default, 0, true), "Yi fan C spends mana, retreats and grants Dungeon immunity");
+        arena.Tick(48);
+        Require(inked.All(npc => npc.HasBuff(ModContent.BuffType<YiInkBuff>()))
+            && !outside.HasBuff(ModContent.BuffType<YiInkBuff>())
+            && arena.Ally.HasBuff(ModContent.BuffType<YiFavorBuff>()) && !arena.Outsider.HasBuff(ModContent.BuffType<YiFavorBuff>()),
+            "three gusts mark targets and only buff the caster and eligible teammates");
+        Require(arena.Outsider.HasBuff(ModContent.BuffType<YiInkBuff>()) && !arena.Ally.HasBuff(ModContent.BuffType<YiInkBuff>()),
+            "opposing players can receive Ink only with PvP enabled on both sides");
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Yi fan X opens its wind field");
+        arena.Tick(25);
+        Require(arena.Attacks<YiField>().Count(field => !field.Drum) == 1
+            && yi.FlowStacks == 5 && ally.FlowStacks == 5 && ally.HasFlowShield,
+            "one field grants full Flow and a Hardmode shield to Favored allies");
+        Vector2 origin = arena.Player.position;
+        Require(YiAlternate(arena, CombatArena.Right) && yi.FlowStacks == 0, "native Yi fan alternate use spends five Flow");
+        arena.Tick(38);
+        Require(arena.Player.position == origin && inked.Count(HasAirborne) == 5,
+            "Yi pursuit affects at most five marked targets, then returns to its origin");
+        arena.Tick(630);
+        Require(yi.WindCharges == 3, "Hardmode C saves up to three charges");
+        arena.Player.statMana = 0;
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && yi.WindCharges == 2 && arena.Player.statMana == 0,
+            "a stored gust works with no mana");
 
         arena.Reset(6);
+        CombatArena.Equip<YiFan>(arena.Player, tier: 6);
+        arena.Player.statLife = 200;
+        NPC healedOnHit = arena.Enemy(0, new Vector2(156, 0));
+        arena.Aim(CombatArena.Right * 150f);
+        arena.UseItem(releaseAfter: false);
+        arena.Tick(20);
+        Require(arena.Player.statMana < 199 && yi.ImmuneTo(default, 0, true),
+            "Plantera fan continuously spends mana and is immune while charging");
+        arena.ReleasePrimary();
+        Require(arena.WaitFor(() => healedOnHit.life < CombatArena.EnemyLife && arena.Player.statLife > 200, 24) >= 0,
+            "Plantera fan rush heals on impact");
+        arena.Tick(16);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Plantera fan X opens after the rush");
+        arena.Tick(17);
+        Require(healedOnHit.HasBuff(ModContent.BuffType<YiWindburnBuff>())
+            && yi.ImmuneTo(default, 0, true), "Plantera wind field grants entry immunity and applies damage over time");
+
+        VerifyYiDrum(arena, yi, ally);
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yi fan charge, two-part rush, Airborne, gust, Ink, Favor, Flow, shield, capped pursuit, stored mana-free gust and Plantera upgrades");
+    }
+
+    private void VerifyYiDrum(CombatArena arena, YiCombatPlayer yi, YiCombatPlayer ally)
+    {
+        arena.Reset(6);
         CombatArena.Equip<YiDrum>(arena.Player, tier: 6);
-        NPC ordinary = arena.Enemy(0, new Vector2(80, 0));
-        NPC boss = arena.Enemy(1, new Vector2(0, -112), NPCID.KingSlime);
-        Require(arena.Combat.TryUseMartial(CombatArena.Right) && arena.WaitFor(() => ordinary.velocity.X > 0f, 24) >= 0
-            && boss.velocity == Vector2.Zero, "Yi drum pushes normal enemies and excludes bosses");
-        arena.Tick(30);
-        arena.Ally.Center = CombatArena.Origin + new Vector2(335, 0);
-        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && arena.WaitFor(() => Combat(arena.Ally).DrumHasteTicks > 0, 26) >= 0
-            && Combat(arena.Outsider).DrumHasteTicks == 0, "the forged drum helps farther teammates and excludes outsiders");
-        var first = IncomingHit(arena.Ally);
-        var second = IncomingHit(arena.Ally);
-        Require(first.Damage == 100f && first.Knockback < .5f && second.Knockback == 1f
-            && Combat(arena.Ally).DrumHasteTicks > 0, "Plantera reduces first-hit knockback without ending the haste");
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yi lift, extended team lane with linger, normal-enemy drum push and one-hit guard");
+        NPC[] enemies = Enumerable.Range(0, 5).Select(i => arena.Enemy(i, new Vector2(52f + 9f * i, -26f + i * 13f))).ToArray();
+        NPC boss = arena.Enemy(5, new Vector2(-100f, 0), NPCID.KingSlime);
+        Require(!arena.Combat.TryUseSpecial(CombatArena.Right), "flight requires full Rhythm");
+        arena.Aim(CombatArena.Right * 150f);
+        arena.UseItem();
+        arena.Tick(42);
+        Require(yi.HasOrdinaryBeat && enemies[2].HasBuff(ModContent.BuffType<YuSilenceBuff>())
+            && Vector2.Distance(enemies[2].Center, arena.Player.Center) < 45f, "three tap lashes end in a silencing pull");
+        Require(YiAlternate(arena, CombatArena.Right) && yi.Rhythm == 40 && HasAirborne(enemies[2])
+            && yi.ImmuneTo(default, 0, true), "ordinary beat lifts, grants immunity and caps Rhythm at 40");
+        arena.Tick(20);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right) && yi.HasMartialBinding
+            && enemies[2].HasBuff(ModContent.BuffType<YiRibbonBuff>()) && !boss.HasBuff(ModContent.BuffType<YiRibbonBuff>()),
+            "drum X roots and silences ordinary enemies while leaving bosses mobile");
+        int mana = arena.Player.statMana;
+        arena.Tick(17);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right) && !yi.HasMartialBinding
+            && yi.Rhythm == 100 && arena.Player.statMana == mana && !enemies[2].HasBuff(ModContent.BuffType<YiRibbonBuff>()),
+            "drum X recast releases ribbons and detonates markers with a 60-point cap");
+        arena.Tick(18);
+
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && yi.FlightBeatsLeft == 5 && ally.YiShield == 200
+            && arena.Outsider.GetModPlayer<YiCombatPlayer>().YiShield == 0,
+            "Plantera opens five beats and only shields nearby teammates");
+        arena.Player.controlUp = true;
+        arena.Tick(2, simulatePlayerMovement: true);
+        Require(arena.Player.velocity.Y < -7f && yi.ImmuneTo(default, 0, true), "flight moves upward and is immune at Plantera tier");
+        arena.Player.controlUp = false;
+        arena.Tick(1, simulatePlayerMovement: true);
+        Require(arena.Player.velocity == Vector2.Zero, "flight hovers when no direction is held");
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right) && yi.FlightBeatsLeft == 4
+            && arena.Attacks<YiField>().Any(field => field.Drum), "a flight beat leaves a golden field");
+        arena.Player.statLife = 200;
+        int priorLife = arena.Player.statLife;
+        arena.Tick(28);
+        Require(arena.Ally.HasBuff(ModContent.BuffType<YiSongBuff>())
+            && !arena.Outsider.HasBuff(ModContent.BuffType<YiSongBuff>()) && arena.Player.statLife > priorLife,
+            "the drum field buffs allies and its Plantera explosions trigger lifesteal for its caster");
+        Require(YiAlternate(arena, CombatArena.Right) && yi.Rhythm == 60 && yi.FlightTicks == 0,
+            "alternate use cancels the flight with sixty Rhythm retained");
+        arena.Tick(25);
+
+        Require(YiAlternate(arena, CombatArena.Right) && yi.HasFollowUpBinding,
+            "the special alternate binds previously Airborne targets");
+        arena.Tick(17);
+        Require(YiAlternate(arena, CombatArena.Right) && yi.Rhythm == 90,
+            "special alternate detonation awards at most thirty Rhythm");
+        arena.Tick(18);
+        arena.Aim(CombatArena.Right * 150f);
+        arena.UseItem(releaseAfter: false);
+        arena.Tick(24, simulatePlayerMovement: true);
+        var braced = IncomingHit(arena.Player);
+        Require(arena.Player.velocity.X > 0 && braced.Damage < 100f && braced.Knockback == 0f,
+            "charged lash advances with reduction and knockback protection");
+        arena.ReleasePrimary();
+        arena.Tick(2);
+        Require(YiAlternate(arena, CombatArena.Right) && yi.Rhythm == 100, "charged lash also arms the ordinary beat");
+        arena.Tick(20);
+        arena.Player.statMana = 200;
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right), "second flight starts at full Rhythm");
+        arena.Tick(1199);
+        Require(yi.FlightTicks == 1 && !arena.Attacks<YiField>().Any(field => field.Drum),
+            "idle flight waits for the full twenty-second limit");
+        arena.Tick();
+        Require(yi.FlightTicks == 0 && yi.Rhythm == 0 && arena.Attacks<YiField>().Count(field => field.Drum) == 1,
+            "timeout with zero manual beats produces exactly one automatic final beat");
+
+        arena.Reset(3);
+        CombatArena.Equip<YiDrum>(arena.Player, tier: 3);
+        for (int i = 0; i < 4; i++)
+            arena.Enemy(i, new Vector2(50f + 10f * i, 0f));
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Hardmode drum starts its tap sequence");
+        arena.Tick(42);
+        Require(YiAlternate(arena, CombatArena.Right) && yi.Rhythm == 40, "Hardmode ordinary beat earns Rhythm");
+        arena.Tick(20);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Hardmode martial bind starts");
+        arena.Tick(17);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right) && yi.Rhythm == 100, "Hardmode ignition fills Rhythm");
+        arena.Tick(18);
+        arena.Ally.statLife = 250;
+        arena.Ally.AddBuff(ModContent.BuffType<YiInkBuff>(), 700);
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && yi.FlightBeatsLeft == 3 && ally.YiShield == 250,
+            "Hardmode flight starts with three beats and an Inked ally receives current life as shield");
+        for (int i = 0; i < 4; i++)
+            Main.npc[i].active = false;
+        int previousOwner = Main.myPlayer;
+        try
+        {
+            Main.myPlayer = arena.Player.whoAmI;
+            for (int remaining = 2; remaining >= 0; remaining--)
+            {
+                arena.Aim(CombatArena.Right * 150f);
+                arena.UseItem();
+                Require(yi.FlightBeatsLeft == remaining, "one native left click spends one airborne beat");
+                arena.Tick(28);
+            }
+            Require(yi.FlightTicks == 0 && yi.Rhythm == 0 && arena.Attacks<YiField>().Count(field => field.Drum) == 3,
+                "three manual beats land and end a Hardmode flight");
+        }
+        finally
+        {
+            Main.myPlayer = previousOwner;
+        }
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yi drum tap and charge, ground- and mid-flight beats, team shielding, root and silence, two detonation caps, flight hover, stop and timeout");
+    }
+
+    private static bool YiAlternate(CombatArena arena, Vector2 aim)
+    {
+        int previousOwner = Main.myPlayer;
+        try
+        {
+            Player player = arena.Player;
+            Main.myPlayer = player.whoAmI;
+            var weapon = (MartialWeapon)player.HeldItem.ModItem;
+            if (!weapon.AltFunctionUse(player))
+                return false;
+            player.altFunctionUse = 2;
+            if (!weapon.CanUseItem(player))
+                return false;
+            weapon.Shoot(player, null, player.Center, aim, 0, 0, 0f);
+            return true;
+        }
+        finally
+        {
+            arena.Player.altFunctionUse = 0;
+            Main.myPlayer = previousOwner;
+        }
     }
 
     private void Hong(CombatArena arena)
@@ -626,8 +974,8 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
         arena.Reset();
         CombatArena.Equip<HongSword>(arena.Player);
         NPC raised = arena.Enemy(0, new Vector2(45, -27));
-        Require(arena.Combat.TryUseMartial(CombatArena.Right) && arena.WaitFor(() => raised.life < CombatArena.EnemyLife, 26) >= 0,
-            "Hong sword X strikes diagonally upward");
+        Require(arena.Combat.TryUseMartial(CombatArena.Right) && arena.WaitFor(() => raised.life < CombatArena.EnemyLife, 36) >= 0,
+            "Hong sword X connects during its dash and three-cut follow-up");
 
         int CheckWaveHit(NPC target, string label)
         {
@@ -774,36 +1122,311 @@ public sealed class SixSchoolsVerificationSystem : ModSystem
 
         Require(PlanteraWaveDamage(450) > PlanteraWaveDamage(140), "the Plantera wave deals more damage at the far end");
 
-        float SpearRetreat(int tier)
+        float SpearDash(int tier)
         {
             arena.Reset(tier);
             CombatArena.Equip<HongSpear>(arena.Player, tier: tier);
             NPC enemy = arena.Enemy(0, new Vector2(92, 0));
-            Require(arena.Combat.TryUseSpecial(CombatArena.Right), "Hong spear C starts its retreating sweep");
+            Require(arena.Combat.TryUseSpecial(CombatArena.Right), "Hong spear C starts its aimed dash");
             float movement = 0f;
-            for (int i = 0; i < 23; i++)
+            for (int i = 0; i < 20; i++)
             {
                 arena.Tick();
-                movement += Math.Max(0f, -arena.Player.velocity.X);
+                movement += Math.Max(0f, arena.Player.velocity.X);
             }
-            Require(enemy.life < CombatArena.EnemyLife && enemy.velocity.X > 0f,
-                "Hong spear C sweeps and pushes a normal enemy");
+            Require(enemy.life < CombatArena.EnemyLife
+                && enemy.GetGlobalNPC<NamelessCombatGlobalNPC>().SnareTicks > 0,
+                "Hong spear C damages and slows a struck normal enemy");
             return movement;
         }
 
-        Require(SpearRetreat(2) > SpearRetreat(0), "Dungeon forging extends the retreating spear movement");
+        Require(SpearDash(0) > 0f && SpearDash(2) > 0f, "Hong spear C dashes forward at base and Dungeon tiers");
 
         arena.Reset(6);
         CombatArena.Equip<HongSpear>(arena.Player, tier: 6);
         NPC spearTarget = arena.Enemy(0, new Vector2(108, 0));
         Require(arena.Combat.TryUseMartial(CombatArena.Right) && arena.WaitFor(() => spearTarget.life < CombatArena.EnemyLife, 25) >= 0,
-            "Hong spear X thrust reaches a target beyond short melee");
+            "Hong spear X reaches an enemy in front");
         arena.Tick(25);
-        Require(arena.Combat.TryUseSpecial(CombatArena.Right) && arena.WaitFor(() => arena.Player.velocity.X < -2f, 26) >= 0,
-            "Hong spear C retreats opposite the target before the sweep");
-        Require(arena.WaitFor(() => arena.Attacks<MartialTrail>().Any(trail => trail.Kind == MartialTrailKind.HongSpearWind), 38) >= 0,
-            "Plantera Hong spear emits its follow-up spear wind");
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK Hong diagonal launches, single piercing hits, harmless contact and wall effects, stone blocking and maximum-range expiry, long spear thrust and retreat wind");
+        Require(arena.Combat.TryUseSpecial(CombatArena.Right)
+            && arena.WaitFor(() => arena.Player.velocity.X > 2f, 22) >= 0,
+            "Plantera Hong spear C dashes toward the aimed direction");
+        Require(arena.WaitFor(() => Combat(arena.Player).NamelessShield > 0
+            && arena.Player.HasBuff(ModContent.BuffType<NamelessFlowBuff>()), 35) >= 0,
+            "Plantera spear C grants a damage-based shield and shared Flowing Cloud");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword and Spear C waves, dash hits, single-hit paths, terrain and tier range");
+    }
+
+    private void NamelessPrimaryAndStatus(CombatArena arena)
+    {
+        int SwordCharge(int tier, bool flow, bool endurance)
+        {
+            arena.Reset(tier);
+            CombatArena.Equip<HongSword>(arena.Player, tier: tier);
+            int flowBuff = ModContent.BuffType<NamelessFlowBuff>();
+            int flowIndex;
+            while ((flowIndex = arena.Player.FindBuffIndex(flowBuff)) >= 0)
+                arena.Player.DelBuff(flowIndex);
+            int enduranceIndex;
+            while ((enduranceIndex = arena.Player.FindBuffIndex(BuffID.Endurance)) >= 0)
+                arena.Player.DelBuff(enduranceIndex);
+            if (flow)
+                arena.Player.AddBuff(ModContent.BuffType<NamelessFlowBuff>(), 300);
+            if (endurance)
+                arena.Player.AddBuff(BuffID.Endurance, 300);
+
+            int chargeTicks = tier >= DustTempering.PlanteraTier ? 30
+                : tier >= DustTempering.HardmodeTier ? 60 : 90;
+            arena.Player.controlUseItem = true;
+            Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Nameless Sword starts a held charge at tier " + tier);
+            arena.Tick(chargeTicks - 1);
+            Require(!arena.Attacks<MartialTrail>().Any(trail => trail.Kind == MartialTrailKind.HongSwordWave),
+                "Nameless Sword waits for its tier's charge threshold");
+            arena.Tick();
+            int count = arena.Attacks<MartialTrail>().Count(trail => trail.Kind == MartialTrailKind.HongSwordWave);
+            Require(count == (flow || endurance ? 3 : 1),
+                "Flowing Cloud or Endurance changes one wave into a three-wave volley");
+            int RepeatWaveCount() => arena.Attacks<MartialTrail>()
+                .Count(trail => trail.Kind == MartialTrailKind.HongSwordWave);
+            arena.Tick();
+            Require(RepeatWaveCount() == count,
+                "a held sword does not repeat its charge attack on the next tick");
+            if (tier >= DustTempering.PlanteraTier)
+            {
+                arena.Tick(28);
+                Require(RepeatWaveCount() == 0,
+                    "the first Plantera sword wave finishes traveling before the next charge completes");
+                arena.Tick();
+                MartialTrail repeat = arena.Attacks<MartialTrail>()
+                    .Single(trail => trail.Kind == MartialTrailKind.HongSwordWave);
+                Require(repeat.Distance == 0f && repeat.Projectile.timeLeft == 66,
+                    "the held Plantera sword fires a fresh wave at the next 30-tick interval");
+            }
+            arena.ReleasePrimary();
+            arena.Tick();
+            return count;
+        }
+
+        Require(SwordCharge(0, flow: false, endurance: false) == 1
+            && SwordCharge(3, flow: false, endurance: false) == 1
+            && SwordCharge(6, flow: false, endurance: false) == 1,
+            "base, Hardmode, and Plantera charge thresholds are 90, 60, and 30 ticks");
+        Require(SwordCharge(0, flow: true, endurance: false) == 3
+            && SwordCharge(0, flow: false, endurance: true) == 3,
+            "the shared buff and damage-reduction buff empower the sword volley");
+
+        (int Crit, int Defense) SwordCritChance(int defense)
+        {
+            arena.Reset(2);
+            CombatArena.Equip<HongSword>(arena.Player, tier: 2);
+            int flowIndex = arena.Player.FindBuffIndex(ModContent.BuffType<NamelessFlowBuff>());
+            if (flowIndex >= 0)
+                arena.Player.DelBuff(flowIndex);
+            int enduranceIndex = arena.Player.FindBuffIndex(BuffID.Endurance);
+            if (enduranceIndex >= 0)
+                arena.Player.DelBuff(enduranceIndex);
+            arena.Player.ResetEffects();
+            arena.Player.statDefense += defense;
+            arena.Player.controlUseItem = true;
+            Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Dungeon sword charge starts for the critical test");
+            arena.Tick(90);
+            MartialTrail wave = arena.Attacks<MartialTrail>().First(trail => trail.Kind == MartialTrailKind.HongSwordWave);
+            int crit = wave.AttackCrit;
+            int actualDefense = (int)arena.Player.statDefense;
+            arena.ReleasePrimary();
+            return (crit, actualDefense);
+        }
+
+        var critAt40Defense = SwordCritChance(40);
+        var critAtZeroDefense = SwordCritChance(0);
+        Require(critAt40Defense.Crit - critAtZeroDefense.Crit == 20,
+            $"Dungeon sword wave critical chance increases by half the player's defense (0 defense={critAtZeroDefense.Defense}, crit={critAtZeroDefense.Crit}; 40 defense={critAt40Defense.Defense}, crit={critAt40Defense.Crit})");
+
+        arena.Reset(2);
+        CombatArena.Equip<HongSword>(arena.Player, tier: 2);
+        NPC chargeTarget = arena.Enemy(0, new Vector2(70, 0));
+        arena.Player.controlUseItem = true;
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Dungeon sword starts charging near an enemy");
+        arena.Tick(15);
+        Require(chargeTarget.life < CombatArena.EnemyLife,
+            "Dungeon sword pulses damage and weak knockback while charging");
+        arena.ReleasePrimary();
+        arena.Tick();
+
+        arena.Reset();
+        CombatArena.Equip<HongSword>(arena.Player);
+        NPC swordTarget = arena.Enemy(0, new Vector2(75, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Nameless Sword X begins its dash and cuts");
+        arena.Tick(10);
+        int beforeCuts = swordTarget.life;
+        int imbalance = swordTarget.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks;
+        arena.Tick(22);
+        arena.Tick(10);
+        int secondPhaseDamage = beforeCuts - swordTarget.life;
+        Require(imbalance > 0 && swordTarget.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks > imbalance,
+            "each sword phase stacks the melee-vulnerability debuff");
+        Require(secondPhaseDamage > 0 && Combat(arena.Player).NamelessShield == secondPhaseDamage,
+            "the three sword cuts grant a shield equal to their actual damage");
+
+        arena.Player.statLife = 300;
+        int lifeBeforeShieldHit = arena.Player.statLife;
+        int shieldBeforeHit = Combat(arena.Player).NamelessShield;
+        int previousOwner = Main.myPlayer;
+        try
+        {
+            Main.myPlayer = arena.Player.whoAmI;
+            arena.Player.Hurt(PlayerDeathReason.ByOther(0), 40, 1, false, true, -1, false, 0f, 0f, 0f);
+        }
+        finally
+        {
+            Main.myPlayer = previousOwner;
+        }
+        Require(arena.Player.statLife < lifeBeforeShieldHit
+            && lifeBeforeShieldHit - arena.Player.statLife < 40
+            && Combat(arena.Player).NamelessShield < shieldBeforeHit,
+            "special shield reduces the life lost and is consumed by the absorbed damage");
+
+        arena.Reset(3);
+        CombatArena.Equip<HongSword>(arena.Player, tier: 3);
+        NPC iaiTarget = arena.Enemy(0, new Vector2(140, 0));
+        arena.Player.statLife = 100;
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Hardmode sword X begins its draw and thrust");
+        arena.Tick(10);
+        int beforeIai = iaiTarget.life;
+        arena.Tick(24);
+        int iaiDamage = beforeIai - iaiTarget.life;
+        Require(iaiDamage > 0 && Combat(arena.Player).NamelessShield == iaiDamage
+            && arena.Player.statLife > 100 && arena.Player.statLife <= 100 + Math.Max(1, iaiDamage / 10),
+            "Hardmode sword X replaces the second cut sequence with an Iai thrust, grants its damage as shield, and heals 10 percent");
+
+        arena.Reset();
+        CombatArena.Equip<HongSword>(arena.Player);
+        arena.Enemy(0, new Vector2(75, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "base sword creates a non-regenerating shield for the tier check");
+        arena.Tick(34);
+        arena.Player.statLife = 200;
+        arena.Tick(30);
+        Require(arena.Player.statLife == 200,
+            "the base shield does not grant the Plantera life-regeneration perk");
+
+        arena.Reset(6);
+        CombatArena.Equip<HongSword>(arena.Player, tier: 6);
+        arena.Enemy(0, new Vector2(75, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Plantera sword creates its regenerating shield");
+        arena.Tick(34);
+        arena.Player.statLife = 200;
+        arena.Tick(30);
+        Require(arena.Player.statLife == 201,
+            "Plantera-tier special shield restores one life every 30 ticks");
+
+        bool PlanteraSwordBlocksHit(bool special)
+        {
+            arena.Reset(6);
+            CombatArena.Equip<HongSword>(arena.Player, tier: 6);
+            bool started = special
+                ? arena.Combat.TryUseSpecial(CombatArena.Right)
+                : arena.Combat.TryUseMartial(CombatArena.Right);
+            Require(started, special ? "Plantera sword C starts" : "Plantera sword X starts");
+            arena.Tick();
+            int life = arena.Player.statLife;
+            int previousOwner = Main.myPlayer;
+            try
+            {
+                Main.myPlayer = arena.Player.whoAmI;
+                arena.Player.Hurt(PlayerDeathReason.ByOther(0), 40, 1, false, true, -1, false, 0f, 0f, 0f);
+            }
+            finally
+            {
+                Main.myPlayer = previousOwner;
+            }
+            return arena.Player.statLife == life;
+        }
+
+        Require(PlanteraSwordBlocksHit(special: false) && PlanteraSwordBlocksHit(special: true),
+            "Plantera sword X and C grant immunity during their release windows");
+
+        arena.Reset();
+        CombatArena.Equip<HongSpear>(arena.Player);
+        NPC rooted = arena.Enemy(0, new Vector2(100, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => rooted.GetGlobalNPC<NamelessCombatGlobalNPC>().SnareTicks > 0, 12) >= 0,
+            "Nameless Spear X roots an ordinary enemy");
+        Require(rooted.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks > 0,
+            "Nameless Spear X applies melee-vulnerability stacks");
+
+        arena.Reset();
+        CombatArena.Equip<HongSpear>(arena.Player);
+        NPC boss = arena.Enemy(0, new Vector2(100, 0), NPCID.KingSlime);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => boss.GetGlobalNPC<NamelessCombatGlobalNPC>().SlowTicks > 0, 12) >= 0,
+            "Nameless Spear X slows a boss instead of rooting it");
+
+        arena.Reset(3);
+        CombatArena.Equip<HongSpear>(arena.Player, tier: 3);
+        NPC ringTarget = arena.Enemy(0, new Vector2(80, 0));
+        NPC surroundingTarget = arena.Enemy(1, new Vector2(-135, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => arena.Attacks<NamelessFlameRing>().Any(), 12) >= 0,
+            "Hardmode Spear X creates a fire ring");
+        Require(surroundingTarget.GetGlobalNPC<NamelessCombatGlobalNPC>().SnareTicks > 0,
+            "Hardmode Spear X roots enemies around the player, including behind the thrust direction");
+        NamelessFlameRing followingRing = arena.Attacks<NamelessFlameRing>().Single();
+        arena.Player.Center += new Vector2(35, 0);
+        arena.Tick(22);
+        Require(Vector2.Distance(followingRing.Projectile.Center, arena.Player.MountedCenter) < 1f
+            && ringTarget.HasBuff(BuffID.OnFire),
+            "the Hardmode ring follows its owner and applies burning damage");
+
+        arena.Reset(6);
+        CombatArena.Equip<HongSpear>(arena.Player, tier: 6);
+        arena.Player.statMana = 100;
+        arena.Player.AddBuff(ModContent.BuffType<NamelessFlowBuff>(), 300);
+        arena.Player.controlUseItem = true;
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Flowing Cloud starts a shortened spear spin-up");
+        arena.Tick(29);
+        Require(!arena.Attacks<MartialTechnique>().Any(technique => technique.Kind == MartialTechniqueKind.HongSpearBasic
+            && Math.Abs(technique.Projectile.rotation) > .01f), "the boosted spin has not started before 30 ticks");
+        arena.Tick();
+        MartialTechnique spin = arena.Attacks<MartialTechnique>().Single(technique => technique.Kind == MartialTechniqueKind.HongSpearBasic);
+        Require(Math.Abs(spin.Projectile.rotation) > .01f
+            && !arena.Player.HasBuff(ModContent.BuffType<NamelessFlowBuff>()),
+            "Plantera-tier Flowing Cloud is consumed to start the spin in 0.5 seconds");
+        arena.Player.velocity = Vector2.UnitX * 3f;
+        arena.Tick(29);
+        Require(arena.Player.statMana == 99 && arena.Player.velocity.X == 3f,
+            "the spinning spear spends mana periodically without stopping player movement");
+
+        arena.Reset(2);
+        CombatArena.Equip<HongSpear>(arena.Player, tier: 2);
+        arena.Player.statMana = 100;
+        arena.Player.controlUseItem = true;
+        Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Dungeon spear starts its ordinary wind-up");
+        arena.Tick(119);
+        Require(!arena.Attacks<MartialTechnique>().Any(technique => technique.Kind == MartialTechniqueKind.HongSpearBasic
+            && Math.Abs(technique.Projectile.rotation) > .01f), "the ordinary spear does not spin before 120 ticks");
+        arena.Tick();
+        Projectile blocked = arena.HostileProjectile(ProjectileID.WoodenArrowHostile,
+            arena.Player.MountedCenter + Vector2.UnitY * 30f, Vector2.UnitX * 8f);
+        arena.Tick(4);
+        Require(!blocked.active, "Dungeon spear rotation blocks a moving hostile projectile");
+        arena.ReleasePrimary();
+        arena.Tick();
+
+        arena.Reset(6);
+        CombatArena.Equip<HongSpear>(arena.Player, tier: 6);
+        NPC fixedRingTarget = arena.Enemy(0, new Vector2(80, 0));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => arena.Attacks<NamelessFlameRing>().Any(), 12) >= 0,
+            "Plantera spear X creates a persistent fire ring");
+        NamelessFlameRing fixedRing = arena.Attacks<NamelessFlameRing>().Single();
+        Vector2 fixedCenter = fixedRing.Projectile.Center;
+        arena.Player.Center += new Vector2(65, 0);
+        arena.Tick(24);
+        Require(Vector2.Distance(fixedRing.Projectile.Center, fixedCenter) < .01f
+            && fixedRingTarget.HasBuff(BuffID.OnFire),
+            "the Plantera ring remains at the cast location and burns enemies");
+
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless charge thresholds and buffs, Dungeon charge damage and critical chance, imbalance stacks, shield life absorption, boss control, Flowing Cloud spin-up, mana, projectile blocking and fire rings");
     }
 
     private void SharedDefense(CombatArena arena)
