@@ -31,9 +31,6 @@ public sealed partial class MartialTechnique
             || (Kind == HongSwordMartial && Hardmode && Age is >= 12 and <= 14)
             ? Player.CompositeArmStretchAmount.ThreeQuarters : Player.CompositeArmStretchAmount.Full;
 
-    private int SwordWaveReleaseAge => Kind == HongSwordSpecial ? Age - SwordRelease
-        : Plantera && Age >= SwordChargeTicks ? Age % SwordChargeTicks : Age - SwordChargeTicks;
-
     private Color Glow => Kind switch
     {
         LinFanBasic or LinFanMartial or LinFanSpecial or LinUmbrellaBasic or LinUmbrellaMartial or LinUmbrellaSpecial => LinGreen,
@@ -134,7 +131,7 @@ public sealed partial class MartialTechnique
         DustDartSpecial => Age == DartPull || (Plantera && Age == 16),
         DustDartBasic or DustDartMartial => Age == 6,
         HongSpearBasic => SpearSpinAge == 1 || (SpearSpinAge > 0 && SpearSpinAge % 20 == 0),
-        HongSwordBasic => SwordWaveReleaseAge == 0,
+        HongSwordBasic => swordTapStart >= 0 ? Age == swordTapStart + SwordTapFirst : SwordWaveFlashAge == 0,
         HongSwordSpecial => Age == SwordRelease,
         _ => Age == (IsSupport(Kind) ? CastTick : 5)
     };
@@ -202,11 +199,18 @@ public sealed partial class MartialTechnique
                 return ahead + Age * .38f * side;
             case DustDartBasic or DustDartMartial or DustDartSpecial:
                 return DartAngle(owner, Age);
-            case HongSwordBasic:
+            case HongSwordBasic when swordTapStart >= 0:
+                if (Age <= swordTapStart + SwordTapLast)
+                    return SwingAngle(owner, Age, swordTapStart + SwordTapFirst,
+                        swordTapStart + SwordTapLast, Forward, SwordTapFrom, SwordTapTo);
+                return ahead + SwordTapTo * (1f - Unit((Age - swordTapStart - SwordTapLast) /
+                    (float)(SwordTapDuration - SwordTapLast))) * side;
+            case HongSwordBasic or HongSwordSpecial:
                 int releaseAge = SwordWaveReleaseAge;
-                float windup = MathHelper.Lerp(.55f, .78f, Unit(Age / (float)SwordChargeTicks));
-                float swing = releaseAge >= 0 ? 1.04f * (1f - Unit(releaseAge / 6f)) : 0f;
-                return aim + (swing - windup) * side;
+                float cut = releaseAge is >= 0 and < SwordReleaseRecovery
+                    ? .48f * MathF.Sin((releaseAge + 1f) / (SwordReleaseRecovery + 1) * MathF.PI)
+                    : 0f;
+                return ahead + cut * side;
             case HongSwordMartial:
                 if (Age < 12)
                     return Direction.ToRotation() - .35f * side;
@@ -216,9 +220,6 @@ public sealed partial class MartialTechnique
                 return Age < 16 ? SwingAngle(owner, Age, 12, 14, Direction, .20f, -1.18f)
                     : Age < 20 ? SwingAngle(owner, Age, 16, 18, Direction, -1.05f, .82f)
                     : SwingAngle(owner, Age, 20, 22, Direction, .25f, -1.22f);
-            case HongSwordSpecial:
-                float pullback = MathHelper.Clamp((SwordRelease - Age) / (float)SwordRelease, 0f, 1f);
-                return aim - side * pullback * .9f;
             case HongSpearBasic:
                 return SpearSpinAge == 0 ? aim - side * .22f : aim + SpearSpinAge * .34f * side;
             case HongSpearMartial or YiDrumBasic:
@@ -469,20 +470,25 @@ public sealed partial class MartialTechnique
 
         Vector2 hand = owner.RotatedRelativePoint(owner.GetFrontHandPosition(FrontArmStretch,
             owner.gravDir * angle - MathHelper.PiOver2));
-        Vector2 tip = HongSwordArt.DrawSword(hand, angle, Facing, owner.gravDir, light, fade);
-        if (Kind == HongSwordMartial)
+        Vector2 guard = HongSwordArt.DrawSword(hand, angle, Facing, owner.gravDir, light, fade);
+        if (Kind == HongSwordMartial || swordTapStart >= 0)
             return;
 
         int releaseAge = SwordWaveReleaseAge;
-        if (releaseAge is >= 0 and < 6)
+        int flashAge = SwordWaveFlashAge;
+        if (flashAge is >= 0 and < SwordReleaseRecovery)
         {
-            HongSwordWaveArt.DrawRelease(hand, Direction, releaseAge / 6f);
+            HongSwordWaveArt.DrawRelease(guard, Direction, flashAge / (float)SwordReleaseRecovery);
             return;
         }
 
+        if (releaseAge >= 0 && (Kind == HongSwordSpecial || !Plantera))
+            return;
+
         int chargeTicks = Kind == HongSwordSpecial ? SwordRelease : SwordChargeTicks;
-        float charge = releaseAge < 0 ? 1f + releaseAge / (float)chargeTicks : releaseAge / (float)chargeTicks;
-        HongSwordWaveArt.DrawCharge(tip, angle.ToRotationVector2(), Unit(charge), Age, fade);
+        float charge = releaseAge < 0 ? 1f + releaseAge / (float)chargeTicks
+            : (releaseAge - SwordVolleyRecoveryEnd) / (float)(chargeTicks - SwordVolleyRecoveryEnd);
+        HongSwordWaveArt.DrawCharge(guard, angle.ToRotationVector2(), Unit(charge), Age, fade);
     }
 
     private void DrawWeapon(float angle, Color light, float fade)

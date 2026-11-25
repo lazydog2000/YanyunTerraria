@@ -26,6 +26,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     private const byte MovementPosition = 87;
     private const byte YuMana = 88;
     private const byte NamelessShieldUsed = 89;
+    private const byte SwordAim = 90;
     private const byte ParryDefense = 1;
     private const byte UmbrellaDefense = 2;
     private const byte DrumDefense = 4;
@@ -44,6 +45,8 @@ public sealed class MartialCombatPlayer : ModPlayer
     private MartialUmbrella umbrella;
     private DustAfterimage dustAfterimage;
     private bool primaryInputHeld;
+    private MartialTechnique swordAction;
+    private Vector2? lastSentSwordAim;
     private uint? nativeDustInputFlight;
     private uint requestedDustCatch;
     private int dustCatchResponseTicks;
@@ -132,6 +135,7 @@ public sealed class MartialCombatPlayer : ModPlayer
 
         bool pressed = Player.controlUseItem && !primaryInputHeld;
         primaryInputHeld = Player.controlUseItem;
+        UpdateSwordAim();
         nativeDustInputFlight = null;
         // Preserve the intent of this press through the vanilla item-use hooks.
         if (pressed && HoldingDustUmbrella && !Player.mouseInterface && !Main.mapFullscreen)
@@ -142,6 +146,32 @@ public sealed class MartialCombatPlayer : ModPlayer
                 nativeDustInputFlight = DustFlightForInput.FlightId;
         }
         return true;
+    }
+
+    private void UpdateSwordAim()
+    {
+        if (actionTicks == 0 || Held is not HongSword || Player.mouseInterface || Main.mapFullscreen)
+        {
+            lastSentSwordAim = null;
+            return;
+        }
+
+        Vector2 aim = Main.MouseWorld;
+        if (!MartialCombatMath.Finite(aim) || lastSentSwordAim == aim)
+            return;
+
+        lastSentSwordAim = aim;
+        if (MartialCombatMath.Authority)
+        {
+            ReceiveSwordAim(Player.selectedItem, aim);
+            return;
+        }
+
+        ModPacket packet = Mod.GetPacket();
+        packet.Write(SwordAim);
+        packet.Write((byte)Player.selectedItem);
+        packet.WriteVector2(aim);
+        packet.Send();
     }
 
     internal bool TryUsePrimaryFromItem(Vector2 aim)
@@ -205,7 +235,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         {
             pendingAction = null;
             bool releasedCharge = request.Input == Action.Primary && !Player.controlUseItem
-                && Held?.Kind is (MartialWeaponKind.HongSword or MartialWeaponKind.HongSpear);
+                && Held is HongSpear;
             if (Player.selectedItem == request.Slot && Player.HeldItem.type == request.ItemType && !releasedCharge)
                 Accept(request.Input, request.Aim, request.WorldAim);
         }
@@ -223,6 +253,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         DustQuickThrowTicks = 0;
         DustQuickThrowQueued = false;
         primaryInputHeld = false;
+        swordAction = null;
+        lastSentSwordAim = null;
         nativeDustInputFlight = null;
         requestedDustCatch = returnedDustFlight = 0;
         dustCatchResponseTicks = returnedDustGraceTicks = 0;
@@ -489,6 +521,11 @@ public sealed class MartialCombatPlayer : ModPlayer
             actionTicks = technique.Duration;
             recoveringSkill = action != Action.Primary;
         }
+        if (kind is MartialTechniqueKind.HongSwordBasic or MartialTechniqueKind.HongSwordSpecial)
+        {
+            swordAction = technique;
+            lastSentSwordAim = null;
+        }
         if (weapon == MartialWeaponKind.DustUmbrella && action is Action.Primary or Action.Special)
         {
             returnedDustFlight = 0;
@@ -745,6 +782,15 @@ public sealed class MartialCombatPlayer : ModPlayer
             SendState();
     }
 
+    internal void FinishSwordPrimary(MartialTechnique technique)
+    {
+        if (!ReferenceEquals(swordAction, technique))
+            return;
+
+        swordAction = null;
+        EndHeldPrimaryAction();
+    }
+
     internal void GrantNamelessShield(int amount, int duration = 300, bool regeneratesLife = false)
     {
         if (!MartialCombatMath.Authority || !MartialCombatMath.Available(Player) || amount <= 0)
@@ -879,6 +925,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     private void ReadState(BinaryReader reader)
     {
         actionTicks = reader.ReadUInt16();
+        lastSentSwordAim = null;
         recoveringSkill = reader.ReadBoolean();
         parryCooldown = reader.ReadUInt16();
         ZunEmpowerTicks = reader.ReadUInt16();
@@ -936,6 +983,14 @@ public sealed class MartialCombatPlayer : ModPlayer
                 int amount = reader.ReadUInt16();
                 Main.QueueMainThreadAction(() => Main.player[sender].GetModPlayer<MartialCombatPlayer>()
                     .ConsumeNamelessShield(amount));
+            }
+            else if (opcode == SwordAim)
+            {
+                int slot = reader.ReadByte();
+                Vector2 aim = reader.ReadVector2();
+                if (MartialCombatMath.Finite(aim))
+                    Main.QueueMainThreadAction(() => Main.player[sender].GetModPlayer<MartialCombatPlayer>()
+                        .ReceiveSwordAim(slot, aim));
             }
             return;
         }
@@ -999,5 +1054,12 @@ public sealed class MartialCombatPlayer : ModPlayer
     {
         if (Player.selectedItem == slot && Player.HeldItem.type == itemType)
             AcceptDustCatch(flightId);
+    }
+
+    private void ReceiveSwordAim(int slot, Vector2 aim)
+    {
+        if (Player.selectedItem == slot && Held is HongSword && CanAct()
+            && swordAction?.Projectile.active == true)
+            swordAction.UpdateSwordTarget(slot, aim);
     }
 }

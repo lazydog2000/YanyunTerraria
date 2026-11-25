@@ -1159,6 +1159,8 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
 
     private void NamelessPrimaryAndStatus(CombatArena arena)
     {
+        NamelessSwordInput(arena);
+
         int SwordCharge(int tier, bool flow, bool endurance)
         {
             arena.Reset(tier);
@@ -1183,17 +1185,29 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             Require(!arena.Attacks<MartialTrail>().Any(trail => trail.Kind == MartialTrailKind.HongSwordWave),
                 "Nameless Sword waits for its tier's charge threshold");
             arena.Tick();
-            int count = arena.Attacks<MartialTrail>().Count(trail => trail.Kind == MartialTrailKind.HongSwordWave);
-            Require(count == (flow || endurance ? 3 : 1),
-                "Flowing Cloud or Endurance changes one wave into a three-wave volley");
             int RepeatWaveCount() => arena.Attacks<MartialTrail>()
                 .Count(trail => trail.Kind == MartialTrailKind.HongSwordWave);
-            arena.Tick();
-            Require(RepeatWaveCount() == count,
-                "a held sword does not repeat its charge attack on the next tick");
+            Require(RepeatWaveCount() == 1, "only the first wave is fired at the charge threshold");
+            int count = 1;
+            if (flow || endurance)
+            {
+                // Releasing the button after the first wave still completes the committed volley.
+                arena.ReleasePrimary();
+                for (int wave = 2; wave <= 3; wave++)
+                {
+                    arena.Tick(4);
+                    Require(RepeatWaveCount() == wave - 1, "an empowered wave waits out its interval");
+                    arena.Tick();
+                    Require(RepeatWaveCount() == wave && arena.Attacks<MartialTrail>()
+                        .Where(trail => trail.Kind == MartialTrailKind.HongSwordWave)
+                        .All(trail => Vector2.Dot(trail.Projectile.velocity, CombatArena.Right) > 17.99f),
+                        "empowered waves leave five ticks apart along the locked aim");
+                }
+                count = RepeatWaveCount();
+            }
             if (tier >= DustTempering.PlanteraTier)
             {
-                arena.Tick(28);
+                arena.Tick(29);
                 Require(RepeatWaveCount() == 0,
                     "the first Plantera sword wave finishes traveling before the next charge completes");
                 arena.Tick();
@@ -1213,7 +1227,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             "base, Hardmode, and Plantera charge thresholds are 90, 60, and 30 ticks");
         Require(SwordCharge(0, flow: true, endurance: false) == 3
             && SwordCharge(0, flow: false, endurance: true) == 3,
-            "the shared buff and damage-reduction buff empower the sword volley");
+            "the shared buff and damage-reduction buff empower the staggered sword volley");
 
         (int Crit, int Defense) SwordCritChance(int defense)
         {

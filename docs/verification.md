@@ -238,6 +238,22 @@ tModLoader v2025.12.3.0 和 v2026.09.3.1 的图形客户端均未通过 Steam �
 - 尘系覆盖尘伞 C 在近处、中距、540 像素边界及超距的定点、以实际落点为中心的共鸣，以及尘伞往返和绳镖回程。
 - 六流派覆盖玉扇贴身命中、左右攻击范围、技能收招预输入、原版陶罐与植物裁切、无名剑蓄力与剑气，以及翊扇的流风追击、储风和翊鼓的束缚、引爆、护盾与飞行敲鼓。
 - 樽系验证普攻时序、双蛇追击和强化 C。千斤坠与 F6 用例通过，F6 生成十二件武器、江湖手札和千斤坠挂坠，共 14 件。
-- 发布脚本核对固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `1f1d2e2007032230e60b891ef4839951162d9db21a200d6e4760cb67aca51865`，与专服受测包相同。 [v0.10.0 安装包](../releases/DrunkenTwinForms.tmod)
+- 发布脚本核对固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `1f1d2e2007032230e60b891ef4839951162d9db21a200d6e4760cb67aca51865`，与专服受测包相同。 [v0.10.0 安装包归档 ZIP](../archive/packages/DrunkenTwinForms-v0.10.0.zip)
 
 图形客户端在进入测试世界前停在 Steam 登录检查，日志位于 `.local/multica/PHOB-10/client/client.engine.log`。无名剑佩剑和剑气、尘伞旋转、翊系武器动作和特效的实机渲染，以及真实多人联机仍待验收。
+
+## PHOB-3 无名剑点按与蓄力调整
+
+以 Terraria 1.4.4.9 和 tModLoader v2025.12.3.0 构建 `.local/multica/PHOB-3/sword-tap/source-final/DrunkenTwinForms` 的固定源码快照。尘、樽、六流派、千斤坠及 F6 五组专服回归通过。六流派用例验证了原版左键点按的单次近身伤害、技能收招预输入、未充满时松手取消、左键与 C 在出波前改变准星和角色位置、强化三道剑气相隔 5 帧及松手后的完整连发。基础、肉后和世花档的蓄满时间及世花持续发射均通过。日志位于 `.local/multica/PHOB-3/sword-tap/final-verification/reports/verify.engine.log`。
+
+剑气图集 `src/DrunkenTwinForms/Assets/HongSwordWave.png` 为 128×64，中心白色刃心由 8 个源像素收窄至 5 个。离屏核对了弧光透明度、多方向剑气及平举时的护手光圈。图形客户端停在 Steam 登录检查，实机动画和真实联机仍待验收。日志位于 `.local/multica/PHOB-3/sword-tap/client/client-check.log`。
+
+## v0.10.1 正式发布与验证
+
+PHOB-11 将 PHOB-3 的无名剑点按与蓄力调整纳入正式包。以 Terraria 1.4.4.9 和 tModLoader v2025.12.3.0 构建独立发布工作区的固定源码快照。主模组和验证模组均成功编译，尘、樽、六流派、千斤坠和 F6 五组专服回归通过。日志位于 `.local/multica/PHOB-11/verification/reports/verify.engine.log`。
+
+六流派回归验证了点按只命中一次近敌、技能收招预输入、部分蓄力可取消、左键与 C 发射前移动并改变准星、强化三道剑气同向且间隔 5 帧，以及发出第一道后松手仍能完成连发。基础、肉后和世花的蓄力阈值及世花持续发射也通过。
+
+发布脚本核对了固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `76c9cdaef48d8b7abd7584da3c68209882f5776a9a9ad71cd569f33c0af61e45`，与专服受测包一致。 [v0.10.1 安装包](../releases/DrunkenTwinForms.tmod)
+
+图形客户端在进入测试世界前停在 Steam 登录检查。无名剑动作、护手光圈与剑气画面的实机效果，以及真实联机仍待验收。日志位于 `.local/multica/PHOB-11/client/client.engine.log`。

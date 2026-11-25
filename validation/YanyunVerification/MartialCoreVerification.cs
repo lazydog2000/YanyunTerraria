@@ -68,9 +68,11 @@ public sealed partial class SixSchoolsVerificationSystem
                 arena.Player.selectedItem = 1;
                 arena.Aim(CombatArena.Right * 100f);
                 arena.UseItem(releaseAfter: !hold);
-                arena.Tick(9);
-                Require(arena.Attacks<MartialTechnique>().Any(p => p.Kind == MartialTechniqueKind.HongSwordBasic) == hold,
-                    "a queued Nameless Sword charge starts only if left click stays held");
+                NPC nearby = arena.Enemy(0, new Vector2(48f, 0f));
+                arena.Tick(15);
+                Require(arena.Attacks<MartialTechnique>().Any(p => p.Kind == MartialTechniqueKind.HongSwordBasic)
+                    && (nearby.life == CombatArena.EnemyLife) == hold,
+                    "a queued Nameless Sword click slashes on release and charges when held");
             }
         }
         finally
@@ -78,7 +80,76 @@ public sealed partial class SixSchoolsVerificationSystem
             Main.myPlayer = owner;
         }
         arena.Reset();
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK recovery buffers one native left click for Lin and Yu, cancels on slot change, and keeps the Nameless charge hold requirement");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK recovery buffers one native left click for Lin, Yu and Nameless Sword, and cancels on slot change");
+    }
+
+    private void NamelessSwordInput(CombatArena arena)
+    {
+        int owner = Main.myPlayer;
+        Main.myPlayer = arena.Player.whoAmI;
+        try
+        {
+            arena.Reset();
+            CombatArena.Equip<HongSword>(arena.Player);
+            NPC nearby = arena.Enemy(0, new Vector2(45f, 0f));
+            NPC distant = arena.Enemy(1, new Vector2(95f, 0f));
+            arena.Aim(CombatArena.Right * 100f);
+            arena.UseItem();
+            arena.Tick(8);
+            Require(nearby.life < CombatArena.EnemyLife && distant.life == CombatArena.EnemyLife
+                && !arena.Attacks<MartialTrail>().Any(),
+                "a native tap damages a nearby target without sending a wave or reaching a distant one");
+            int remainingLife = nearby.life;
+            arena.Tick(8);
+            Require(nearby.life == remainingLife && arena.Combat.CanUsePrimary,
+                "the tap hits once and frees the action lock after the slash");
+
+            arena.Reset();
+            CombatArena.Equip<HongSword>(arena.Player);
+            nearby = arena.Enemy(0, new Vector2(45f, 0f));
+            arena.Aim(CombatArena.Right * 100f);
+            arena.UseItem(releaseAfter: false);
+            arena.Tick(13);
+            arena.ReleasePrimary();
+            arena.Tick(16);
+            Require(nearby.life == CombatArena.EnemyLife && !arena.Attacks<MartialTrail>().Any()
+                && !arena.Attacks<MartialTechnique>().Any(),
+                "releasing a partial charge does not turn it into a tap or finish it");
+
+            foreach (bool special in new[] { false, true })
+            {
+                arena.Reset();
+                CombatArena.Equip<HongSword>(arena.Player);
+                arena.Aim(CombatArena.Right * 100f);
+                if (special)
+                    Require(arena.Combat.TryUseSpecial(new Vector2(100f, 0f)), "C begins its short charge");
+                else
+                    arena.UseItem(releaseAfter: false);
+                arena.Tick((special ? 18 : 90) - 1);
+                arena.Player.position += new Vector2(25f, 0f);
+                arena.Aim(new Vector2(-160f, -93f));
+                Vector2 expected = new Vector2(-160f, -90f).SafeNormalize(Vector2.UnitX);
+                int mode = Main.netMode;
+                try
+                {
+                    Main.netMode = NetmodeID.SinglePlayer;
+                    arena.Combat.PreItemCheck();
+                }
+                finally
+                {
+                    Main.netMode = mode;
+                }
+                arena.Tick();
+                MartialTrail wave = arena.Attacks<MartialTrail>().Single(trail => trail.Kind == MartialTrailKind.HongSwordWave);
+                Require(Vector2.Dot(wave.Projectile.velocity.SafeNormalize(Vector2.UnitX), expected) > .999f,
+                    "a sword wave follows the final world cursor after movement and a change of side");
+            }
+            Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword native tap, interrupted charge, and final cursor for left-click and C");
+        }
+        finally
+        {
+            Main.myPlayer = owner;
+        }
     }
 
     private void WeaponTileCutting(CombatArena arena)

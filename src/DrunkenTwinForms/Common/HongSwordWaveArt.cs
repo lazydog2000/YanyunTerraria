@@ -43,18 +43,18 @@ internal static class HongSwordWaveArt
         DrawWave(center, angle, CoreFrame, new Vector2(FlightScale), Color.White * fade);
     }
 
-    internal static void DrawCharge(Vector2 tip, Vector2 direction, float charge, int age, float opacity)
+    internal static void DrawCharge(Vector2 guard, Vector2 direction, float charge, int age, float opacity)
     {
         if (Main.dedServ || opacity <= 0f)
             return;
 
-        float pulse = .5f + .5f * MathF.Sin(age * .28f);
-        float glow = opacity * (.35f + .4f * charge + .18f * pulse);
-        DustArt.Line(tip - direction * (9f + charge * 18f), tip,
-            HongSwordArt.LightBlue * (glow * .56f), 2.1f + charge);
-        DustArt.PartialRing(tip, 4f + charge * 5f, 18, 6,
-            HongSwordArt.LightBlue * (glow * charge), 1.5f, direction.ToRotation() - 1.04f);
-        DrawStar(tip, 1.1f + charge * 2.9f, Silver * glow);
+        float glow = opacity * (.24f + .72f * charge);
+        float radius = 3f + charge * 10f;
+        float turn = direction.ToRotation() - age * .10f;
+        DustArt.Ring(guard, radius * .65f, 16, HongSwordArt.LightBlue * (.42f * glow), 1.35f, turn);
+        DustArt.PartialRing(guard, radius, 24, 10, HongSwordArt.LightBlue * glow, 1.3f + .5f * charge, turn);
+        DustArt.PartialRing(guard, radius, 24, 7, Silver * (.68f * glow), 1.25f, turn + MathHelper.Pi);
+        DrawStar(guard, 1.4f + charge * 3.2f, Silver * glow);
     }
 
     internal static void DrawRelease(Vector2 position, Vector2 direction, float progress)

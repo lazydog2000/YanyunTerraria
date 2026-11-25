@@ -126,7 +126,7 @@ public sealed partial class MartialTechnique : ModProjectile
     {
         ZunKnucklesBasic => 15,
         ZunBladesBasic => ZunBladeBasicDuration,
-        HongSwordBasic => Plantera ? 36000 : Hardmode ? 66 : 96,
+        HongSwordBasic => Plantera ? 36000 : SwordChargeTicks + 2 * SwordWaveSpacing + SwordReleaseRecovery + 1,
         HongSpearBasic => 36000,
         ZunKnucklesMartial => 22,
         ZunKnucklesSpecial => DrinkTicks + 28,
@@ -213,6 +213,8 @@ public sealed partial class MartialTechnique : ModProjectile
             return null;
 
         technique.attack = attack;
+        if (kind is HongSwordBasic or HongSwordSpecial)
+            technique.swordSlot = owner.selectedItem;
         if (kind == ZunBladesEmpowered)
         {
             Vector2 offset = target - owner.Center;
@@ -250,6 +252,11 @@ public sealed partial class MartialTechnique : ModProjectile
             writer.Write(flowSpinBoost);
             writer.Write((ushort)spearSpinShield);
         }
+        if (Kind == HongSwordBasic)
+        {
+            writer.Write(swordTapStart);
+            writer.Write(swordVolleySize);
+        }
     }
 
     public override void ReceiveExtraAI(BinaryReader reader)
@@ -257,11 +264,15 @@ public sealed partial class MartialTechnique : ModProjectile
         int age = reader.ReadUInt16();
         bool flowBoost = Kind == HongSpearBasic && reader.ReadBoolean();
         int shield = Kind == HongSpearBasic ? reader.ReadUInt16() : 0;
+        sbyte tapStart = Kind == HongSwordBasic ? reader.ReadSByte() : (sbyte)-1;
+        byte volleySize = Kind == HongSwordBasic ? reader.ReadByte() : (byte)0;
         if (!MartialCombatMath.Authority)
         {
             Age = age;
             flowSpinBoost = flowBoost;
             spearSpinShield = shield;
+            swordTapStart = tapStart;
+            swordVolleySize = volleySize;
         }
     }
 
@@ -274,14 +285,20 @@ public sealed partial class MartialTechnique : ModProjectile
         }
 
         Player owner = Main.player[OwnerId];
-        if (Kind is HongSwordBasic or HongSpearBasic)
+        if (Kind == HongSpearBasic)
         {
-            bool holdingWeapon = Kind == HongSwordBasic
-                ? owner.HeldItem.ModItem is HongSword
-                : owner.HeldItem.ModItem is HongSpear;
-            if (!owner.controlUseItem || !holdingWeapon)
+            if (!owner.controlUseItem || owner.HeldItem.ModItem is not HongSpear)
             {
                 owner.GetModPlayer<MartialCombatPlayer>().EndHeldPrimaryAction();
+                Projectile.Kill();
+                return;
+            }
+            Projectile.timeLeft = 2;
+        }
+        if (Kind == HongSwordBasic)
+        {
+            if (MartialCombatMath.Authority && !AdvanceSwordPrimary(owner))
+            {
                 Projectile.Kill();
                 return;
             }
@@ -305,6 +322,8 @@ public sealed partial class MartialTechnique : ModProjectile
 
         Age++;
         Projectile.Center = owner.MountedCenter - Vector2.UnitY * (3f * owner.gravDir);
+        if (MartialCombatMath.Authority && Kind is HongSwordBasic or HongSwordSpecial)
+            UpdateSwordHeading();
         if (Kind != Parry)
             owner.ChangeDir(Facing);
 
@@ -409,46 +428,9 @@ public sealed partial class MartialTechnique : ModProjectile
         LinUmbrellaBasic => SweepHit(owner, 5, 10, Direction, -1.02f, .91f, 77f, 24f, 1f),
         LinFanBasic or YiFanBasic => SweepHit(owner, 5, 10, Direction, -.93f, .84f, 70f, 22f, 1f),
         YiDrumBasic => ThrustHit(5, 8, Direction, 58f, 25f, 1f, .85f),
+        HongSwordBasic when swordTapStart >= 0 => SwordTapHit(owner),
         _ => null
     };
-
-    private int SwordChargeTicks => Plantera ? 30 : Hardmode ? 60 : 90;
-
-    private static bool HasNamelessWaveBlessing(Player owner)
-    {
-        MartialCombatPlayer combat = owner.GetModPlayer<MartialCombatPlayer>();
-        return combat.NamelessShield > 0 || combat.ShieldTicks > 0 || combat.ParryWindowTicks > 0
-            || combat.HasNamelessFlow || owner.HasBuff(BuffID.Endurance) || owner.HasBuff(BuffID.Ironskin);
-    }
-
-    private void NamelessSwordBasic(Player owner)
-    {
-        if (Dungeon && Age < SwordChargeTicks && Age % 15 == 0)
-            Strike(owner, MartialHitPath.Circle(Pivot, 86f), .10f, .12f, phase: 20 + Age / 15);
-
-        bool due = Age == SwordChargeTicks || (Plantera && Age > SwordChargeTicks
-            && (Age - SwordChargeTicks) % 30 == 0);
-        if (!due)
-            return;
-
-        MartialAttack waveAttack = attack;
-        if (Dungeon)
-        {
-            int defense = Math.Max(0, (int)owner.statDefense);
-            waveAttack = waveAttack with { Crit = Math.Clamp(attack.Crit + defense / 2, 0, 100) };
-        }
-
-        if (!HasNamelessWaveBlessing(owner))
-        {
-            MartialTrail.Spawn(Projectile.GetSource_FromThis(), owner, Pivot, Direction,
-                MartialTrailKind.HongSwordWave, waveAttack);
-            return;
-        }
-
-        for (int index = -1; index <= 1; index++)
-            MartialTrail.Spawn(Projectile.GetSource_FromThis(), owner, Pivot,
-                Direction.RotatedBy(index * .16f), MartialTrailKind.HongSwordWave, waveAttack);
-    }
 
     private void NamelessSwordMartial(Player owner)
     {
