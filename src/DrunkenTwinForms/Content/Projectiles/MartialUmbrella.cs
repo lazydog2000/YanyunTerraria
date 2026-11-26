@@ -7,7 +7,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
-using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -23,8 +22,8 @@ public sealed class MartialUmbrella : ModProjectile
     private const float DustPromptRadius = 138f;
     private const float DustSpecialSpeed = 18f;
     private const float DustSpecialRange = DustSpecialSpeed * 30;
-    private const int DustFlightFrames = 8;
-    private const int DustFlightFrameTicks = 3;
+    private const int SpinFrames = 8;
+    private const int SpinFrameTicks = 3;
     private const int HoverDuration = 360;
     private const int LinPulseInterval = 50;
     private const float LinRadius = 155f;
@@ -401,12 +400,18 @@ public sealed class MartialUmbrella : ModProjectile
 
     public override bool PreDraw(ref Color lightColor)
     {
+        string texturePath = Kind switch
+        {
+            MartialUmbrellaKind.Lin => "Assets/LinUmbrellaHover",
+            MartialUmbrellaKind.Yu => "Assets/YuUmbrellaHover",
+            _ => "Assets/DustUmbrellaFlight"
+        };
+        Texture2D texture = Mod.Assets.Request<Texture2D>(texturePath).Value;
+        Rectangle SpinFrame(int delay) => texture.Frame(1, SpinFrames, 0,
+            Math.Max(0, age - delay) / SpinFrameTicks % SpinFrames);
+
         if (Kind == MartialUmbrellaKind.Dust)
         {
-            Texture2D flightTexture = ModContent.Request<Texture2D>("DrunkenTwinForms/Assets/DustUmbrellaFlight").Value;
-            Rectangle FlightFrame(int delay) => flightTexture.Frame(1, DustFlightFrames, 0,
-                Math.Max(0, age - delay) / DustFlightFrameTicks % DustFlightFrames);
-
             Color glow = DustFlightColor;
             if (QuickThrow)
             {
@@ -416,9 +421,9 @@ public sealed class MartialUmbrella : ModProjectile
                 DustArt.Line(Projectile.Center - direction * 31f, Projectile.Center - direction * 12f,
                     Color.Lerp(DustArt.Gold, Color.White, .4f) * .38f, 1f);
             }
-            DustArt.Sprite(flightTexture, Projectile.Center - Projectile.velocity * 1.2f, 0f, .90f, glow * .20f, FlightFrame(2));
-            DustArt.Sprite(flightTexture, Projectile.Center - Projectile.velocity * .66f, 0f, .94f, glow * .42f, FlightFrame(1));
-            DustArt.Sprite(flightTexture, Projectile.Center, 0f, 1f, Color.Lerp(lightColor, Color.White, .68f), FlightFrame(0));
+            DustArt.Sprite(texture, Projectile.Center - Projectile.velocity * 1.2f, 0f, .90f, glow * .20f, SpinFrame(2));
+            DustArt.Sprite(texture, Projectile.Center - Projectile.velocity * .66f, 0f, .94f, glow * .42f, SpinFrame(1));
+            DustArt.Sprite(texture, Projectile.Center, 0f, 1f, Color.Lerp(lightColor, Color.White, .68f), SpinFrame(0));
             if (CatchReady)
             {
                 float pulse = .5f + .5f * MathF.Sin(age * .61f);
@@ -429,11 +434,11 @@ public sealed class MartialUmbrella : ModProjectile
             return false;
         }
 
-        var texture = TextureAssets.Projectile[Type].Value;
         Color color = Kind == MartialUmbrellaKind.Lin ? MartialSupportEffect.LinColor : MartialSupportEffect.YuColor;
         float tilt = MathF.Sin(age * .1f) * .14f;
-        DustArt.Sprite(texture, Projectile.Center + new Vector2(0, 3f), tilt, 1.11f, color * .44f);
-        DustArt.Sprite(texture, Projectile.Center, tilt, 1.01f, Color.Lerp(lightColor, color, .72f));
+        Rectangle frame = SpinFrame(0);
+        DustArt.Sprite(texture, Projectile.Center + new Vector2(0, 3f), tilt, 1.11f, color * .44f, frame);
+        DustArt.Sprite(texture, Projectile.Center, tilt, 1.01f, Color.Lerp(lightColor, Color.White, .55f), frame);
         DustArt.Ring(Projectile.Center, 28f, 12, color * .62f, 1.5f, age * .06f);
         if (Kind == MartialUmbrellaKind.Lin)
         {

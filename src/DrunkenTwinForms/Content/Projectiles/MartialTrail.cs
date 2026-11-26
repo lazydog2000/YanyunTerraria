@@ -21,7 +21,6 @@ public enum MartialTrailKind : byte
 
 public sealed class MartialTrail : ModProjectile
 {
-    private static readonly Color SpearRed = new(255, 148, 78);
     private static readonly Color TigerGold = new(255, 183, 82);
     private static readonly Color FeatherGold = new(255, 225, 161);
     private readonly HashSet<int> struck = new();
@@ -278,7 +277,13 @@ public sealed class MartialTrail : ModProjectile
             return;
         }
 
-        Color color = Kind == MartialTrailKind.HongSpearWind ? SpearRed : DustArt.Gold;
+        if (Kind == MartialTrailKind.HongSpearWind)
+        {
+            HongSpearArt.EmitWindFragments(Projectile.Center, direction);
+            return;
+        }
+
+        Color color = DustArt.Gold;
         Lighting.AddLight(Projectile.Center, color.ToVector3() * .33f);
         if (Age % 3 == 0)
             Dust.NewDustPerfect(Projectile.Center, DustID.FireworkFountain_Red, -Projectile.velocity * .14f,
@@ -325,7 +330,8 @@ public sealed class MartialTrail : ModProjectile
                 DrawHongTrail();
                 break;
             case MartialTrailKind.HongSpearWind:
-                DrawHongSpearTrail();
+                HongSpearArt.DrawWind(Projectile.Center, Projectile.velocity.SafeNormalize(Vector2.UnitX),
+                    Distance, MaximumDistance);
                 break;
         }
         return false;
@@ -337,24 +343,5 @@ public sealed class MartialTrail : ModProjectile
         Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
         bool distal = Tier >= DustTempering.PlanteraTier && Distance >= MaximumDistance * .68f;
         HongSwordWaveArt.DrawFlight(center, direction, Age, Distance, MaximumDistance, distal);
-    }
-
-    private void DrawHongSpearTrail()
-    {
-        Vector2 center = Projectile.Center;
-        Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
-        Vector2 perpendicular = new(-direction.Y, direction.X);
-        Color edge = SpearRed;
-        Color core = new(255, 227, 212);
-        float fade = MathHelper.Clamp((MaximumDistance - Distance) / 32f, .18f, 1f);
-        const float spread = 8f;
-        Vector2 point = center + direction * 22f;
-        Vector2 upper = center - direction * 11f + perpendicular * spread;
-        Vector2 lower = center - direction * 11f - perpendicular * spread;
-        DustArt.Line(upper, point, edge * (.86f * fade), 5f);
-        DustArt.Line(lower, point, edge * (.86f * fade), 5f);
-        DustArt.Line(upper, point, core * (.89f * fade), 2.1f);
-        DustArt.Line(lower, point, core * (.71f * fade), 1.9f);
-        DustArt.Line(center - direction * 42f, point, edge * (.54f * fade), 3.4f);
     }
 }

@@ -15,17 +15,20 @@ internal static class HongSwordArt
     private const string ScabbardTexture = "DrunkenTwinForms/Assets/HongSwordScabbard";
     private const float DrawnScale = .83f;
     private const float GuardX = 23f;
+    private const float TipX = 64f;
 
     internal static readonly Color LightBlue = new(170, 217, 255);
     private static readonly Vector2 Grip = new(11f, 13f);
     private static readonly Vector2 ScabbardLoop = new(27f, 13f);
 
-    internal static Vector2 DrawSword(Vector2 hand, float angle, int facing, float gravity, Color light, float opacity)
+    internal static (Vector2 Guard, Vector2 Tip) DrawSword(Vector2 hand, float angle, int facing, float gravity,
+        Color light, float opacity)
     {
         Texture2D sword = ModContent.Request<Texture2D>(DrawnTexture, AssetRequestMode.ImmediateLoad).Value;
         Main.EntitySpriteDraw(sword, hand - Main.screenPosition, null, Color.Lerp(light, Color.White, .4f) * opacity,
             angle, Grip, DrawnScale, Flip(facing, gravity));
-        return hand + angle.ToRotationVector2() * ((GuardX - Grip.X) * DrawnScale);
+        Vector2 bladeAxis = angle.ToRotationVector2() * DrawnScale;
+        return (hand + bladeAxis * (GuardX - Grip.X), hand + bladeAxis * (TipX - Grip.X));
     }
 
     internal static DrawData Scabbard(PlayerDrawSet drawInfo)

@@ -318,6 +318,24 @@ python -B tools/package_mod.py --sandbox-directory ../release-acceptance
 
 PHOB-15 从 GitHub `main` 的 v0.10.2 提交 `6408c3ccb0aa3db2064b055d4449c8baf59ea2a9` 整合 PHOB-3 的两段 X、蓄力瞄准及相关回归用例，以及 PHOB-14 的发布工具。模组源码 Git 树为 `f28bebf6f99eb05d20ff14758582ee9af8e0bde1`。
 
-在独立发布工作区按 PHOB-14 流程直接编译主模组并从同一沙箱打包。编译结果为 0 错误、0 警告。正式包沿用内部名称 `DrunkenTwinForms`，包内版本为 v0.10.3，使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0，含 59 个打包条目。正式包、编译产物和编译证明中的 SHA-256 一致，均为 `9594d9f867a6135f0719ab41c9b5da09cd7ae62e6eadc1cd6ff5811e67d9978d`。源码清单 SHA-256 为 `fd108a5dd101a3fd1ea649e4425fc5f8f5e89776b4b543c6995e55d395bdfb65`。v0.10.2 归档内的安装包与上一版发布提交逐字节一致。 [v0.10.3 安装包](../releases/DrunkenTwinForms.tmod)
+在独立发布工作区按 PHOB-14 流程直接编译主模组并从同一沙箱打包。编译结果为 0 错误、0 警告。正式包沿用内部名称 `DrunkenTwinForms`，包内版本为 v0.10.3，使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0，含 59 个打包条目。正式包、编译产物和编译证明中的 SHA-256 一致，均为 `9594d9f867a6135f0719ab41c9b5da09cd7ae62e6eadc1cd6ff5811e67d9978d`。源码清单 SHA-256 为 `fd108a5dd101a3fd1ea649e4425fc5f8f5e89776b4b543c6995e55d395bdfb65`。v0.10.2 归档内的安装包与上一版发布提交逐字节一致。 [v0.10.3 安装包归档](../archive/packages/DrunkenTwinForms-v0.10.3.zip)
 
 编译日志、源码清单和编译证明位于 `.local/multica/PHOB-15/release-build-final/reports/`，打包记录位于 `.local/multica/PHOB-15/package.log`。发布阶段只编译并打包，专服结果引用上节 PHOB-3 的开发受测包。实机画面和联机仍待验收。
+
+## v0.10.4 正式发布
+
+PHOB-16 从 GitHub `main` 的 v0.10.3 提交 `ee886c7e7abce3d76584b7bedd61a4f85a3882f1` 整合 PHOB-3 的无名剑剑尖弧光、无名枪红白钢枪与特效，以及 PHOB-7 的三把伞贴图和挂伞绘制。无名剑第一段冲刺、第二段三斩、1.5 秒触发窗口和蓄力瞄准沿用 v0.10.3。此次继续使用基线内的专服验证用例。
+
+三个 v0.10.0 开发受测包均通过尘、樽、六流派、千斤坠和 F6 五组专服回归。已核对纳入文件的源码清单和受测包 SHA-256。以下报告目录均相对于 `.local/multica/`。
+
+| 开发交付 | 专服回归与画面核对范围 | 受测包 SHA-256 | `verify.engine.log` 所在目录 |
+| --- | --- | --- | --- |
+| PHOB-3 无名剑弧光 | 专服覆盖双按 X、三斩、反重力和触发窗口。离屏核对七个朝向的剑尖与弧光亮端 | `ce81cfdd50ef5ed2c3fb9bc2e47a3fbbd1aa0b2bfd55d55533e470581a3aed78` | `PHOB-3/sword-arc-length/verification/reports/` |
+| PHOB-3 无名枪 | 专服覆盖起转、流云、耗魔、地牢弹道格挡、肉后跟随火圈和世花定点火圈。离屏动图展示举枪到蓄力、带火转枪、火圈和枪风 | `17a66b0cd5a80341c12b3d85507b294a9b225e0132521a1b82bbfb43e73d3ff1` | `PHOB-3/spear-art/final-verification/reports/` |
+| PHOB-7 尘伞、霖伞、玉伞 | 专服覆盖尘伞定点共鸣、霖伞随行治疗和玉伞挂伞射击。离屏核对五份贴图的透明边缘、帧格和竹柄对齐 | `afdb957f197ffccf22e34cc1f4cd0a0e4d7e2d079c8d242768fdfdf26c482ac9` | `PHOB-7/wide-canopies/verification/reports/` |
+
+尘伞飞行图集的八帧压低伞冠并展宽伞沿。霖伞和玉伞各新增一张 54×54 背包图标和一套挂伞图集。三套图集均由八个 56×48 透明帧从上到下排列，每三帧游戏更新切换一格。无名枪的持枪图为 112×22，枪尖火焰图集由六个 24×16 帧横排，枪风为 112×24。
+
+按 PHOB-14 流程在独立工作区从模组源码 Git 树 `6c70313a7b5328c06c2ce9346a355ed68cc0bffd` 直接编译主模组并从同一沙箱打包。编译为 0 错误、0 警告。正式包名为 `DrunkenTwinForms`，包内版本为 v0.10.4，使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0，含 64 个打包条目。正式包、编译产物与编译证明的 SHA-256 均为 `700fa7b9b823752905bdf9725d511ca3af30358ed8c03b69fc34dfadfdae5b36`。源码清单 SHA-256 为 `8e04377e594c7b472f3b0ab69f03cd4394d4aaf716a5ffaab58d61f84026152a`。v0.10.3 归档包内的 `.tmod` 与基线提交逐字节一致。 [v0.10.4 安装包](../releases/DrunkenTwinForms.tmod)
+
+编译日志、源码清单和 `compiled-package.json` 在 `.local/multica/PHOB-16/release-build/reports/`，打包记录在 `.local/multica/PHOB-16/package.log`。发布阶段使用上表的开发回归结果。各开发客户端均停在 Steam 登录检查，正式包的客户端画面和实际联机待验收。

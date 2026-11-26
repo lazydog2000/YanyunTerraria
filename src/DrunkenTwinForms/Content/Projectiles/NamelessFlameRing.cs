@@ -16,7 +16,9 @@ public sealed class NamelessFlameRing : ModProjectile
 
     private int OwnerId => (int)Projectile.ai[0];
     private bool FollowsOwner => Projectile.ai[2] != 0f;
-    private float Radius => attack.Plantera ? 128f : 96f;
+    private bool Plantera => Projectile.ai[1] >= DustTempering.PlanteraTier;
+    private float Radius => Plantera ? 128f : 96f;
+    private int Duration => Plantera ? 360 : 180;
 
     internal static void Spawn(IEntitySource source, Player owner, Vector2 center, MartialAttack attack)
     {
@@ -31,7 +33,7 @@ public sealed class NamelessFlameRing : ModProjectile
             return;
 
         ring.attack = attack;
-        ring.Projectile.timeLeft = attack.Plantera ? 360 : 180;
+        ring.Projectile.timeLeft = ring.Duration;
     }
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
@@ -44,7 +46,6 @@ public sealed class NamelessFlameRing : ModProjectile
         Projectile.tileCollide = false;
         Projectile.ignoreWater = true;
         Projectile.netImportant = true;
-        Projectile.hide = true;
         Projectile.noEnchantmentVisuals = true;
     }
 
@@ -64,11 +65,20 @@ public sealed class NamelessFlameRing : ModProjectile
         if (FollowsOwner)
             Projectile.Center = owner.MountedCenter;
 
+        if (age == 0 && !MartialCombatMath.Authority)
+            Projectile.timeLeft = Duration;
         age++;
         if (MartialCombatMath.Authority && age % 20 == 0)
             Pulse(owner);
         if (!Main.dedServ && age % 4 == 0)
             EmitRingDust();
+    }
+
+    public override bool PreDraw(ref Color lightColor)
+    {
+        float opacity = MathHelper.Clamp(MathHelper.Min(age / 8f, Projectile.timeLeft / 22f), 0f, 1f);
+        HongSpearArt.DrawFlameRing(Projectile.Center, Radius, age, opacity);
+        return false;
     }
 
     private void Pulse(Player owner)
@@ -94,7 +104,7 @@ public sealed class NamelessFlameRing : ModProjectile
 
     private void EmitRingDust()
     {
-        for (int index = 0; index < 6; index++)
+        for (int index = 0; index < 3; index++)
         {
             float angle = Main.rand.NextFloat(MathHelper.TwoPi);
             Vector2 direction = angle.ToRotationVector2();

@@ -45,8 +45,8 @@ Import-One 'canopy.png' 'Assets/DustCanopy.png' 22
 Import-One 'rope-final.png' 'Content/Items/CloudRopeDart.png' 26
 Import-One 'rope-final.png' 'Assets/DustDart.png' 14 .50
 
-function Import-PixelSprite($imageName, $relative) {
- $art = [Drawing.Bitmap]::FromFile((Join-Path $ArtSource $imageName))
+function Import-PixelSprite($imagePath, $relative) {
+ $art = [Drawing.Bitmap]::FromFile($imagePath)
  try {
   $sprite = [Drawing.Bitmap]::new($art.Width * 2, $art.Height * 2)
   try {
@@ -61,6 +61,10 @@ function Import-PixelSprite($imageName, $relative) {
  } finally { $art.Dispose() }
 }
 
-Import-PixelSprite 'umbrella.png' 'Content/Items/SpringUmbrella.png'
-Import-PixelSprite 'umbrella-flight.png' 'Assets/DustUmbrellaFlight.png'
-Import-PixelSprite 'paper-canopy.png' 'Assets/DustPaperCanopy.png'
+Import-PixelSprite (Join-Path $ArtSource 'umbrella.png') 'Content/Items/SpringUmbrella.png'
+Import-PixelSprite (Join-Path $ArtSource 'umbrella-flight.png') 'Assets/DustUmbrellaFlight.png'
+Import-PixelSprite (Join-Path $ArtSource 'paper-canopy.png') 'Assets/DustPaperCanopy.png'
+Import-PixelSprite (Join-Path $project 'art/lin/lin-umbrella.png') 'Content/Items/LinUmbrella.png'
+Import-PixelSprite (Join-Path $project 'art/lin/lin-umbrella-hover.png') 'Assets/LinUmbrellaHover.png'
+Import-PixelSprite (Join-Path $project 'art/yu/yu-umbrella.png') 'Content/Items/YuUmbrella.png'
+Import-PixelSprite (Join-Path $project 'art/yu/yu-umbrella-hover.png') 'Assets/YuUmbrellaHover.png'

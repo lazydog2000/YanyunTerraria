@@ -454,7 +454,8 @@ public sealed partial class MartialTechnique : ModProjectile
             NamelessFlameRing.Spawn(Projectile.GetSource_FromThis(), owner, Pivot, attack);
     }
 
-    private int SpearSpinAge => Math.Max(0, Age - (flowSpinBoost ? Dungeon ? 30 : 60 : 120) + 1);
+    private int SpearChargeTicks => flowSpinBoost ? Dungeon ? 30 : 60 : 120;
+    private int SpearSpinAge => Math.Max(0, Age - SpearChargeTicks + 1);
     private float SpearSpinGrowth => MathHelper.Clamp(SpearSpinAge / (180f + Math.Min(600, spearSpinShield)), 0f, 1f);
     private float SpearSpinRadius => Hardmode ? 94f + 48f * SpearSpinGrowth + Math.Min(24f, spearSpinShield / 20f) : 91f;
 
