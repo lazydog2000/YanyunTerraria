@@ -1,4 +1,4 @@
 displayName = Yanyun Martial Arts
-version = 0.10.2
+version = 0.10.3
 side = Both
 buildIgnore = *.csproj, *.user, *.sln, bin/*, obj/*, README.md

@@ -35,6 +35,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     private const int DustReturnPacketGrace = 18;
     private const int DustCatchResponseWait = 45;
     private const int PrimaryBufferTicks = 12;
+    private const int SwordFollowupWindow = 90;
     private const float MaximumAimDistance = 1500f;
 
     private readonly int[] martialCooldowns = new int[Enum.GetValues<MartialWeaponKind>().Length];
@@ -47,6 +48,8 @@ public sealed class MartialCombatPlayer : ModPlayer
     private bool primaryInputHeld;
     private MartialTechnique swordAction;
     private Vector2? lastSentSwordAim;
+    private int swordFollowupTicks;
+    private int swordFollowupSlot = -1;
     private uint? nativeDustInputFlight;
     private uint requestedDustCatch;
     private int dustCatchResponseTicks;
@@ -66,6 +69,10 @@ public sealed class MartialCombatPlayer : ModPlayer
 
     private MartialWeapon Held => Player.HeldItem.ModItem as MartialWeapon;
     public int MartialCooldownTicks => Held is MartialWeapon weapon ? martialCooldowns[(int)weapon.Kind] : 0;
+    internal int SwordFollowupTicks => Held is HongSword && Player.selectedItem == swordFollowupSlot
+        ? swordFollowupTicks : 0;
+    internal bool CanUseSwordMartial => CanAct() && actionTicks == 0
+        && (SwordFollowupTicks > 0 || MartialCooldownTicks == 0);
     public int SpecialCooldownTicks => Held is MartialWeapon weapon
         ? Math.Max(specialCooldowns[(int)weapon.Kind], DustFlightCooldown(weapon.Kind)) : 0;
     public int ParryCooldownTicks => parryCooldown;
@@ -196,6 +203,10 @@ public sealed class MartialCombatPlayer : ModPlayer
         }
 
         TickDown(ref actionTicks);
+        if (swordFollowupTicks > 0 && SwordFollowupTicks == 0)
+            ClearSwordFollowup();
+        else
+            TickDown(ref swordFollowupTicks);
         TickDown(ref parryCooldown);
         TickDown(ref returnedDustGraceTicks);
         TickDown(ref dustCatchResponseTicks);
@@ -255,6 +266,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         primaryInputHeld = false;
         swordAction = null;
         lastSentSwordAim = null;
+        ClearSwordFollowup();
         nativeDustInputFlight = null;
         requestedDustCatch = returnedDustFlight = 0;
         dustCatchResponseTicks = returnedDustGraceTicks = 0;
@@ -374,7 +386,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     private bool IsReady(Action action) => action switch
     {
         Action.Primary => CanRequestPrimary,
-        Action.Martial => MartialCooldownTicks == 0,
+        Action.Martial => Held is HongSword ? CanUseSwordMartial : MartialCooldownTicks == 0,
         Action.Special => SpecialCooldownTicks == 0,
         Action.Parry => parryCooldown == 0,
         Action.FollowUp => Held?.Kind == MartialWeaponKind.YuFan && actionTicks == 0,
@@ -506,6 +518,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         MartialTechniqueKind kind = action switch
         {
             Action.Primary => MartialTechnique.Basic(weapon),
+            Action.Martial when weapon == MartialWeaponKind.HongSword && SwordFollowupTicks > 0
+                => MartialTechniqueKind.HongSwordMartialFollowup,
             Action.Martial => MartialTechnique.Martial(weapon),
             Action.Special => MartialTechnique.Special(weapon, empowered),
             _ => MartialTechniqueKind.Parry
@@ -535,6 +549,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         switch (action)
         {
             case Action.Martial:
+                if (kind == MartialTechniqueKind.HongSwordMartialFollowup)
+                    ClearSwordFollowup();
                 martialCooldowns[(int)weapon] = MartialTechnique.MartialCooldown(kind);
                 break;
             case Action.Special:
@@ -550,6 +566,22 @@ public sealed class MartialCombatPlayer : ModPlayer
 
         SendState();
         return true;
+    }
+
+    internal void OpenSwordFollowup(int slot)
+    {
+        if (Player.selectedItem != slot || Held is not HongSword || !CanAct())
+            return;
+
+        swordFollowupSlot = slot;
+        swordFollowupTicks = SwordFollowupWindow;
+        SendState();
+    }
+
+    private void ClearSwordFollowup()
+    {
+        swordFollowupSlot = -1;
+        swordFollowupTicks = 0;
     }
 
     private bool AcceptYu(Action action, Vector2 direction, Vector2 worldTarget, MartialWeaponKind weapon)
@@ -914,6 +946,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         packet.Write((ushort)DrumHasteTicks);
         packet.Write(DrumKnockbackReady);
         packet.Write((ushort)DustQuickThrowTicks);
+        packet.Write((ushort)swordFollowupTicks);
+        packet.Write((sbyte)swordFollowupSlot);
         for (int i = 0; i < martialCooldowns.Length; i++)
         {
             packet.Write((ushort)martialCooldowns[i]);
@@ -938,6 +972,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         DrumHasteTicks = reader.ReadUInt16();
         DrumKnockbackReady = reader.ReadBoolean();
         DustQuickThrowTicks = reader.ReadUInt16();
+        swordFollowupTicks = reader.ReadUInt16();
+        swordFollowupSlot = reader.ReadSByte();
         for (int i = 0; i < martialCooldowns.Length; i++)
         {
             martialCooldowns[i] = reader.ReadUInt16();

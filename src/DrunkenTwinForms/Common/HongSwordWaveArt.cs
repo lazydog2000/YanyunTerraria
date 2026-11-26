@@ -68,18 +68,18 @@ internal static class HongSwordWaveArt
         DrawMote(guard, 1.4f + charge * 2.9f, Silver * glow);
     }
 
-    internal static void DrawUppercut(Vector2 center, float angle, float side, float reach, float progress, float opacity)
+    internal static void DrawSwordSlash(Vector2 center, float angle, float side, float reach, float progress, float opacity)
     {
-        float trail = .23f + .69f * progress;
-        const int samples = 15;
+        float trail = .27f + .84f * progress;
+        const int samples = 19;
         for (int index = samples - 1; index >= 0; index--)
         {
             float lag = index / (samples - 1f);
             Vector2 axis = (angle + lag * trail * side).ToRotationVector2();
             float bow = MathF.Sin(lag * MathHelper.Pi);
-            Vector2 point = center + axis * (reach - 23f + bow * 15f - lag * 12f);
+            Vector2 point = center + axis * (reach - 39f + bow * 25f - lag * 15f);
             float alpha = (.98f - lag * .86f) * opacity;
-            float size = 2f + 4f * MathF.Sin((1f - lag) * 2.35f);
+            float size = 2.5f + 5f * MathF.Sin((1f - lag) * 2.35f);
             DrawMote(point - axis * (4f + 3f * bow), size * .81f, Blue * (alpha * .64f));
             DrawMote(point, size, Blue * alpha);
             DrawMote(point + axis * 1.6f, size * .58f,
@@ -91,7 +91,7 @@ internal static class HongSwordWaveArt
             float lag = (index + 1f) / 10f;
             Vector2 axis = (angle + lag * trail * side).ToRotationVector2();
             Vector2 tangent = new Vector2(-axis.Y, axis.X) * side;
-            Vector2 point = center + axis * (reach - 13f + (index % 4 - 1) * 7f)
+            Vector2 point = center + axis * (reach - 30f + (index % 4 - 1) * 9f)
                 + tangent * (MathF.Sin(index * 5.2f) * (4f + 3f * progress));
             DrawMote(point, 1.35f + (index % 3) * .75f, HongSwordArt.LightBlue * (opacity * (.92f - .54f * lag)));
         }

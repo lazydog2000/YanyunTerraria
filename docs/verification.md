@@ -1,5 +1,24 @@
 # 验证记录
 
+## 开发回归与发布构建
+
+开发工单在 PowerShell 7 中使用独立沙箱运行无界面专服。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/mod-verification
+```
+
+`reports/verify.engine.log` 记录尘、樽、六流派、千斤坠和 F6 的实测结果，五组检查通过后写出 `reports/verified-package.sha256`。交付时记录实际验证的源码快照、日志路径和包哈希。`-SkipBuild -Verify` 可在已有包上重跑专服回归。
+
+正式发布引用对应的开发验证记录。从固定源码工作区使用独立发布沙箱，先编译主模组，再打包同一份产物。
+
+```powershell
+./tools/Build-Mod.ps1 -SandboxDirectory .local/release
+python -B tools/package_mod.py --sandbox-directory .local/release
+```
+
+两条命令使用同一个沙箱。必要时用 `-TmlDirectory` 指定 tModLoader 路径。编译成功且源码清单保持一致后，会写出 `reports/source-manifest.json` 和 `reports/compiled-package.json`。编译证明同时记录清单和生成包的 SHA-256。打包脚本还核对工作区源码与清单、包内名称和版本、包完整性、资源及旧包归档。发布时记录源码快照、包内模组版本、tModLoader 版本与完整 SHA-256。
+
 ## v0.4.1 构建与验证
 
 2026 年 11 月 23 日在 `D:\Project\YanyunTerraria` 使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0 构建。模组编译结果为 0 错误、0 警告。同一份安装包在 v2025.12.3.0 与本机 Steam 版 v2026.09.3.1 上通过了尘、樽和测试快捷键的引擎验证。游戏包随附樽系虎头和粒子贴图。
@@ -29,7 +48,7 @@
 
 多人归属与出招测试使用同一专服里的两个玩家实体。双图形客户端的手感和高延迟表现仍待实机体验。
 
-### 在项目根目录复验
+### 当时的构建与打包命令
 
 ```powershell
 ./tools/Build-Mod.ps1 -Verify
@@ -266,6 +285,39 @@ PHOB-13 在 v0.10.1 基线上纳入 PHOB-3 的无名剑动作与特效调整。�
 
 无名剑 X 用例分别覆盖左、右朝向和正、反重力。前 6 帧蓄势期间无位移和命中，第 7 帧前上方突进并先命中低处目标，随后命中高处目标并叠加一层失衡，身后的目标未受击。左键点按、蓄满以最新准星出波、强化剑气三连发和 C 短蓄用例也通过。
 
-发布脚本核对了固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `9460611e12b57c373a848e55be559bb46c331b8ae622e6c83f622cce87ca23ca`，与专服受测包一致。 [v0.10.2 安装包](../releases/DrunkenTwinForms.tmod)
+发布脚本核对了固定源码清单、中英本地化和打包贴图尺寸。正式包包含 59 个条目，SHA-256 为 `9460611e12b57c373a848e55be559bb46c331b8ae622e6c83f622cce87ca23ca`，与专服受测包一致。 [v0.10.2 安装包归档 ZIP](../archive/packages/DrunkenTwinForms-v0.10.2.zip)
 
 使用同一份包启动静音图形客户端，日志报 `Please ensure Steam is logged in and running.`，启动在进入测试世界前终止。PHOB-3 开发时已离屏预览粒子汇聚及左右上挑弧光。本次正式包的游戏内动作、特效及真实联机仍待验收。客户端日志位于 `.local/multica/PHOB-13/client.engine.log`。
+
+## PHOB-14 直接编译与打包验证
+
+以 v0.10.2 发布提交 `6408c3ccb0aa3db2064b055d4449c8baf59ea2a9` 为基线。以下第一条命令在独立工作区 `.local/multica/PHOB-14/checkout` 运行，第二条命令在包含相同模组源码、预置 v0.10.1 安装包的 `.local/multica/PHOB-14/acceptance/package-fixture` 运行。
+
+```powershell
+./tools/Build-Mod.ps1 -TmlDirectory ../../../tModLoader -SandboxDirectory ../acceptance/release-acceptance
+python -B tools/package_mod.py --sandbox-directory ../release-acceptance
+```
+
+两条命令均以退出码 0 完成。编译为 0 错误、0 警告，发布沙箱只生成主模组和编译报告，运行时的 `server.log` 哈希和修改时间未变化。产物为 `DrunkenTwinForms` v0.10.2，tModLoader v2025.12.3.0，含 59 个条目。编译证明记录的包 SHA-256 为 `cbd273f50100b4afd0a9aea53164a8a7c1b0e721c8de682f868716e88d82ef67`，与沙箱编译产物和打包输出的哈希一致，两份文件逐字节相同。隔离目录中生成的 v0.10.1 归档与原 v0.10.1 包逐字节一致。正式安装包保持原样，验证包仅留在本机。
+
+移除编译证明、替换为另一个同版本包、改动源码清单、改动工作区源码、预置错误旧包归档，以及尝试用不同产物替换同版本包，打包命令均以退出码 1 拒绝。已有证明的沙箱在重新编译失败后撤掉旧证明和旧产物，打包同样被拒绝。结果见 `.local/multica/PHOB-14/acceptance.log`。
+
+在另一个沙箱 `.local/multica/PHOB-14/acceptance/development-verify` 实际运行了 `-Verify` 和 `-SkipBuild -Verify`，两次均通过尘、樽、六流派、千斤坠和 F6 五组检查。两次验证的包 SHA-256 均为 `e452220283fdec966fc052d09af226ba0f9e3684604149eadb4b693e57417a6f`，与该沙箱的编译证明一致。控制台记录分别保存在 `.local/multica/PHOB-14/development-verify.log` 和 `.local/multica/PHOB-14/development-verify-skip-build.log`。
+
+## PHOB-3 无名剑两段 X 与蓄力瞄准
+
+在 Terraria 1.4.4.9 和 tModLoader v2025.12.3.0 上，对 `.local/multica/PHOB-3/sword-two-stage/source-final/DrunkenTwinForms` 的 v0.10.0 开发源码快照构建。开发受测包 SHA-256 为 `9c7c1f88ec28112762b6c5a3e309796bc71662ad45dc96d7d91e0eed2a8a1f11`。尘、樽、六流派、千斤坠和 F6 五组专服回归通过，日志位于 `.local/multica/PHOB-3/sword-two-stage/final-verification/reports/verify.engine.log`。
+
+- 第一次按 X 举剑沿准星冲刺，冲刺位移持续 10 帧，空旷地名义距离约 118 像素。回归检查斜向速度和命中、冲刺中提前按键、第一段结束后重新按键、1.5 秒窗口过期和换栏取消。
+- 第二段在第 6、21、36 帧依次发动下斩、上挑、下斩。每次挥剑持续 8 帧。回归检查左右与正反重力下的命中先后和升降位移，也验证了贴地起手的小跳、三斩的等额伤害护盾、肉后回血和世花无敌。
+- 左键和 C 蓄力时在出波前移动角色并改变准星，确认剑先转向，随后确认剑气沿蓄满时的方向发出。
+
+离屏核对了四个准星方向的持剑姿势及左右两侧的三斩弧光。图形客户端停在 Steam 登录检查，实机画面和联机待验收。日志位于 `.local/multica/PHOB-3/sword-two-stage/client/client-check.log`。
+
+## v0.10.3 正式发布
+
+PHOB-15 从 GitHub `main` 的 v0.10.2 提交 `6408c3ccb0aa3db2064b055d4449c8baf59ea2a9` 整合 PHOB-3 的两段 X、蓄力瞄准及相关回归用例，以及 PHOB-14 的发布工具。模组源码 Git 树为 `f28bebf6f99eb05d20ff14758582ee9af8e0bde1`。
+
+在独立发布工作区按 PHOB-14 流程直接编译主模组并从同一沙箱打包。编译结果为 0 错误、0 警告。正式包沿用内部名称 `DrunkenTwinForms`，包内版本为 v0.10.3，使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0，含 59 个打包条目。正式包、编译产物和编译证明中的 SHA-256 一致，均为 `9594d9f867a6135f0719ab41c9b5da09cd7ae62e6eadc1cd6ff5811e67d9978d`。源码清单 SHA-256 为 `fd108a5dd101a3fd1ea649e4425fc5f8f5e89776b4b543c6995e55d395bdfb65`。v0.10.2 归档内的安装包与上一版发布提交逐字节一致。 [v0.10.3 安装包](../releases/DrunkenTwinForms.tmod)
+
+编译日志、源码清单和编译证明位于 `.local/multica/PHOB-15/release-build-final/reports/`，打包记录位于 `.local/multica/PHOB-15/package.log`。发布阶段只编译并打包，专服结果引用上节 PHOB-3 的开发受测包。实机画面和联机仍待验收。

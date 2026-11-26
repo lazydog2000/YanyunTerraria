@@ -56,7 +56,7 @@ Items: {
 
 	HongSword: {
 		DisplayName: Nameless Sword
-		Tooltip: Tap to slash nearby enemies or hold to charge a wave. X winds up, lunges upward into a slash, and grants a shield from follow-up damage. C fires a wave, retreats, and grants Flowing Cloud.
+		Tooltip: Tap to slash nearby enemies or hold to aim and charge a wave. X dashes toward your cursor. Press X again after the dash for three cuts. C fires a wave, retreats, and grants Flowing Cloud.
 	}
 
 	HongSpear: {
@@ -283,7 +283,7 @@ WeaponSkills: {
 
 	HongSword: {
 		Basic: Tap for a close-range slash. Hold for 1.5 seconds to fire toward your cursor when the charge completes. Shield, damage reduction, or Flowing Cloud fires three waves in succession.
-		Martial: Wind up, then lunge diagonally upward and slash from low to high. Hits stack Imbalance. Follow with three cuts, or an Iai thrust in Hardmode. Gain a shield equal to follow-up damage. In Hardmode, that damage also restores 10% as life.
+		Martial: Dash toward the cursor with your sword raised. Press X again within 1.5 seconds after the dash to cut down, up, then down. Hits stack Imbalance. The three cuts grant a shield equal to their damage and restore 10% of that damage as life in Hardmode.
 		Special: Briefly charge and fire toward your cursor when the charge completes. Retreat and gain Flowing Cloud shared with Nameless Spear.
 		Dungeon: Damage nearby enemies while charging; gain wave critical chance from defense.
 		Hardmode: Charge faster and increase wave knockback.
@@ -341,6 +341,7 @@ Hud: {
 	Skill: "[{0}] {1}"
 	SkillRequirement: "{0} · {1}"
 	NamelessShield: Special Shield {0} · {1}s
+	SwordFollowup: Three Cuts · {0}s
 	NamelessFlow: Flowing Cloud · {0}s
 	Cooldown: "[{0}] {1} · {2}s"
 	Empowerment: "{0} · {1}s to follow up"
@@ -399,7 +400,7 @@ Hud: {
 		}
 
 		HongSword: {
-			Martial: Rising Cut
+			Martial: Sword Dash
 			Special: Charged Sword Wave
 		}
 

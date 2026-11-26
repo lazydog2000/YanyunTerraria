@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 当前安装包和源码均为 **v0.10.2**，内部名称为 `DrunkenTwinForms`，构建基线为 Terraria 1.4.4.9、tModLoader v2025.12.3.0。 [当前安装包](releases/DrunkenTwinForms.tmod)
+- 当前安装包和源码均为 **v0.10.3**，内部名称为 `DrunkenTwinForms`，构建基线为 Terraria 1.4.4.9、tModLoader v2025.12.3.0。 [当前安装包](releases/DrunkenTwinForms.tmod)
 - 樽系包含虎头粒子、训练假人与蛇元素双刀。双刀 X 命中挂蛇印，强化 C 腾空冲向鼠标位置，并以双蛇和 PixelFX 追击带印敌人。
 - 双刀普攻周期为 25 帧，前手大弯刀在第 6–10 帧挥斩，后手小弯刀在第 14–18 帧反斩。刀尖 PixelFX 火星跟随挥斩。
 - 玉扇、玉伞与翊扇加入浮空联动。玉扇可追击浮空或滞骨目标，玉伞靠繁花维持挂伞射击，翊扇的掷扇追击可以使可控敌人浮空，为自己或队友创造追击机会。
@@ -14,7 +14,7 @@ v0.9.0 重做无名剑、无名枪的四档招式。无名剑的地牢蓄力会�
 
 v0.10.0 的玉扇龙卷可命中贴身敌人。近战普攻和无名武学的出招特效更贴合实际攻击范围。技能收招时可预输入一次左键普攻，十二件武器的普攻都可以打破原版可斩断的物件。
 
-v0.10.2 更新无名剑动作与特效。挥剑和出波时移除了折线与剑身前的直线。左键和 C 蓄力时，蓝白粒子向护手汇聚。X 先收剑屈臂蓄势 6 帧，再向前上方突进，由下往上挑斩。左键可点按近斩，蓄满朝此时的准星发出剑气，强化普攻每隔 5 帧发一道，共三道。
+v0.10.3 将无名剑 X 拆成两段。第一次按 X 举剑朝准星冲刺，结束后 1.5 秒内再按 X，依次下斩、上挑、下斩，角色随挥剑升降，每斩都带蓝白弧光。左键和 C 蓄力时剑尖随准星转动，蓄满时沿该方向发出剑气。
 
 尘伞 C 可在原有射程内按准星定点留下共鸣伞影。尘伞采用带梅枝与垂穗的粉紫油纸伞外观，往返飞行时伞面绕竖直竹柄旋转。
 
@@ -53,7 +53,7 @@ v0.10.0 重做牵丝翊。翊扇以掷扇、扶风法阵和流风追击辅助队
 | `archive` | 历史发布和开发资料 |
 | `.local` | 隔离运行时、构建输出和测试日志 |
 
-在项目根目录使用 PowerShell 7。将示例目录换成当前任务的 `.local` 子目录，可用 `-TmlDirectory` 指定 tModLoader 安装目录。日常回归用独立测试世界运行无界面专服。
+在项目根目录使用 PowerShell 7。将示例目录换成当前任务的 `.local` 子目录，可用 `-TmlDirectory` 指定 tModLoader 安装目录。开发时用独立测试世界运行无界面专服，并记录源码快照、专服日志和验证包的 SHA-256。
 
 ```powershell
 ./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/mod-verification
@@ -65,12 +65,12 @@ v0.10.0 重做牵丝翊。翊扇以掷扇、扶风法阵和流风追击辅助队
 ./tools/Start-ValidationClient.ps1 -SandboxDirectory .local/client-verification
 ```
 
-v0.10.2 固定源码快照通过了尘、樽、六流派、千斤坠及 F6 五组专服检查。各版本的实机与联机测试见[验证记录](docs/verification.md)。
+无名剑两段 X 与蓄力瞄准在 PHOB-3 的开发快照通过了尘、樽、六流派、千斤坠及 F6 五组专服检查。v0.10.3 正式包按发布流程另行编译打包，实机画面与联机待验收。 [验证记录](docs/verification.md)
 
-日常交付源码和验证结果。用户明确要求发布时，发布新内容先提升版本号并保存固定源码快照。将示例中的源码快照和构建目录换成本次发布的路径。发布脚本会核对工作源码与验证快照，并将旧包归入 `archive/packages`。
+日常交付源码和验证结果。用户明确要求发布时，引用纳入改动的开发验证记录，发布新内容先提升版本号。以下命令在固定源码工作区运行，使用同一个独立发布沙箱。第一条命令只编译主模组，第二条命令根据源码清单和编译证明核对产物，并将旧包归入 `archive/packages`。
 
 ```powershell
-./tools/Build-Mod.ps1 -Verify -ModSource .local/release/source/DrunkenTwinForms -SandboxDirectory .local/release
+./tools/Build-Mod.ps1 -SandboxDirectory .local/release
 python -B tools/package_mod.py --sandbox-directory .local/release
 ```
 

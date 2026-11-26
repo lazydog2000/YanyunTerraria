@@ -30,6 +30,8 @@ public sealed partial class MartialTechnique
         : Plantera && Age >= SwordChargeTicks ? Age % SwordChargeTicks : Age - SwordChargeTicks;
     private int LastSwordWaveOffset => Math.Max(0, swordVolleySize - 1) * SwordWaveSpacing;
     private int SwordVolleyRecoveryEnd => LastSwordWaveOffset + SwordReleaseRecovery;
+    private bool SwordIsCharging => swordTapStart < 0 && (SwordWaveReleaseAge < 0
+        || (Kind == HongSwordBasic && Plantera && SwordWaveReleaseAge >= SwordVolleyRecoveryEnd));
     private int SwordWaveFlashAge
     {
         get
@@ -77,9 +79,7 @@ public sealed partial class MartialTechnique
         bool tapping = swordTapStart >= 0;
         int releaseAge = SwordWaveReleaseAge;
         bool release = tapping ? Age == swordTapStart + 1 : releaseAge == 0;
-        bool charging = !tapping && (releaseAge < 0
-            || (Kind == HongSwordBasic && Plantera && releaseAge >= SwordVolleyRecoveryEnd));
-        if (!release && !charging)
+        if (!release && !SwordIsCharging)
             return;
 
         Vector2 heading = (point - Pivot).SafeNormalize(Direction);
@@ -92,12 +92,17 @@ public sealed partial class MartialTechnique
                 Projectile.netUpdate = true;
             }
         }
-        if (release)
+        if (release || Vector2.DistanceSquared(Direction, heading) > .0003f)
         {
             Projectile.velocity = heading;
             Projectile.netUpdate = true;
         }
     }
+
+    private Vector2 SwordPoseDirection(Player owner) =>
+        SwordIsCharging && !Main.dedServ && owner.whoAmI == Main.myPlayer
+            && !owner.mouseInterface && !Main.mapFullscreen
+            ? (Main.MouseWorld - Pivot).SafeNormalize(Direction) : Direction;
 
     public override void OnKill(int timeLeft)
     {

@@ -126,7 +126,7 @@ public sealed partial class SixSchoolsVerificationSystem
                     Require(arena.Combat.TryUseSpecial(new Vector2(100f, 0f)), "C begins its short charge");
                 else
                     arena.UseItem(releaseAfter: false);
-                arena.Tick((special ? 18 : 90) - 1);
+                arena.Tick((special ? 18 : 90) - 2);
                 arena.Player.position += new Vector2(25f, 0f);
                 arena.Aim(new Vector2(-160f, -93f));
                 Vector2 expected = new Vector2(-160f, -90f).SafeNormalize(Vector2.UnitX);
@@ -141,6 +141,10 @@ public sealed partial class SixSchoolsVerificationSystem
                     Main.netMode = mode;
                 }
                 arena.Tick();
+                MartialTechnique charge = arena.Attacks<MartialTechnique>().Single();
+                Require(Vector2.Dot(charge.Direction, expected) > .999f && !arena.Attacks<MartialTrail>().Any(),
+                    "the held blade tracks the cursor during the charge, before emitting a wave");
+                arena.Tick();
                 MartialTrail wave = arena.Attacks<MartialTrail>().Single(trail => trail.Kind == MartialTrailKind.HongSwordWave);
                 Require(Vector2.Dot(wave.Projectile.velocity.SafeNormalize(Vector2.UnitX), expected) > .999f,
                     "a sword wave follows the final world cursor after movement and a change of side");
@@ -153,7 +157,7 @@ public sealed partial class SixSchoolsVerificationSystem
         }
     }
 
-    private void NamelessSwordUppercut(CombatArena arena)
+    private void NamelessSwordMartialCombo(CombatArena arena)
     {
         try
         {
@@ -163,30 +167,87 @@ public sealed partial class SixSchoolsVerificationSystem
                 arena.Reset();
                 arena.Player.gravDir = gravity;
                 CombatArena.Equip<HongSword>(arena.Player);
-                NPC low = arena.Enemy(0, new Vector2(46f * facing, 30f * gravity));
-                NPC high = arena.Enemy(1, new Vector2(51f * facing, -65f * gravity));
-                NPC behind = arena.Enemy(2, new Vector2(-55f * facing, 0f));
-
-                Require(arena.Combat.TryUseMartial(new Vector2(facing, .9f * gravity)),
-                    "Nameless Sword X accepts aim on either side and under either gravity");
-                arena.Tick(6);
-                Require(arena.Player.velocity == Vector2.Zero && low.life == CombatArena.EnemyLife
-                    && high.life == CombatArena.EnemyLife, "the uppercut winds up before moving or hitting");
-                arena.Tick();
-                Require(arena.Player.velocity.X * facing > 8f && arena.Player.velocity.Y * gravity < -4f
-                    && low.life < CombatArena.EnemyLife && high.life == CombatArena.EnemyLife,
-                    "the uppercut launches diagonally up and cuts low first, even with the cursor aimed down");
+                Vector2 aim = new(facing, .46f * gravity);
+                NPC onDash = arena.Enemy(0, aim * 60f);
+                Require(arena.Combat.TryUseMartial(aim), "X starts the sword dash");
+                MartialTechnique dash = arena.Attacks<MartialTechnique>().Single();
                 arena.Tick(4);
-                Require(high.life < CombatArena.EnemyLife && behind.life == CombatArena.EnemyLife
-                    && high.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 1,
-                    "the uppercut rises into the upper target once and misses the target behind");
+                Require(Vector2.Dot(arena.Player.velocity.SafeNormalize(Vector2.Zero), aim.SafeNormalize(Vector2.Zero)) > .999f
+                    && onDash.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 1,
+                    "the first X moves and hits along the cursor, under either gravity and facing");
+                Require(!arena.Combat.TryUseMartial(aim), "X during the dash does not queue the second stage");
+                arena.Tick(dash.Duration - dash.Age + 10);
+                Require(!arena.Attacks<MartialTechnique>().Any() && arena.Combat.NamelessShield == 0,
+                    "the dash ends without automatically doing the slashes or granting their shield");
+
+                NPC high = arena.Enemy(1, new Vector2(58f * facing, -67f * gravity));
+                NPC low = arena.Enemy(2, new Vector2(58f * facing, 65f * gravity));
+                NPC behind = arena.Enemy(3, new Vector2(-75f * facing, 0f));
+                Require(arena.Combat.TryUseMartial(aim), "a fresh X after the dash begins the three-cut follow-up");
+                MartialTechnique cuts = arena.Attacks<MartialTechnique>().Single();
+                Require(cuts.Kind == MartialTechniqueKind.HongSwordMartialFollowup, "the second X is a separate technique");
+                arena.Tick(6);
+                Require(high.life < CombatArena.EnemyLife && low.life == CombatArena.EnemyLife
+                    && arena.Player.velocity.Y * gravity > 4f, "the first cut starts high and moves down");
+                arena.Tick(15);
+                Require(low.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 2
+                    && high.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 1
+                    && arena.Player.velocity.Y * gravity < -5f, "the second cut starts low and moves up");
+                arena.Tick(15);
+                Require(high.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 3
+                    && low.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 2
+                    && behind.life == CombatArena.EnemyLife && arena.Player.velocity.Y * gravity > 4f,
+                    "the third cut starts high and moves down without hitting behind");
+                Require(!arena.Combat.TryUseMartial(aim), "the follow-up can only be used once per dash");
             }
         }
         finally
         {
             arena.Player.gravDir = 1f;
         }
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword X wind-up, diagonal launch, low-to-high hits and mirrored gravity");
+        arena.Reset();
+        CombatArena.Equip<HongSword>(arena.Player);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "starts a dash with an expiring follow-up window");
+        MartialTechnique expiringDash = arena.Attacks<MartialTechnique>().Single();
+        arena.Tick(expiringDash.Duration + 91);
+        Require(!arena.Combat.TryUseMartial(CombatArena.Right), "an expired window leaves the dash cooldown in effect");
+        arena.Tick(arena.Combat.MartialCooldownTicks);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.Attacks<MartialTechnique>().Single().Kind == MartialTechniqueKind.HongSwordMartial,
+            "the next X starts a new dash after cooldown");
+
+        arena.Reset();
+        CombatArena.Equip<HongSword>(arena.Player);
+        CombatArena.PutWeapon<HongSword>(arena.Player, 1);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "starts a dash before switching slots");
+        arena.Tick(arena.Attacks<MartialTechnique>().Single().Duration + 1);
+        arena.Player.selectedItem = 1;
+        arena.Tick();
+        arena.Player.selectedItem = 0;
+        Require(!arena.Combat.TryUseMartial(CombatArena.Right), "switching slots clears the follow-up even with a second sword");
+
+        arena.Reset();
+        CombatArena.Equip<HongSword>(arena.Player);
+        int floorY = (int)MathF.Ceiling(arena.Player.Bottom.Y / 16f);
+        int floorX = (int)(arena.Player.Center.X / 16f);
+        arena.Player.Bottom = new Vector2(arena.Player.Bottom.X, floorY * 16f);
+        for (int x = floorX - 3; x <= floorX + 3; x++)
+        {
+            Tile tile = Main.tile[x, floorY];
+            tile.HasTile = true;
+            tile.TileType = TileID.Stone;
+        }
+        float standingY = arena.Player.position.Y;
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "starts a dash while standing on a solid floor");
+        arena.Tick(arena.Attacks<MartialTechnique>().Single().Duration + 1);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "starts the cuts on the floor");
+        arena.Tick(5, simulatePlayerMovement: true);
+        float liftedY = arena.Player.position.Y;
+        arena.Tick(1, simulatePlayerMovement: true);
+        Require(liftedY < standingY - 5f && arena.Player.position.Y > liftedY,
+            "the first cut hops off the floor before moving downward");
+
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword two X presses, aimed dash, down-up-down cuts, mirrored gravity and window expiry");
     }
 
     private void WeaponTileCutting(CombatArena arena)

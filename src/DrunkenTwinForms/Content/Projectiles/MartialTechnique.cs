@@ -25,7 +25,7 @@ public enum MartialTechniqueKind : byte
     YiDrumBasic, YiDrumMartial, YiDrumSpecial,
     HongSwordBasic, HongSwordMartial, HongSwordSpecial,
     HongSpearBasic, HongSpearMartial, HongSpearSpecial,
-    Parry
+    Parry, HongSwordMartialFollowup
 }
 
 public sealed partial class MartialTechnique : ModProjectile
@@ -55,12 +55,6 @@ public sealed partial class MartialTechnique : ModProjectile
     private const int SwordRelease = 18;
     private const int SwordRetreatStart = 22;
     private const int SwordRetreatEnd = 26;
-    private const int SwordUppercutFirst = 7;
-    private const int SwordUppercutLast = 11;
-    private const float SwordUppercutLow = .64f;
-    private const float SwordUppercutHigh = -.93f;
-    private const float SwordUppercutReach = 89f;
-    private const int SwordFollowupFirst = 15;
     private const int SpearWind = 17;
     private const int SupportRelease = 9;
     private const int DustUmbrellaQuickRelease = 4;
@@ -79,7 +73,6 @@ public sealed partial class MartialTechnique : ModProjectile
     private bool flowSpinBoost;
     private bool namelessShieldGranted;
     private int namelessShieldDamage;
-    private int namelessSwordFollowupDamage;
     private int spearSpinShield;
     private int nextSpearWindTick;
 
@@ -145,7 +138,8 @@ public sealed partial class MartialTechnique : ModProjectile
         DustUmbrellaSpecial => 22,
         DustDartMartial => 26,
         DustDartSpecial => Plantera ? 33 : 23,
-        HongSwordMartial => 31,
+        HongSwordMartial => SwordDashLast + 6,
+        HongSwordMartialFollowup => SwordCutFirst + 2 * SwordCutSpacing + SwordCutLength + 7,
         HongSpearMartial => 25,
         HongSwordSpecial => 30,
         HongSpearSpecial => 30,
@@ -182,7 +176,7 @@ public sealed partial class MartialTechnique : ModProjectile
     {
         ZunKnucklesMartial => 120,
         ZunBladesMartial or DustDartMartial => 135,
-        DustUmbrellaMartial or HongSwordMartial => 125,
+        DustUmbrellaMartial or HongSwordMartial or HongSwordMartialFollowup => 125,
         HongSpearMartial => 115,
         _ => 180
     };
@@ -219,7 +213,7 @@ public sealed partial class MartialTechnique : ModProjectile
             return null;
 
         technique.attack = attack;
-        if (kind is HongSwordBasic or HongSwordSpecial)
+        if (kind is HongSwordBasic or HongSwordSpecial or HongSwordMartial or HongSwordMartialFollowup)
             technique.swordSlot = owner.selectedItem;
         if (kind == ZunBladesEmpowered)
         {
@@ -310,6 +304,12 @@ public sealed partial class MartialTechnique : ModProjectile
             }
             Projectile.timeLeft = 2;
         }
+        if (MartialCombatMath.Authority && Kind is (HongSwordMartial or HongSwordMartialFollowup)
+            && (owner.selectedItem != swordSlot || owner.HeldItem.ModItem is not HongSword))
+        {
+            Projectile.Kill();
+            return;
+        }
         if (Age >= Duration)
         {
             FinishNamelessTechnique(owner);
@@ -333,7 +333,7 @@ public sealed partial class MartialTechnique : ModProjectile
         if (Kind != Parry)
             owner.ChangeDir(Facing);
 
-        if (Plantera && Kind is HongSwordMartial or HongSwordSpecial)
+        if (Plantera && Kind is HongSwordMartial or HongSwordMartialFollowup or HongSwordSpecial)
         {
             owner.immune = true;
             owner.immuneTime = Math.Max(owner.immuneTime, 2);
@@ -380,7 +380,10 @@ public sealed partial class MartialTechnique : ModProjectile
                     Sweep(owner, DartFollowUp, 24, Forward, -1.3f, 1.3f, 155f, 24f, 1.34f);
                 break;
             case HongSwordMartial:
-                NamelessSwordMartial(owner);
+                NamelessSwordDash(owner);
+                break;
+            case HongSwordMartialFollowup:
+                NamelessSwordFollowup(owner);
                 break;
             case HongSwordSpecial:
                 if (Age == SwordRelease)
@@ -437,30 +440,6 @@ public sealed partial class MartialTechnique : ModProjectile
         HongSwordBasic when swordTapStart >= 0 => SwordTapHit(owner),
         _ => null
     };
-
-    private void NamelessSwordMartial(Player owner)
-    {
-        if (Age < SwordUppercutFirst)
-            Move(owner, new Vector2(owner.velocity.X * .62f, owner.velocity.Y));
-        else if (Age < SwordUppercutLast)
-            Move(owner, new Vector2(Facing * 9.4f, -4.8f * owner.gravDir));
-        else if (Age == SwordUppercutLast)
-            Move(owner, owner.velocity * .35f);
-
-        ApplyMelee(owner, NamelessSwordMartialHit(owner));
-    }
-
-    private MeleeHit? NamelessSwordMartialHit(Player owner)
-    {
-        if (Age <= SwordUppercutLast)
-            return SweepHit(owner, SwordUppercutFirst, SwordUppercutLast, Forward,
-                SwordUppercutLow, SwordUppercutHigh, SwordUppercutReach, 26f, .82f);
-        if (Hardmode)
-            return ThrustHit(SwordFollowupFirst, 18, Direction, 148f, 32f, .94f, 1.05f, phase: 1);
-        return SweepHit(owner, SwordFollowupFirst, 17, Direction, -.98f, .67f, 109f, 26f, .70f, phase: 1, knockback: .9f)
-            ?? SweepHit(owner, 19, 21, Direction, .67f, -.98f, 103f, 25f, .67f, phase: 2, knockback: .9f)
-            ?? SweepHit(owner, 23, 25, Direction, -.98f, .67f, 112f, 27f, .75f, phase: 3, knockback: 1f);
-    }
 
     private MeleeHit? NamelessSpearDashHit() => ThrustHit(5, 15, Direction, 184f, 28f, 1.16f, .55f);
 
@@ -543,12 +522,14 @@ public sealed partial class MartialTechnique : ModProjectile
             return;
 
         MartialCombatPlayer combat = owner.GetModPlayer<MartialCombatPlayer>();
-        if (Kind == HongSwordMartial && !namelessShieldGranted)
+        if (Kind == HongSwordMartial)
+            combat.OpenSwordFollowup(swordSlot);
+        else if (Kind == HongSwordMartialFollowup && !namelessShieldGranted)
         {
             namelessShieldGranted = true;
             combat.GrantNamelessShield(namelessShieldDamage, regeneratesLife: Plantera);
-            if (Hardmode && namelessSwordFollowupDamage > 0)
-                combat.Heal(Math.Max(1, namelessSwordFollowupDamage / 10));
+            if (Hardmode && namelessShieldDamage > 0)
+                combat.Heal(Math.Max(1, namelessShieldDamage / 10));
         }
         else if (Kind == HongSpearSpecial && Hardmode && !namelessShieldGranted)
         {
@@ -874,7 +855,7 @@ public sealed partial class MartialTechnique : ModProjectile
             struck.Add(root);
             lastTarget = npc.whoAmI;
             int dealt = Math.Max(0, lifeBefore - rootNpc.life);
-            if (Kind == HongSwordMartial)
+            if (Kind is HongSwordMartial or HongSwordMartialFollowup)
                 NamelessCombatGlobalNPC.ApplyImbalance(npc);
             else if (Kind == HongSpearMartial)
             {
@@ -884,12 +865,8 @@ public sealed partial class MartialTechnique : ModProjectile
             else if (Kind == HongSpearSpecial)
                 NamelessCombatGlobalNPC.ApplyRootOrSlow(npc, 90);
 
-            if (Kind == HongSwordMartial && phase > 0)
-            {
+            if (Kind == HongSwordMartialFollowup)
                 namelessShieldDamage = Math.Min(ushort.MaxValue, namelessShieldDamage + dealt);
-                if (Hardmode)
-                    namelessSwordFollowupDamage = Math.Min(ushort.MaxValue, namelessSwordFollowupDamage + dealt);
-            }
             else if (Kind == HongSpearSpecial && Hardmode)
                 namelessShieldDamage = Math.Min(ushort.MaxValue, namelessShieldDamage + dealt);
             if (push)

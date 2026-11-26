@@ -40,7 +40,9 @@ function Start-Loader([string]$label,[string[]]$loaderArgs,[switch]$server){
  $info.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
  $info.RedirectStandardInput=$true;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
  $info.Environment['TEMP']=$temp;$info.Environment['TMP']=$temp
- foreach($a in (@('tModLoader.dll','-server','-tmlsavedirectory',$sandbox,'-steamworkshopfolder',$workshop)+$loaderArgs)){$info.ArgumentList.Add($a)}
+ $info.ArgumentList.Add('tModLoader.dll')
+ if($server){$info.ArgumentList.Add('-server')}
+ foreach($a in (@('-tmlsavedirectory',$sandbox,'-steamworkshopfolder',$workshop)+$loaderArgs)){$info.ArgumentList.Add($a)}
  $proc=[Diagnostics.Process]::Start($info)
  $stderr=$proc.StandardError.ReadToEndAsync()
  $lines=[Collections.Generic.List[string]]::new()
@@ -77,8 +79,10 @@ function Start-Loader([string]$label,[string[]]$loaderArgs,[switch]$server){
   $err=$stderr.GetAwaiter().GetResult()
   $lines | Set-Content -LiteralPath (Join-Path $logDir "$label.stdout.log") -Encoding utf8NoBOM
   $err | Set-Content -LiteralPath (Join-Path $logDir "$label.stderr.log") -Encoding utf8NoBOM
-  $engineLog=Join-Path $runtime 'tModLoader-Logs/server.log'
-  if(Test-Path -LiteralPath $engineLog){Copy-Item -LiteralPath $engineLog -Destination (Join-Path $logDir "$label.engine.log") -Force}
+  if($server){
+   $engineLog=Join-Path $runtime 'tModLoader-Logs/server.log'
+   if(Test-Path -LiteralPath $engineLog){Copy-Item -LiteralPath $engineLog -Destination (Join-Path $logDir "$label.engine.log") -Force}
+  }
   if($engineFailed -or $timedOut -or ($proc.ExitCode -ne 0 -and !$stoppedAfterProbe) -or ($server -and !$listening)){
    $lines | Select-Object -Last 14 | Write-Host
    $err -split '\r?\n' | Select-Object -First 12 | Write-Host
@@ -87,36 +91,59 @@ function Start-Loader([string]$label,[string[]]$loaderArgs,[switch]$server){
   Write-Host "$label OK"
  }finally{if(!$proc.HasExited){$proc.Kill($true);$proc.WaitForExit()};$proc.Dispose()}
 }
-Enable-Mods @('DrunkenTwinForms')
-if(!$SkipBuild){
- $sourceManifest=Get-SourceManifest
- Start-Loader 'build-mod' @('-build',$mod)
- if($sourceManifest -ne (Get-SourceManifest)){throw 'Source changed during the build. Verify a fixed source snapshot.'}
- $sourceManifest | Set-Content -LiteralPath (Join-Path $logDir 'source-manifest.json') -Encoding utf8NoBOM
-}
 $package=Join-Path $mods 'DrunkenTwinForms.tmod'
-if(!(Test-Path -LiteralPath $package)){throw 'Mod package missing.'}
-if($Verify){
- $testedHash=(Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash
- $verification='YanyunVerification'
- Start-Loader "build-$verification" @('-build',(Join-Path $project "validation/$verification"))
- Enable-Mods @('DrunkenTwinForms',$verification)
- $worldDir=Join-Path $sandbox 'Worlds'
- New-Item -ItemType Directory -Path $worldDir -Force | Out-Null
- $testWorld=Join-Path $worldDir 'DustArena.wld'
- Copy-Item -LiteralPath $World -Destination $testWorld -Force
- $probe=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$probe.Start()
- $port=$probe.LocalEndpoint.Port;$probe.Stop()
- try{
-  Start-Loader 'verify' @('-world',$testWorld,'-port',"$port",'-ip','127.0.0.1','-maxplayers','2','-noupnp') -server
-  $report=Get-Content -LiteralPath (Join-Path $logDir 'verify.engine.log') -Raw
-  foreach($marker in @('ZUN_CHECK ALL PASSED','DUST_CHECK ALL PASSED','SIX_SCHOOLS_CHECK ALL PASSED','TEST_ITEMS_CHECK ALL PASSED','HEAVY_LANDING_CHECK ALL PASSED')){
-   if(!$report.Contains($marker)){throw "$marker missing. See $logDir"}
-  }
-  if($report -match '\[(?:[^\]]*/)?(?:ERROR|FATAL)\]'){throw "Engine error during verification. See $logDir"}
-  if((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ne $testedHash){throw 'The mod package changed during verification'}
-  $testedHash.ToLowerInvariant() | Set-Content -LiteralPath (Join-Path $logDir 'verified-package.sha256') -Encoding ascii
-  $report -split '\r?\n' | Where-Object {$_ -match '(?:DUST|ZUN|SIX_SCHOOLS|TEST_ITEMS|HEAVY_LANDING)_CHECK' } | ForEach-Object { Write-Host $_.Trim() }
- }finally{Enable-Mods @('DrunkenTwinForms')}
+$manifestPath=Join-Path $logDir 'source-manifest.json'
+$proofPath=Join-Path $logDir 'compiled-package.json'
+$verifiedHashPath=Join-Path $logDir 'verified-package.sha256'
+$verifyLogPath=Join-Path $logDir 'verify.engine.log'
+try{
+ $buildLock=[IO.File]::Open((Join-Path $sandbox 'build.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+}catch [IO.IOException]{
+ throw "Cannot lock the build sandbox. Use a separate -SandboxDirectory. $($_.Exception.Message)"
 }
-Write-Output $package
+try{
+ Enable-Mods @('DrunkenTwinForms')
+ if(!$SkipBuild -or $Verify){
+  [IO.File]::Delete($verifiedHashPath)
+ }
+ if(!$SkipBuild){
+  foreach($path in @($proofPath,$manifestPath,$package)){[IO.File]::Delete($path)}
+  $sourceManifest=Get-SourceManifest
+  Start-Loader 'build-mod' @('-build',$mod)
+  if(!(Test-Path -LiteralPath $package -PathType Leaf)){throw 'The compiler did not produce a mod package.'}
+  if($sourceManifest -cne (Get-SourceManifest)){throw 'Source changed during the build. Use a fixed source snapshot.'}
+  $sourceManifest | Set-Content -LiteralPath $manifestPath -Encoding utf8NoBOM
+  $stagedProof=Join-Path $temp 'compiled-package.json'
+  [ordered]@{
+   sourceManifestSha256=(Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
+   packageSha256=(Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
+  } | ConvertTo-Json -Compress | Set-Content -LiteralPath $stagedProof -Encoding utf8NoBOM
+  [IO.File]::Move($stagedProof,$proofPath)
+ }
+ if(!(Test-Path -LiteralPath $package -PathType Leaf)){throw 'Mod package missing.'}
+ if($Verify){
+  $testedHash=(Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash
+  $verification='YanyunVerification'
+  Start-Loader "build-$verification" @('-build',(Join-Path $project "validation/$verification"))
+  Enable-Mods @('DrunkenTwinForms',$verification)
+  $worldDir=Join-Path $sandbox 'Worlds'
+  New-Item -ItemType Directory -Path $worldDir -Force | Out-Null
+  $testWorld=Join-Path $worldDir 'DustArena.wld'
+  Copy-Item -LiteralPath $World -Destination $testWorld -Force
+  $probe=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$probe.Start()
+  $port=$probe.LocalEndpoint.Port;$probe.Stop()
+  try{
+   [IO.File]::Delete($verifyLogPath)
+   Start-Loader 'verify' @('-world',$testWorld,'-port',"$port",'-ip','127.0.0.1','-maxplayers','2','-noupnp') -server
+   $report=Get-Content -LiteralPath $verifyLogPath -Raw
+   foreach($marker in @('ZUN_CHECK ALL PASSED','DUST_CHECK ALL PASSED','SIX_SCHOOLS_CHECK ALL PASSED','TEST_ITEMS_CHECK ALL PASSED','HEAVY_LANDING_CHECK ALL PASSED')){
+    if(!$report.Contains($marker)){throw "$marker missing. See $logDir"}
+   }
+   if($report -match '\[(?:[^\]]*/)?(?:ERROR|FATAL)\]'){throw "Engine error during verification. See $logDir"}
+   if((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ne $testedHash){throw 'The mod package changed during verification'}
+   $testedHash.ToLowerInvariant() | Set-Content -LiteralPath $verifiedHashPath -Encoding ascii
+   $report -split '\r?\n' | Where-Object {$_ -match '(?:DUST|ZUN|SIX_SCHOOLS|TEST_ITEMS|HEAVY_LANDING)_CHECK' } | ForEach-Object { Write-Host $_.Trim() }
+  }finally{Enable-Mods @('DrunkenTwinForms')}
+ }
+ Write-Output $package
+}finally{$buildLock.Dispose()}

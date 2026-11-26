@@ -74,6 +74,16 @@ public sealed class DrunkenHudSystem : ModSystem
         bool specialUnavailable = false;
         int martialCooldown = combat.MartialCooldownTicks;
         int specialCooldown = combat.SpecialCooldownTicks;
+        bool swordFollowup = weapon.Kind == MartialWeaponKind.HongSword && combat.SwordFollowupTicks > 0;
+        if (weapon.Kind == MartialWeaponKind.HongSword)
+        {
+            martialUnavailable = !combat.CanUseSwordMartial;
+            if (swordFollowup)
+            {
+                martial = T("SwordFollowup", Seconds(combat.SwordFollowupTicks));
+                martialCooldown = 0;
+            }
+        }
         if (weapon.Kind == MartialWeaponKind.YuUmbrella)
         {
             int martialMana = YuCasting.ManaCost(player, YuUmbrellaCombat.MartialMana);
@@ -111,7 +121,7 @@ public sealed class DrunkenHudSystem : ModSystem
         }
 
         DrawSkill(y, global::DrunkenTwinForms.DrunkenTwinForms.MartialKey, martial, martialCooldown,
-            unavailable: martialUnavailable);
+            empowered: swordFollowup, unavailable: martialUnavailable);
         DrawSkill(y + 23, global::DrunkenTwinForms.DrunkenTwinForms.SpecialKey, special,
             specialCooldown, empowered: opportunity > 0, unavailable: specialUnavailable);
         DrawSkill(y + 46, global::DrunkenTwinForms.DrunkenTwinForms.ParryKey, T("Parry"), combat.ParryCooldownTicks);

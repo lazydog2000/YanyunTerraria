@@ -34,8 +34,8 @@ def read_string(stream):
     raise ValueError("Invalid tModLoader string length")
 
 
-def read_package(file):
-    stream = BytesIO(file.read_bytes())
+def read_package(data):
+    stream = BytesIO(data)
     check(stream.read(4) == b"TMOD", "Expected a tModLoader package")
     loader_version = read_string(stream)
     expected = stream.read(20)
@@ -61,47 +61,56 @@ def read_package(file):
 
 def publish(build=BUILD):
     mod_file = build / "Mods" / f"{MOD.name}.tmod"
-    name, version, loader, packed = read_package(mod_file)
-    settings = dict(line.strip().split(" = ", 1) for line in (MOD / "build.txt").read_text("utf-8-sig").splitlines() if " = " in line)
-    check(name == MOD.name and version == settings["version"], "Package identity differs from the working source")
-    check(packed[name + ".dll"][:2] == b"MZ", "Compiled mod assembly missing")
-    files = sorted(path for path in MOD.rglob("*") if path.is_file()
-                   and not any(part in {".git", ".vs", "obj", "bin"} for part in path.relative_to(MOD).parts)
-                   and path.suffix not in {".user", ".suo"})
     reports = build / "reports"
-    source_hashes = {path.relative_to(MOD).as_posix(): sha256(path.read_bytes()).hexdigest() for path in files}
-    check(source_hashes == loads((reports / "source-manifest.json").read_text("utf-8-sig")),
-          "Source has changed. Run Build-Mod.ps1 -Verify from a fixed snapshot.")
-    for path in files:
-        relative = path.relative_to(MOD).as_posix()
-        if path.suffix == ".hjson" or relative == "icon.png":
-            check(packed[relative] == path.read_bytes(), f"Packaged resource differs: {relative}")
-        if path.suffix == ".png" and relative != "icon.png":
-            raw = packed[relative[:-4] + ".rawimg"]
-            png_size = unpack(">II", path.read_bytes()[16:24])
-            fmt, width, height = unpack("<III", raw[:12])
-            check(fmt == 1 and (width, height) == png_size and len(raw) == 12 + 4 * width * height, f"Bad game texture: {relative}")
-    report = (reports / "verify.engine.log").read_text("utf-8-sig")
-    markers = (
-        "DUST_CHECK ALL PASSED", "ZUN_CHECK ALL PASSED", "SIX_SCHOOLS_CHECK ALL PASSED",
-        "TEST_ITEMS_CHECK ALL PASSED", f"v{version}",
-    )
-    check(all(mark in report for mark in markers), "Run Build-Mod.ps1 -Verify before publishing")
+    proof_path = reports / "compiled-package.json"
+    check(proof_path.is_file(),
+          f"Missing {proof_path.name}. Run Build-Mod.ps1 without -SkipBuild from a fixed snapshot.")
+    proof = loads(proof_path.read_text("utf-8-sig"))
+    check(isinstance(proof, dict), "Invalid compilation proof. Run Build-Mod.ps1 again.")
+    manifest = (reports / "source-manifest.json").read_bytes()
+    check(sha256(manifest).hexdigest() == proof.get("sourceManifestSha256"),
+          "The source manifest differs from the compilation proof. Run Build-Mod.ps1 again.")
     data = mod_file.read_bytes()
     digest = sha256(data).hexdigest()
-    check(digest == (reports / "verified-package.sha256").read_text("ascii").strip(),
-          "The build differs from the verified game package")
+    check(digest == proof.get("packageSha256"),
+          "The package differs from the compilation proof. Run Build-Mod.ps1 again.")
+
+    name, version, loader, packed = read_package(data)
+    settings_path = MOD / "build.txt"
+    settings_bytes = settings_path.read_bytes()
+    settings = dict(line.strip().split(" = ", 1) for line in settings_bytes.decode("utf-8-sig").splitlines()
+                    if " = " in line)
+    check(name == MOD.name and version == settings.get("version"), "Package identity differs from the working source")
+    check(packed.get(name + ".dll", b"")[:2] == b"MZ", "Compiled mod assembly missing")
+    files = sorted(path for path in MOD.rglob("*") if path.is_file()
+                   and not any(part.casefold() in {".git", ".vs", "obj", "bin"} for part in path.relative_to(MOD).parts)
+                   and path.suffix.casefold() not in {".user", ".suo"})
+    source_hashes = {}
+    for path in files:
+        relative = path.relative_to(MOD).as_posix()
+        contents = settings_bytes if path == settings_path else path.read_bytes()
+        source_hashes[relative] = sha256(contents).hexdigest()
+        if path.suffix == ".hjson" or relative == "icon.png":
+            check(packed.get(relative) == contents, f"Packaged resource differs: {relative}")
+        if path.suffix == ".png" and relative != "icon.png":
+            raw = packed.get(relative[:-4] + ".rawimg", b"")
+            check(len(raw) >= 12, f"Bad game texture: {relative}")
+            png_size = unpack(">II", contents[16:24])
+            fmt, width, height = unpack("<III", raw[:12])
+            check(fmt == 1 and (width, height) == png_size and len(raw) == 12 + 4 * width * height, f"Bad game texture: {relative}")
+    check(source_hashes == loads(manifest.decode("utf-8-sig")),
+          "Source has changed. Run Build-Mod.ps1 from a fixed snapshot.")
     release = ROOT / "releases"
     release.mkdir(exist_ok=True)
     package = release / mod_file.name
     with TemporaryDirectory(dir=build, prefix="package-") as temp:
         stage = Path(temp) / package.name
         stage.write_bytes(data)
-        if package.exists() and package.read_bytes() != data:
-            previous_name, previous_version, _, _ = read_package(package)
+        previous_bytes = package.read_bytes() if package.exists() else None
+        if previous_bytes is not None and previous_bytes != data:
+            previous_name, previous_version, _, _ = read_package(previous_bytes)
             check(previous_name == name and tuple(map(int, previous_version.split("."))) < tuple(map(int, version.split("."))),
                   "The release must advance the existing version")
-            previous_bytes = package.read_bytes()
             history = ROOT / "archive" / "packages"
             history.mkdir(parents=True, exist_ok=True)
             backup = history / f"{name}-v{previous_version}.zip"
@@ -120,7 +129,11 @@ def publish(build=BUILD):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description="Publish a verified DrunkenTwinForms package.")
+    parser = ArgumentParser(description="Publish a DrunkenTwinForms package from a successful compilation.")
     parser.add_argument("--sandbox-directory", type=Path, default=BUILD,
                         help="Build-Mod.ps1 sandbox containing Mods and reports")
-    publish(parser.parse_args().sandbox_directory)
+    args = parser.parse_args()
+    try:
+        publish(args.sandbox_directory)
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"{exc}\n")

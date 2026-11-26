@@ -974,8 +974,13 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         arena.Reset();
         CombatArena.Equip<HongSword>(arena.Player);
         NPC raised = arena.Enemy(0, new Vector2(45, -27));
-        Require(arena.Combat.TryUseMartial(CombatArena.Right) && arena.WaitFor(() => raised.life < CombatArena.EnemyLife, 36) >= 0,
-            "Hong sword X connects during its dash and three-cut follow-up");
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Hong sword X starts the horizontal dash");
+        MartialTechnique dash = arena.Attacks<MartialTechnique>().Single();
+        arena.Tick(dash.Duration + 1);
+        Require(raised.life == CombatArena.EnemyLife
+            && arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.WaitFor(() => raised.life < CombatArena.EnemyLife, 14) >= 0,
+            "a second X reaches the raised target from above during its first cut");
 
         int CheckWaveHit(NPC target, string label)
         {
@@ -1160,7 +1165,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
     private void NamelessPrimaryAndStatus(CombatArena arena)
     {
         NamelessSwordInput(arena);
-        NamelessSwordUppercut(arena);
+        NamelessSwordMartialCombo(arena);
 
         int SwordCharge(int tier, bool flow, bool endurance)
         {
@@ -1268,15 +1273,21 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         arena.ReleasePrimary();
         arena.Tick();
 
+        void CompleteSwordX(MartialTechniqueKind kind)
+        {
+            Require(arena.Combat.TryUseMartial(CombatArena.Right), $"Nameless Sword starts {kind}");
+            MartialTechnique technique = arena.Attacks<MartialTechnique>().Single();
+            Require(technique.Kind == kind, $"Nameless Sword uses {kind} for this press");
+            arena.Tick(technique.Duration + 1);
+        }
+
         arena.Reset();
         CombatArena.Equip<HongSword>(arena.Player);
         NPC swordTarget = arena.Enemy(0, new Vector2(75, 0));
-        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Nameless Sword X begins its dash and cuts");
-        arena.Tick(10);
+        CompleteSwordX(MartialTechniqueKind.HongSwordMartial);
         int beforeCuts = swordTarget.life;
         int imbalance = swordTarget.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks;
-        arena.Tick(22);
-        arena.Tick(10);
+        CompleteSwordX(MartialTechniqueKind.HongSwordMartialFollowup);
         int secondPhaseDamage = beforeCuts - swordTarget.life;
         Require(imbalance > 0 && swordTarget.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks > imbalance,
             "each sword phase stacks the melee-vulnerability debuff");
@@ -1303,22 +1314,22 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
 
         arena.Reset(3);
         CombatArena.Equip<HongSword>(arena.Player, tier: 3);
-        NPC iaiTarget = arena.Enemy(0, new Vector2(140, 0));
+        NPC hardmodeTarget = arena.Enemy(0, new Vector2(85, 0));
         arena.Player.statLife = 100;
-        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Hardmode sword X begins its draw and thrust");
-        arena.Tick(10);
-        int beforeIai = iaiTarget.life;
-        arena.Tick(24);
-        int iaiDamage = beforeIai - iaiTarget.life;
-        Require(iaiDamage > 0 && Combat(arena.Player).NamelessShield == iaiDamage
-            && arena.Player.statLife > 100 && arena.Player.statLife <= 100 + Math.Max(1, iaiDamage / 10),
-            "Hardmode sword X replaces the second cut sequence with an Iai thrust, grants its damage as shield, and heals 10 percent");
+        CompleteSwordX(MartialTechniqueKind.HongSwordMartial);
+        int beforeHardmodeCuts = hardmodeTarget.life;
+        CompleteSwordX(MartialTechniqueKind.HongSwordMartialFollowup);
+        int hardmodeDamage = beforeHardmodeCuts - hardmodeTarget.life;
+        Require(hardmodeDamage > 0 && hardmodeTarget.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 4
+            && Combat(arena.Player).NamelessShield == hardmodeDamage
+            && arena.Player.statLife == 100 + Math.Max(1, hardmodeDamage / 10),
+            "Hardmode sword completes all three cuts, grants their damage as shield, and heals 10 percent");
 
         arena.Reset();
         CombatArena.Equip<HongSword>(arena.Player);
         arena.Enemy(0, new Vector2(75, 0));
-        Require(arena.Combat.TryUseMartial(CombatArena.Right), "base sword creates a non-regenerating shield for the tier check");
-        arena.Tick(34);
+        CompleteSwordX(MartialTechniqueKind.HongSwordMartial);
+        CompleteSwordX(MartialTechniqueKind.HongSwordMartialFollowup);
         arena.Player.statLife = 200;
         arena.Tick(30);
         Require(arena.Player.statLife == 200,
@@ -1327,21 +1338,23 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         arena.Reset(6);
         CombatArena.Equip<HongSword>(arena.Player, tier: 6);
         arena.Enemy(0, new Vector2(75, 0));
-        Require(arena.Combat.TryUseMartial(CombatArena.Right), "Plantera sword creates its regenerating shield");
-        arena.Tick(34);
+        CompleteSwordX(MartialTechniqueKind.HongSwordMartial);
+        CompleteSwordX(MartialTechniqueKind.HongSwordMartialFollowup);
         arena.Player.statLife = 200;
         arena.Tick(30);
         Require(arena.Player.statLife == 201,
             "Plantera-tier special shield restores one life every 30 ticks");
 
-        bool PlanteraSwordBlocksHit(bool special)
+        bool PlanteraSwordBlocksHit(MartialTechniqueKind kind)
         {
             arena.Reset(6);
             CombatArena.Equip<HongSword>(arena.Player, tier: 6);
-            bool started = special
+            if (kind == MartialTechniqueKind.HongSwordMartialFollowup)
+                CompleteSwordX(MartialTechniqueKind.HongSwordMartial);
+            bool started = kind == MartialTechniqueKind.HongSwordSpecial
                 ? arena.Combat.TryUseSpecial(CombatArena.Right)
                 : arena.Combat.TryUseMartial(CombatArena.Right);
-            Require(started, special ? "Plantera sword C starts" : "Plantera sword X starts");
+            Require(started, $"Plantera sword starts {kind}");
             arena.Tick();
             int life = arena.Player.statLife;
             int previousOwner = Main.myPlayer;
@@ -1357,8 +1370,10 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             return arena.Player.statLife == life;
         }
 
-        Require(PlanteraSwordBlocksHit(special: false) && PlanteraSwordBlocksHit(special: true),
-            "Plantera sword X and C grant immunity during their release windows");
+        Require(PlanteraSwordBlocksHit(MartialTechniqueKind.HongSwordMartial)
+            && PlanteraSwordBlocksHit(MartialTechniqueKind.HongSwordMartialFollowup)
+            && PlanteraSwordBlocksHit(MartialTechniqueKind.HongSwordSpecial),
+            "Plantera sword grants immunity during the dash, three cuts, and C");
 
         arena.Reset();
         CombatArena.Equip<HongSpear>(arena.Player);
