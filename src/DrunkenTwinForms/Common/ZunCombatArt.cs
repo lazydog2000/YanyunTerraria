@@ -4,8 +4,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
-using Terraria.GameContent;
-using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace DrunkenTwinForms.Common;
@@ -14,7 +12,6 @@ namespace DrunkenTwinForms.Common;
 public sealed class ZunCombatArt : ModSystem
 {
     internal const int ParticleFrameSize = 32;
-    private const float ScimitarCombatScale = .85f;
     private static Asset<Texture2D> fist, boot, dao, gourd, slash, falcon, wave, tiger, particles, scimitar;
     private static readonly Color Gold = new(255, 204, 132);
     private static readonly Color Jade = new(160, 231, 211);
@@ -32,15 +29,7 @@ public sealed class ZunCombatArt : ModSystem
         wave = Art("Assets/Wave");
         tiger = Art("Assets/TigerPunch");
         particles = Art("Assets/TigerPunchParticles");
-    }
-
-    public override void PostSetupContent()
-    {
-        if (Main.dedServ)
-            return;
-
-        Main.instance.LoadItem(ItemID.DyeTradersScimitar);
-        scimitar = TextureAssets.Item[ItemID.DyeTradersScimitar];
+        scimitar = Art("Assets/ZunSabre");
     }
 
     public override void Unload() => fist = boot = dao = gourd = slash = falcon = wave = tiger = particles = scimitar = null;
@@ -57,26 +46,11 @@ public sealed class ZunCombatArt : ModSystem
         Vector2 smallHand = player.RotatedRelativePoint(player.GetBackHandPosition(
             Player.CompositeArmStretchAmount.ThreeQuarters, gravity * smallAngle - MathHelper.PiOver2));
 
-        SpriteEffects effects = (Facing(player.direction) < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None)
-            | (gravity < 0f ? SpriteEffects.FlipVertically : SpriteEffects.None);
-        DrawHeldScimitar(largeHand, largeAngle, 1.12f * ScimitarCombatScale,
-            Color.Lerp(light, Color.White, .42f) * fade, effects);
-        DrawHeldScimitar(smallHand, smallAngle, .82f * ScimitarCombatScale,
-            Color.Lerp(light, Jade, .48f) * fade, effects);
-
-        if (largeSparkleAge is >= 0 and < 7)
-        {
-            Vector2 tip = largeHand + largeAngle.ToRotationVector2() * (27f * ScimitarCombatScale);
-            PixelFxArt.Draw(PixelFxCue.HitSpark, tip, largeSparkleAge / 7f,
-                .78f * ScimitarCombatScale, largeAngle, Color.Lerp(Gold, Color.White, .4f) * fade);
-        }
-
-        if (smallSparkleAge is >= 0 and < 7)
-        {
-            Vector2 tip = smallHand + smallAngle.ToRotationVector2() * (20f * ScimitarCombatScale);
-            PixelFxArt.Draw(PixelFxCue.HitSpark, tip, smallSparkleAge / 7f,
-                .58f * ScimitarCombatScale, smallAngle, Color.Lerp(Gold, Color.White, .4f) * fade);
-        }
+        bool mirror = (player.direction < 0) != (gravity < 0f);
+        DrawHeldScimitar(smallHand, smallAngle, .69f, Color.Lerp(light, Jade, .48f), fade,
+            smallSparkleAge, !mirror);
+        DrawHeldScimitar(largeHand, largeAngle, .94f, Color.Lerp(light, Color.White, .42f), fade,
+            largeSparkleAge, mirror);
 
         if (diving)
         {
@@ -87,63 +61,23 @@ public sealed class ZunCombatArt : ModSystem
         }
     }
 
-    internal static void DrawInventoryBladePair(SpriteBatch spriteBatch, Texture2D texture,
-        Vector2 position, Color color, float scale)
-    {
-        SpriteEffects effects = SpriteEffects.None;
-        float largeAngle = -MathHelper.PiOver4;
-        float smallAngle = MathHelper.Pi + MathHelper.PiOver4;
-        Vector2 largePosition = position + new Vector2(-3f, 2f) * scale;
-        Vector2 smallPosition = position + new Vector2(4f, -3f) * scale;
-        DrawSpriteBatchScimitar(spriteBatch, texture, smallPosition, smallAngle, .55f * scale,
-            Color.Lerp(color, Jade, .24f), effects);
-        DrawSpriteBatchScimitar(spriteBatch, texture, largePosition, largeAngle, .82f * scale,
-            color, effects);
-    }
-
     private static void DrawHeldScimitar(Vector2 position, float angle, float scale,
-        Color color, SpriteEffects effects)
+        Color color, float fade, int sweepAge, bool mirror)
     {
-        if (scimitar == null || Main.dedServ)
-            return;
-
         Texture2D texture = scimitar.Value;
-        Vector2 origin = ScimitarHandle(texture, effects);
-        Vector2 axis = SpriteAxis(effects);
-        float rotation = angle - axis.ToRotation();
-        Main.EntitySpriteDraw(texture, position - Main.screenPosition, null, color,
-            rotation, origin, scale, effects, 0f);
+        if (sweepAge is >= 0 and < 7)
+        {
+            float progress = sweepAge / 7f;
+            Vector2 tip = position + (new Vector2(60f, mirror ? 14f : -14f) * scale).RotatedBy(angle);
+            MartialTechniqueSprites.Draw(TechniqueSprite.ZunSweep, tip, progress, new Vector2(94f, 76f) * scale,
+                angle, Color.White * (fade * (.92f - progress * .48f)), new Vector2(49f / 64f, .5f), mirror);
+            PixelFxArt.Draw(PixelFxCue.HitSpark, tip, progress, .64f * scale, angle,
+                Color.Lerp(Gold, Color.White, .4f) * fade);
+        }
+        var origin = new Vector2(10f, mirror ? texture.Height - 16f : 16f);
+        Main.EntitySpriteDraw(texture, position - Main.screenPosition, null, color * fade,
+            angle, origin, scale, mirror ? SpriteEffects.FlipVertically : SpriteEffects.None);
     }
-
-    private static void DrawSpriteBatchScimitar(SpriteBatch spriteBatch, Texture2D texture,
-        Vector2 position, float angle, float scale, Color color, SpriteEffects effects)
-    {
-        Vector2 origin = ScimitarHandle(texture, effects);
-        float rotation = angle - SpriteAxis(effects).ToRotation();
-        spriteBatch.Draw(texture, position, null, color, rotation, origin, scale, effects, 0f);
-    }
-
-    private static Vector2 ScimitarHandle(Texture2D texture, SpriteEffects effects)
-    {
-        Vector2 origin = new(texture.Width * .18f, texture.Height * .82f);
-        if ((effects & SpriteEffects.FlipHorizontally) != 0)
-            origin.X = texture.Width - origin.X;
-        if ((effects & SpriteEffects.FlipVertically) != 0)
-            origin.Y = texture.Height - origin.Y;
-        return origin;
-    }
-
-    private static Vector2 SpriteAxis(SpriteEffects effects)
-    {
-        Vector2 axis = new(1f, -1f);
-        if ((effects & SpriteEffects.FlipHorizontally) != 0)
-            axis.X = -axis.X;
-        if ((effects & SpriteEffects.FlipVertically) != 0)
-            axis.Y = -axis.Y;
-        return axis;
-    }
-
-    private static int Facing(int direction) => direction < 0 ? -1 : 1;
 
     public static void Draw(Player player, ZunMove move, int tick, int duration, int variant,
         float angle, int punchAge, Vector2 punchOrigin, bool blades, float tigerScale = 0f)

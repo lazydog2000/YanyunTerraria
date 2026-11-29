@@ -164,25 +164,9 @@ public sealed class YuFanGust : ModProjectile
     public override bool PreDraw(ref Color lightColor)
     {
         Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
-        Vector2 perpendicular = direction.RotatedBy(MathHelper.PiOver2);
-        float scale = .68f + .09f * MathF.Sin(age * .37f);
-        for (int strand = -1; strand <= 1; strand++)
-        {
-            Vector2 previous = Projectile.Center - direction * 34f
-                + perpendicular * (strand * 14f);
-            for (int i = 1; i <= 5; i++)
-            {
-                float progress = i / 5f;
-                float offset = MathF.Sin(age * .32f + progress * 5f + strand * 1.3f)
-                    * (8f + progress * 19f) * scale;
-                Vector2 point = Projectile.Center - direction * (34f - progress * 68f)
-                    + perpendicular * (strand * 14f + offset);
-                Color edge = strand == 0 ? Color.Lerp(YuFanVisuals.Glow, Microsoft.Xna.Framework.Color.White, .35f)
-                    : YuFanVisuals.Glow;
-                DustArt.Line(previous, point, edge * .77f, strand == 0 ? 5f : 3f);
-                previous = point;
-            }
-        }
+        float fade = MathHelper.Clamp(Projectile.timeLeft / 6f, 0f, 1f);
+        MartialTechniqueSprites.Draw(TechniqueSprite.YuVortex, Projectile.Center,
+            MartialTechniqueSprites.Loop(age, 3), new Vector2(90f, 80f), direction.ToRotation(), Color.White * fade);
         return false;
     }
 }

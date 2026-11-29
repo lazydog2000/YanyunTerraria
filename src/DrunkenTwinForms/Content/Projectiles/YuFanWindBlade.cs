@@ -160,10 +160,10 @@ public sealed class YuFanWindBlade : ModProjectile
     public override bool PreDraw(ref Color lightColor)
     {
         Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
-        Vector2 back = Projectile.Center - direction * 22f;
-        Vector2 wing = direction.RotatedBy(MathHelper.PiOver2) * (4f + MathF.Sin(age * .35f) * 2f);
-        DustArt.Line(back - wing, Projectile.Center, YuFanVisuals.Glow * .7f, 4f);
-        DustArt.Line(back + wing, Projectile.Center, Color.Lerp(YuFanVisuals.Glow, Color.White, .48f), 2.1f);
+        float fade = MathHelper.Clamp(Projectile.timeLeft / 5f, 0f, 1f);
+        MartialTechniqueSprites.Draw(TechniqueSprite.YuBlade, Projectile.Center,
+            MartialTechniqueSprites.Loop(age, 2), new Vector2(59f, 52f), direction.ToRotation(),
+            Color.White * fade, new Vector2(47f / 64f, .5f));
         return false;
     }
 }

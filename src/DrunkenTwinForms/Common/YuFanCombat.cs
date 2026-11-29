@@ -1,10 +1,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -586,11 +588,20 @@ public sealed class YuFanTechnique : ModProjectile
             return false;
 
         Player owner = Main.player[OwnerId];
-        Color color = YuFanVisuals.Glow;
         Vector2 center = Move == YuMove.Primary
             ? owner.MountedCenter + Projectile.velocity * (27f + Math.Min(age, PrimaryWindup) * 1.4f)
             : Projectile.Center;
         float progress = MathHelper.Clamp(age / (float)Math.Max(1, Move == YuMove.Primary ? PrimaryWindup : 14), 0f, 1f);
+
+        if (!owner.invis && (Move != YuMove.Primary || !launched) && owner.HeldItem.ModItem is YuFan)
+        {
+            float aim = Projectile.velocity.ToRotation();
+            Main.instance.LoadItem(owner.HeldItem.type);
+            Vector2 hand = owner.RotatedRelativePoint(owner.GetFrontHandPosition(
+                Player.CompositeArmStretchAmount.Full, owner.gravDir * aim - MathHelper.PiOver2));
+            MartialTechniqueSprites.DrawHeldItem(TextureAssets.Item[owner.HeldItem.type].Value,
+                hand, aim, owner.direction * owner.gravDir < 0f, Color.Lerp(lightColor, Color.White, .45f));
+        }
 
         switch (Move)
         {
@@ -613,37 +624,16 @@ public sealed class YuFanTechnique : ModProjectile
 internal static class YuFanVisuals
 {
     internal static readonly Color Glow = new(222, 136, 255);
-    private static readonly Color Pale = new(248, 214, 255);
 
     internal static void DrawGather(Vector2 center, Vector2 facing, float progress, float opacity)
     {
         float rotation = facing.SafeNormalize(Vector2.UnitX).ToRotation();
-        float pulse = .5f + .5f * MathF.Sin(progress * MathHelper.TwoPi * 1.5f);
-        DustArt.Ring(center, MathHelper.Lerp(32f, 11f, progress), 18,
-            Glow * (opacity * (.35f + .28f * pulse)), 2f, progress * MathHelper.TwoPi);
-        DustArt.Line(center - facing * 17f, center + facing * (16f + progress * 9f),
-            Pale * (opacity * (.7f + .18f * pulse)), 3f);
-        Vector2 cross = new(MathF.Cos(rotation + MathHelper.PiOver2), MathF.Sin(rotation + MathHelper.PiOver2));
-        DustArt.Line(center - cross * 8f, center + cross * 8f, Glow * (.62f * opacity), 2f);
+        MartialTechniqueSprites.Draw(TechniqueSprite.YuVortex, center, progress,
+            Vector2.Lerp(new Vector2(64f, 49f), new Vector2(35f, 26f), progress), rotation,
+            Color.White * (opacity * (.55f + .45f * progress)));
     }
 
-    internal static void DrawWhirl(Vector2 center, Vector2 direction, int age, float opacity)
-    {
-        Vector2 across = direction.RotatedBy(MathHelper.PiOver2);
-        float phase = age * .24f;
-        for (int strand = 0; strand < 3; strand++)
-        {
-            Vector2 previous = center - direction * 26f;
-            for (int i = 1; i <= 5; i++)
-            {
-                float p = i / 5f;
-                float angle = phase + strand * MathHelper.TwoPi / 3f + p * 2.8f;
-                Vector2 point = center - direction * (26f - p * 52f)
-                    + across * (MathF.Sin(angle) * (8f + p * 9f));
-                DustArt.Line(previous, point, Glow * (.64f * opacity), 3.2f);
-                DustArt.Line(previous, point, Pale * (.53f * opacity), 1.5f);
-                previous = point;
-            }
-        }
-    }
+    internal static void DrawWhirl(Vector2 center, Vector2 direction, int age, float opacity) =>
+        MartialTechniqueSprites.Draw(TechniqueSprite.YuVortex, center, MartialTechniqueSprites.Loop(age, 3),
+            new Vector2(72f, 64f), direction.ToRotation(), Color.White * opacity);
 }

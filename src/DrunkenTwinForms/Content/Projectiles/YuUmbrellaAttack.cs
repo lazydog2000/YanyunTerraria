@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DrunkenTwinForms.Common;
+using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -323,15 +324,8 @@ public sealed class YuUmbrellaAttack : ModProjectile
     private void BurstAt(Player owner, Vector2 center)
     {
         float radius = blastRadius;
-        for (int index = 0; index < 9; index++)
-        {
-            float angle = MathHelper.TwoPi * index / 9f;
-            Dust shard = Dust.NewDustPerfect(center,
-                index % 3 == 0 ? DustID.PinkTorch : DustID.Enchanted_Pink,
-                angle.ToRotationVector2() * Main.rand.NextFloat(1.3f, 4.4f), 60,
-                index % 3 == 0 ? PalePink : Pink, Main.rand.NextFloat(.58f, .96f));
-            shard.noGravity = true;
-        }
+        MartialSupportEffect.Spawn(Projectile.GetSource_FromThis(), owner, MartialSupportEffectKind.YuCannonBloom,
+            center, Vector2.Zero, attack, (int)radius);
 
         if (radius <= 0f)
             return;
@@ -435,18 +429,26 @@ public sealed class YuUmbrellaAttack : ModProjectile
         if (Kind == YuUmbrellaAttackKind.PrimaryCharge)
         {
             float progress = MathHelper.Clamp(age / (float)PrimaryWindupTicks, 0f, 1f);
-            DustArt.PartialRing(Projectile.Center, 8f + 19f * progress, 18, 8,
-                Color.Lerp(Pink, PalePink, progress) * (.54f + progress * .36f), 2f, age * .12f);
-            DustArt.Ring(Projectile.Center, 14f + progress * 7f, 16,
-                Pink * (.25f + progress * .3f), 1.1f, -age * .08f);
+            if ((uint)OwnerId < Main.maxPlayers && !Main.player[OwnerId].invis)
+            {
+                Player owner = Main.player[OwnerId];
+                int item = ModContent.ItemType<YuUmbrella>();
+                Main.instance.LoadItem(item);
+                Vector2 hand = owner.RotatedRelativePoint(owner.GetFrontHandPosition(
+                    Player.CompositeArmStretchAmount.Full, owner.gravDir * direction.ToRotation() - MathHelper.PiOver2));
+                MartialTechniqueSprites.DrawHeldItem(TextureAssets.Item[item].Value, hand, direction.ToRotation(),
+                    owner.direction * owner.gravDir < 0f, Color.Lerp(lightColor, Color.White, .48f));
+            }
+            MartialTechniqueSprites.Pulse(TechniqueSprite.YuBlossom, Projectile.Center,
+                8f + 19f * progress, progress, .44f + progress * .44f);
             return false;
         }
 
         float ageFade = MathHelper.Clamp(1f - age / 48f, .3f, 1f);
-        DustArt.Line(Projectile.Center - direction * 13f, Projectile.Center + direction * 12f,
-            Pink * ageFade, Kind == YuUmbrellaAttackKind.Cannon ? 7f : 4.6f);
-        DustArt.Line(Projectile.Center - direction * 7f, Projectile.Center + direction * 10f,
-            PalePink * ageFade, Kind == YuUmbrellaAttackKind.Cannon ? 3f : 2.2f);
+        Vector2 size = Kind == YuUmbrellaAttackKind.Cannon ? new(54f, 38f) : new(39f, 28f);
+        MartialTechniqueSprites.Draw(TechniqueSprite.YuBolt, Projectile.Center,
+            MartialTechniqueSprites.Loop(age, 2), size, direction.ToRotation(), Color.White * ageFade,
+            new Vector2(42f / 64f, .5f));
         if (Homing)
             DustArt.Ring(Projectile.Center, 8f, 8, Pink * (.62f * ageFade), 1.1f, age * .18f);
         return false;

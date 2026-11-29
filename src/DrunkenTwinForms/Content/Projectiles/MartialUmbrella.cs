@@ -444,6 +444,9 @@ public sealed class MartialUmbrella : ModProjectile
         {
             float pulse = age % LinPulseInterval / (float)LinPulseInterval;
             DustArt.Ring(Projectile.Center, 30f + (HealRadius - 30f) * pulse, 22, color * (.25f - pulse * .14f), 1.7f, age * .012f);
+            if (age >= LinPulseInterval && pulse < .4f)
+                MartialTechniqueSprites.Pulse(TechniqueSprite.LinPetals, Projectile.Center,
+                    MathHelper.Lerp(26f, HealRadius, MathF.Sqrt(pulse / .4f)), pulse / .4f, (.4f - pulse) * 1.8f);
         }
         return false;
     }

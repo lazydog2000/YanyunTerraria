@@ -108,20 +108,12 @@ public sealed class YiGust : ModProjectile
     {
         float travel = Math.Max(6f, Progress * Reach);
         float halfWidth = Width(travel);
-        Vector2 root = Projectile.Center - Main.screenPosition;
-        Vector2 across = Heading.RotatedBy(MathHelper.PiOver2);
-        Color color = YiArt.Jade * (1f - Progress * .65f);
-        Vector2 previous = Point(-1f);
-        for (int i = 1; i <= 16; i++)
-        {
-            Vector2 next = Point(i / 8f - 1f);
-            YiArt.Line(previous, next, color, 4f);
-            YiArt.Line(previous - Heading * 4f, next - Heading * 4f, YiArt.Pale * (1f - Progress), 2f);
-            previous = next;
-        }
+        Vector2 front = Projectile.Center + Heading * travel;
+        // Keep the leading edge on the original traveling front and scale the arc with its width.
+        float depth = Math.Max(46f, halfWidth * .66f);
+        MartialTechniqueSprites.Draw(TechniqueSprite.YiWind, front, Progress,
+            new Vector2(depth, halfWidth * (64f / 24f)), Heading.ToRotation(),
+            Color.White * (1f - Progress * .70f), new Vector2(46f / 64f, .5f));
         return false;
-
-        Vector2 Point(float side) => root + Heading * (travel - Math.Abs(side * side) * halfWidth * .28f)
-            + across * halfWidth * side;
     }
 }

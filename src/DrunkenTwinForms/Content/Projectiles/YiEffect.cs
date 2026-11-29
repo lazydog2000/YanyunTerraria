@@ -1,11 +1,9 @@
 using System;
 using DrunkenTwinForms.Common;
-using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
-using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -59,18 +57,11 @@ public sealed class YiEffect : ModProjectile
             return;
 
         SoundEngine.PlaySound(SoundID.Item35 with { Pitch = -.35f, Volume = .59f, MaxInstances = 4 }, Projectile.Center);
-        for (int i = 0; i < 20; i++)
-        {
-            Vector2 axis = Main.rand.NextVector2Unit();
-            Dust spark = Dust.NewDustPerfect(Projectile.Center + axis * (Radius * .28f),
-                DustID.GoldFlame, axis * Main.rand.NextFloat(3f, 8f), newColor: YiArt.Yellow, Scale: 1.05f);
-            spark.noGravity = true;
-        }
     }
 
     public override bool PreDraw(ref Color lightColor)
     {
-        Vector2 center = Projectile.Center - Main.screenPosition;
+        Vector2 center = Projectile.Center;
         float time = Math.Clamp(age / (float)Duration, 0f, 1f);
         float opacity = 1f - time;
         switch (Kind)
@@ -80,19 +71,17 @@ public sealed class YiEffect : ModProjectile
                 DrawBurst(center, time, opacity, Kind == YiEffectKind.DrumBurst);
                 break;
             case YiEffectKind.FanThrow:
-                int type = ModContent.ItemType<YiFan>();
-                Main.instance.LoadItem(type);
-                var fan = TextureAssets.Item[type].Value;
-                Main.EntitySpriteDraw(fan, center + Projectile.velocity * (Radius * time), null,
-                    Color.Lerp(YiArt.Pale, Color.White, .7f) * opacity, age * .54f + Projectile.Center.X,
-                    fan.Size() * .5f, .65f, Microsoft.Xna.Framework.Graphics.SpriteEffects.None);
+                MartialTechniqueSprites.Draw(TechniqueSprite.YiFanSpin, center + Projectile.velocity * (Radius * time),
+                    time, new Vector2(95f), Projectile.velocity.ToRotation(), Color.White * (.52f + .48f * opacity));
                 break;
             case YiEffectKind.FanDash:
-                YiArt.Line(center, center + Projectile.velocity * Radius, YiArt.Jade * opacity * .55f, 7f);
-                YiArt.Line(center, center + Projectile.velocity * Radius, YiArt.Pale * opacity, 2f);
+                MartialTechniqueSprites.Draw(TechniqueSprite.YiWind, center + Projectile.velocity * Radius,
+                    time, new Vector2(Radius * (64f / 44f), 42f), Projectile.velocity.ToRotation(),
+                    Color.White * (opacity * .8f), new Vector2(46f / 64f, .5f));
                 break;
             case YiEffectKind.Ribbon:
-                DrawRibbon(center, Radius * Math.Min(1f, time * 3.8f), opacity);
+                MartialTechniqueSprites.Whip(center, center + Projectile.velocity * (Radius * Math.Min(1f, time * 3.8f)),
+                    70f, time, opacity);
                 break;
         }
         return false;
@@ -101,35 +90,7 @@ public sealed class YiEffect : ModProjectile
     private void DrawBurst(Vector2 center, float time, float opacity, bool drum)
     {
         float radius = MathHelper.Lerp(Radius * .16f, Radius, 1f - MathF.Pow(1f - time, 2.4f));
-        Color outer = drum ? YiArt.Gold : YiArt.Jade;
-        Color core = drum ? YiArt.Yellow : YiArt.Pale;
-        YiArt.Ring(center, radius, outer * opacity * .43f, drum ? 15f : 9f);
-        YiArt.Ring(center, radius, core * opacity, drum ? 4f : 2f);
-        YiArt.Ring(center, radius * .72f, outer * opacity * .75f, 2f);
-        if (!drum)
-            return;
-        for (int i = 0; i < 16; i++)
-        {
-            Vector2 axis = (i * MathHelper.TwoPi / 16f + .10f).ToRotationVector2();
-            Vector2 spark = center + axis * radius * (i % 2 == 0 ? .86f : 1.02f);
-            YiArt.Diamond(spark, axis, 3f + opacity * 6f, core * opacity);
-        }
-    }
-
-    private void DrawRibbon(Vector2 center, float reach, float opacity)
-    {
-        Vector2 across = Projectile.velocity.RotatedBy(MathHelper.PiOver2);
-        Vector2 previous = center;
-        for (int i = 1; i <= 18; i++)
-        {
-            float portion = i / 18f;
-            Vector2 point = center + Projectile.velocity * (reach * portion)
-                + across * (MathF.Sin(portion * 8f - age * .34f) * MathF.Sin(portion * MathHelper.Pi) * 15f);
-            float width = MathHelper.Lerp(8f, 2f, portion);
-            YiArt.Line(previous, point, new Color(137, 46, 39) * opacity, width + 3f);
-            YiArt.Line(previous, point, new Color(240, 115, 64) * opacity, width);
-            YiArt.Line(previous, point, YiArt.Yellow * opacity * .72f, width * .27f);
-            previous = point;
-        }
+        MartialTechniqueSprites.Pulse(drum ? TechniqueSprite.YiDrumRing : TechniqueSprite.YiWindRing,
+            center, radius, time, Math.Min(1f, opacity * 1.5f));
     }
 }

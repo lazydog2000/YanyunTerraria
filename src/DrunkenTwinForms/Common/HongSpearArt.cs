@@ -13,6 +13,8 @@ internal static class HongSpearArt
     private const string DrawnTexture = "DrunkenTwinForms/Assets/HongSpearDrawn";
     private const string FlameTexture = "DrunkenTwinForms/Assets/HongSpearFlame";
     private const string WindTexture = "DrunkenTwinForms/Assets/HongSpearWind";
+    private const string MartialSweepTexture = "DrunkenTwinForms/Assets/HongSpearMartialSweep";
+    private const string SpecialThrustTexture = "DrunkenTwinForms/Assets/HongSpearSpecialThrust";
     private const float HeldScale = .94f;
     private const float TipReach = (107f - 48f) * HeldScale;
     private static readonly Vector2 Grip = new(48f, 11f);
@@ -62,11 +64,80 @@ internal static class HongSpearArt
         Lighting.AddLight(tip, .5f, .19f, .08f);
     }
 
+    internal static void DrawMartialStrike(Vector2 hand, float angle, MartialHitPath path, float progress,
+        int age, float opacity)
+    {
+        Texture2D sweep = ModContent.Request<Texture2D>(MartialSweepTexture, AssetRequestMode.ImmediateLoad).Value;
+        Vector2 direction = angle.ToRotationVector2();
+        Vector2 tip = hand + direction * TipReach;
+        Vector2 destination = path.Radial ? tip + direction * 56f : path.End;
+        float remaining = 1f - progress;
+        float advance = 1f - remaining * remaining;
+        Vector2 leadingEdge = Vector2.Lerp(tip, destination, advance * .83f);
+        Vector2 sweepScale = new(.62f + .45f * advance, .59f + .35f * advance);
+        Vector2 brightEdge = new(73f, 46f);
+        Main.EntitySpriteDraw(sweep, leadingEdge - Main.screenPosition, null, Color.White * (opacity * remaining),
+            angle, brightEdge, sweepScale, SpriteEffects.None);
+
+        if (!path.Radial)
+            return;
+
+        Texture2D flame = ModContent.Request<Texture2D>(FlameTexture, AssetRequestMode.ImmediateLoad).Value;
+        const int spokes = 10;
+        float radius = MathHelper.Lerp(50f, path.Width - 12f, advance);
+        Vector2 burstScale = new(.33f + progress * .23f, .43f + progress * .24f);
+        for (int index = 0; index < spokes; index++)
+        {
+            float heading = angle + (index + .5f) * MathHelper.TwoPi / spokes;
+            Vector2 axis = heading.ToRotationVector2();
+            Vector2 edge = path.Origin + axis * (radius + 5f * MathF.Sin(index * 2.4f));
+            float strength = opacity * remaining * (.63f + .11f * MathF.Sin(index * 1.6f));
+            Main.EntitySpriteDraw(sweep, edge - Main.screenPosition, null, Color.White * strength,
+                heading, brightEdge, burstScale, SpriteEffects.None);
+            DrawFlame(flame, edge - axis * 6f, heading, .65f, age / 2 + index, strength);
+        }
+    }
+
+    internal static void DrawSpecialThrust(Vector2 hand, float angle, Vector2 direction, int age, float strength,
+        float opacity)
+    {
+        Texture2D thrust = ModContent.Request<Texture2D>(SpecialThrustTexture, AssetRequestMode.ImmediateLoad).Value;
+        Vector2 tip = hand + angle.ToRotationVector2() * TipReach;
+        float heading = direction.ToRotation();
+        float alpha = opacity * strength;
+        Vector2 scale = new(.43f + .53f * strength, .56f + .33f * strength);
+        Vector2 origin = new(48f, 22f);
+        Main.EntitySpriteDraw(thrust, tip - Main.screenPosition, null, Color.White * alpha,
+            heading, origin, scale, SpriteEffects.None);
+
+        Vector2 across = new(-direction.Y, direction.X);
+        for (int index = 0; index < 10; index++)
+        {
+            float lag = ((age + index * 5) % 13) / 13f;
+            float offset = (10f + lag * 18f) * (index % 2 == 0 ? -1f : 1f);
+            Vector2 fleck = tip + direction * (32f - lag * 94f) + across * offset;
+            DustArt.Line(fleck, fleck - direction * (2f + 7f * lag), Silver * (alpha * (1f - lag)), 1.6f);
+        }
+    }
+
     internal static void DrawFlameRing(Vector2 center, float radius, int age, float opacity)
     {
         Texture2D flame = ModContent.Request<Texture2D>(FlameTexture, AssetRequestMode.ImmediateLoad).Value;
-        DustArt.Ring(center, radius, 65, new Color(215, 62, 39) * (.62f * opacity), 3.4f, age * .01f);
-        int tongues = (int)(radius / 4f);
+        const int segments = 64;
+        Color ember = new(176, 42, 30);
+        Color gold = new(255, 136, 61);
+        Vector2 last = center + Vector2.UnitX * (radius + 1.8f * MathF.Sin(age * .19f));
+        for (int index = 1; index <= segments; index++)
+        {
+            float angle = index * MathHelper.TwoPi / segments;
+            float ripple = MathF.Sin(angle * 12f + age * .19f);
+            Vector2 next = center + angle.ToRotationVector2() * (radius + ripple * 1.8f);
+            DustArt.Line(last, next, ember * (.58f * opacity), 6.4f);
+            DustArt.Line(last, next, gold * ((.63f + ripple * .19f) * opacity), 2.2f);
+            last = next;
+        }
+
+        int tongues = (int)(radius / 3f);
         for (int index = 0; index < tongues; index++)
         {
             float wave = MathF.Sin(index * 2.08f + age * .13f);

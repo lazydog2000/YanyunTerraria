@@ -93,10 +93,9 @@ public sealed partial class MartialTechnique
         float volume = tigerRelease ? .75f : .55f;
         float pitch = tigerRelease ? -.33f : Fist || Dart ? -.16f : .2f;
         SoundEngine.PlaySound(sound with { Volume = volume, Pitch = pitch }, Pivot);
-        if (Duration >= 22 && Kind is not (ZunBladesBasic or HongSwordMartialFollowup or HongSpearBasic))
+        if (Duration >= 22 && !IsHongSpear && Kind is not (ZunBladesBasic or HongSwordMartialFollowup))
         {
-            int dust = Fist || Blades || Kind is HongSpearMartial or HongSpearSpecial
-                ? DustID.GoldFlame : DustID.Cloud;
+            int dust = Fist || Blades ? DustID.GoldFlame : DustID.Cloud;
             Vector2 direction = angle.ToRotationVector2();
             for (int i = 0; i < 5; i++)
             {
@@ -140,7 +139,7 @@ public sealed partial class MartialTechnique
         ZunKnucklesMartial => Age == 8,
         HongSwordMartial => Age == SwordDashFirst,
         HongSwordMartialFollowup => Age == SwordCutStart,
-        HongSpearMartial => Age == 7,
+        HongSpearMartial => Age == SpearMartialHitTick,
         ZunKnucklesSpecial or ZunKnucklesEmpowered => PunchAge(out _) == 0,
         ZunBladesMartial => Age is 7 or 20,
         ZunBladesSpecial => Age is 19 or 28,
@@ -306,20 +305,13 @@ public sealed partial class MartialTechnique
             return false;
         }
         else if (IsHongSpear)
+        {
             DrawHongSpear(owner, angle, lightColor, fade);
+            return false;
+        }
         else
             DrawWeapon(angle, lightColor, fade);
 
-        MeleeHit? activeMelee = Kind switch
-        {
-            HongSpearSpecial => NamelessSpearDashHit(),
-            DustDartBasic => null,
-            _ => BasicMelee(owner)
-        };
-        if (activeMelee is MeleeHit hit)
-            DrawMeleeReach(hit.Path, fade);
-        if (Kind == HongSpearMartial && Age is >= 7 and <= 11)
-            DrawMeleeReach(NamelessSpearMartialPath(), fade * (12f - Age) / 5f);
         return false;
     }
 
@@ -353,8 +345,9 @@ public sealed partial class MartialTechnique
             if (Kind == ZunKnucklesMartial)
             {
                 float progress = Unit((Age - 4f) / 12f);
-                DustArt.PartialRing(Pivot + Forward * (12f + progress * 13f), 16f + progress * 28f,
-                    23, 8, ZunGold * (fade * MathF.Sin(progress * MathF.PI)), 3.4f, Forward.ToRotation() - 1.1f);
+                MartialTechniqueSprites.Draw(TechniqueSprite.ZunImpact, Pivot + Forward * (22f + progress * 16f),
+                    progress, new Vector2(116f, 92f), Forward.ToRotation(),
+                    Color.White * (fade * MathF.Sin(progress * MathF.PI)));
                 DrawFist(Pivot + Forward * 12f, angle, light, fade);
                 return;
             }
@@ -365,6 +358,9 @@ public sealed partial class MartialTechnique
             var move = Kind == ZunKnucklesBasic ? ZunMove.FistLight
                 : launchesTiger ? ZunMove.Dragon : ZunMove.DrunkLight;
             DrawFist(origin, angle, light, fade);
+            if (!launchesTiger && punchAge is >= 0 and < 7)
+                MartialTechniqueSprites.Draw(TechniqueSprite.ZunImpact, origin + angle.ToRotationVector2() * 19f,
+                    punchAge / 7f, new Vector2(68f), angle, Color.White * (fade * (1f - punchAge / 8f)));
             ZunCombatArt.Draw(owner, move, Age, Duration, phase, angle, launchesTiger ? -1 : punchAge, origin,
                 blades: false, tigerScale: TigerHeadScale);
             if (launchesTiger)
@@ -436,16 +432,20 @@ public sealed partial class MartialTechnique
             extension = Vector2.Distance(hit.Path.Origin, hit.Path.End) / length;
         Vector2 start = Pivot + Forward * 9f;
         Vector2 end = Tip(Age, length * extension);
-        Color edge = Glow;
         Vector2 middle = Vector2.Lerp(start, end, .53f) + Vector2.UnitY * (9f * owner.gravDir);
-        DustArt.Line(start, middle, new Color(43, 31, 68) * fade, 4f);
-        DustArt.Line(middle, end, new Color(43, 31, 68) * fade, 4f);
-        DustArt.Line(start, middle, edge * (.70f * fade), 1.6f);
-        DustArt.Line(middle, end, edge * fade, 2.1f);
-        for (int i = 1; i <= 4; i++)
-            DustArt.Line(Tip(Age + 1 - i, length * extension), Tip(Age - i, length * extension),
-                edge * ((5 - i) * .13f * fade), 3f);
-        DustArt.Sprite(TextureAssets.Projectile[Type].Value, end, DartAngle(owner, Age), .82f, Color.White * fade);
+        float angle = DartAngle(owner, Age);
+        DrawRope(start, middle, fade);
+        DrawRope(middle, DartTail(end, angle), fade);
+        int sweepStart = Kind == DustDartSpecial ? DartFollowUp : 6;
+        float progress = Unit((Age - sweepStart) / 12f);
+        if (Age >= sweepStart)
+        {
+            Vector2 sweep = end - Tip(Age - 1, length * extension);
+            MartialTechniqueSprites.Draw(TechniqueSprite.DustSweep, end, progress, new Vector2(80f, 57f),
+                sweep.SafeNormalize(Forward).ToRotation(), Color.White * (fade * (1f - progress)),
+                new Vector2(49f / 64f, .5f), Facing * owner.gravDir < 0f);
+        }
+        DrawDartHead(end, angle, fade);
     }
 
     private void DrawGatheringDart(float fade)
@@ -453,15 +453,32 @@ public sealed partial class MartialTechnique
         var (start, tip) = GatheringDartLine();
         float angle = Forward.ToRotation();
         Color edge = Glow;
-        DustArt.Line(start, tip, new Color(43, 31, 68) * fade, 4f);
-        DustArt.Line(start, tip, edge * (.78f * fade), 1.6f);
-        DustArt.Sprite(TextureAssets.Projectile[Type].Value, tip, angle, .82f, Color.White * fade);
+        DrawRope(start, DartTail(tip, angle), fade);
+        DrawDartHead(tip, angle, fade);
 
         float fraction = Age <= DartPull ? Unit(Age / (float)DartPull) : 1f - Unit((Age - DartPull) / 11f);
         float radius = MathHelper.Lerp(48f, PullRadius, fraction);
         DustArt.PartialRing(Pivot, radius, 32, 13, edge * (fade * (.25f + .5f * fraction)), 2.25f,
             angle - DartPullHalfAngle);
         DustArt.Ring(tip, 12f + 26f * fraction, 12, DustArt.Gold * (.65f * fade), 2.3f, -Age * .11f);
+    }
+
+    private void DrawDartHead(Vector2 tip, float angle, float fade)
+    {
+        Texture2D texture = TextureAssets.Projectile[Type].Value;
+        Main.EntitySpriteDraw(texture, tip - Main.screenPosition, null, Color.White * fade, angle,
+            new Vector2(30f, 9f), .82f, SpriteEffects.None);
+    }
+
+    private static Vector2 DartTail(Vector2 tip, float angle) => tip - angle.ToRotationVector2() * (27f * .82f);
+
+    private void DrawRope(Vector2 from, Vector2 to, float fade)
+    {
+        int sections = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(from, to) / 22f));
+        for (int section = 0; section < sections; section++)
+            MartialTechniqueSprites.Textile(TechniqueSprite.DustRope, Vector2.Lerp(from, to, section / (float)sections),
+                Vector2.Lerp(from, to, (section + 1f) / sections), 5f,
+                MartialTechniqueSprites.Loop(Age + section * 2, 2), Color.White * fade);
     }
 
     private (Vector2 Start, Vector2 Tip) GatheringDartLine()
@@ -556,6 +573,17 @@ public sealed partial class MartialTechnique
             else if (Age > SpearReadyTicks)
                 HongSpearArt.DrawCharge(hand, angle, SpearChargeProgress, Age, fade);
         }
+        else if (Kind == HongSpearMartial && Age is >= SpearMartialHitTick and < SpearMartialHitTick + 14)
+        {
+            float progress = (Age - SpearMartialHitTick) / 14f;
+            HongSpearArt.DrawMartialStrike(hand, angle, NamelessSpearMartialPath(), progress, Age, fade);
+        }
+        else if (Kind == HongSpearSpecial && Age is >= SpearDashFirstHit and < SpearDashLastHit + 6)
+        {
+            float ramp = Unit((Age - SpearDashFirstHit + 1f) / 3f);
+            float settle = 1f - Unit((Age - SpearDashLastHit) / 6f);
+            HongSpearArt.DrawSpecialThrust(hand, angle, Direction, Age - SpearDashFirstHit, ramp * settle, fade);
+        }
         HongSpearArt.DrawHeld(hand, angle, side, light, fade);
     }
 
@@ -570,16 +598,27 @@ public sealed partial class MartialTechnique
         Texture2D sprite = TextureAssets.Item[item].Value;
         Vector2 direction = angle.ToRotationVector2();
         float impact = MathF.Sin(Unit((Age + 1f) / Duration) * MathF.PI);
-        Color glow = Glow;
         float reach = 12f + impact * 8f;
+        Player owner = Main.player[OwnerId];
+        Vector2 hand = owner.RotatedRelativePoint(owner.GetFrontHandPosition(FrontArmStretch,
+            owner.gravDir * angle - MathHelper.PiOver2));
+        if (Kind is LinFanBasic or LinFanMartial or LinFanSpecial or LinUmbrellaBasic or LinUmbrellaMartial or LinUmbrellaSpecial)
+        {
+            bool mirror = Facing * owner.gravDir < 0f;
+            if (BasicMelee(owner) is MeleeHit hit)
+            {
+                float progress = Unit((Age - 5f) / 8f);
+                Vector2 end = hit.Path.End;
+                MartialTechniqueSprites.Draw(TechniqueSprite.LinWind, end, progress, new Vector2(90f, 68f),
+                    (end - hit.Path.Origin).ToRotation(), Color.White * (fade * (1f - progress)),
+                    new Vector2(46f / 64f, .5f), mirror);
+            }
+            MartialTechniqueSprites.DrawHeldItem(sprite, hand, angle, mirror,
+                Color.Lerp(light, Color.White, .4f) * fade);
+            return;
+        }
         Vector2 center = Pivot + direction * reach;
         DustArt.Sprite(sprite, center, angle + MathHelper.PiOver2, .86f, Color.Lerp(light, Color.White, .4f) * fade);
-
-        if (IsSupport(Kind))
-        {
-            float cast = Unit((Age - release + 2f) / 12f);
-            DustArt.PartialRing(center, 11f + cast * 32f, 18, 8, glow * (fade * .72f * (1f - cast)), 2.2f, angle - 1.4f);
-        }
     }
 
     private int WeaponTexture() => Kind switch

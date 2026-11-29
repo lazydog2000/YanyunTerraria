@@ -17,6 +17,7 @@
 
 - 日常交付源码修改及验证结果。发行打包、独立功能包或替换已安装模组均须用户明确授权。
 - 用户要求发布时，将指定改动整合进同一个 `DrunkenTwinForms` 并引用对应的开发验证记录。发布新内容时推进版本号，在固定源码工作区执行 `./tools/Build-Mod.ps1 -SandboxDirectory .local/release`，再执行 `python -B tools/package_mod.py --sandbox-directory .local/release`。将示例路径换成本次发布的独立沙箱。发布构建只编译主模组，打包脚本核对本轮编译证明、源码清单和安装包。
+- 发布工单要求整合回归时，在编译命令加 `-Verify`。五组专服检查通过后，核对 `reports/verified-package.sha256` 并从同一沙箱打包。
 - 每次发布只交付一个 `releases/DrunkenTwinForms.tmod`，包含全部流派、饰品与测试快捷键，沿用原内部名称。旧发行包归入 `archive/packages`。
 
 ## 说明维护

@@ -6,7 +6,6 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
-using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -22,7 +21,8 @@ public enum MartialSupportEffectKind : byte
     YiDrumPulse,
     YiDrumHaste,
     DustCatchFlash,
-    LinHealRing
+    LinHealRing,
+    YuCannonBloom
 }
 
 public sealed class MartialSupportEffect : ModProjectile
@@ -214,6 +214,9 @@ public sealed class MartialSupportEffect : ModProjectile
 
     private void Animate()
     {
+        if (Kind == MartialSupportEffectKind.YuCannonBloom)
+            return;
+
         if (age == 1 && Kind != MartialSupportEffectKind.LinHealRing)
         {
             var cue = Kind is MartialSupportEffectKind.YiDrumPulse or MartialSupportEffectKind.YiDrumHaste
@@ -244,20 +247,33 @@ public sealed class MartialSupportEffect : ModProjectile
         switch (Kind)
         {
             case MartialSupportEffectKind.LinGust:
-                var texture = TextureAssets.Projectile[Type].Value;
-                const float scale = 1.45f;
-                DustArt.Sprite(texture, center - direction * 13f, direction.ToRotation(), scale * 1.1f, color * (.45f * fade));
-                DustArt.Sprite(texture, center, direction.ToRotation(), scale, Color.Lerp(color, Color.White, .29f) * fade);
+                MartialTechniqueSprites.Draw(TechniqueSprite.LinWind, center,
+                    MartialTechniqueSprites.Loop(age, 3), new Vector2(105f, 99f), direction.ToRotation(),
+                    Color.White * fade, new Vector2(46f / 64f, .5f));
                 break;
             case MartialSupportEffectKind.LinMend:
                 Vector2 target = center + Projectile.velocity;
                 if (Projectile.velocity.LengthSquared() > 4f)
-                    DustArt.Line(center, target, color * (.57f * fade), 3f);
-                DustArt.Ring(target, 12f + age * .8f, 14, color * (.8f * fade), 2f, age * .075f);
+                {
+                    Vector2 link = Projectile.velocity;
+                    MartialTechniqueSprites.Draw(TechniqueSprite.LinWind, target, age / (float)Duration,
+                        new Vector2(link.Length() * (64f / 44f), 26f), link.ToRotation(),
+                        Color.White * (.64f * fade), new Vector2(46f / 64f, .5f));
+                }
+                MartialTechniqueSprites.Pulse(TechniqueSprite.LinPetals, target, 12f + age * .8f,
+                    age / (float)Duration, fade);
                 break;
             case MartialSupportEffectKind.LinShield:
+                MartialTechniqueSprites.Pulse(TechniqueSprite.LinPetals, center, 23f + age * .4f,
+                    MartialTechniqueSprites.Loop(age, 6), fade);
+                break;
             case MartialSupportEffectKind.YiLift:
                 DustArt.Ring(center, 23f + age * .4f, 16, color * (.78f * fade), 2f, age * .095f);
+                break;
+            case MartialSupportEffectKind.YuCannonBloom:
+                float bloom = age / (float)Duration;
+                MartialTechniqueSprites.Pulse(TechniqueSprite.YuBlossom, center,
+                    MathHelper.Lerp(16f, Math.Max(18, Data), MathF.Sqrt(bloom)), bloom, fade);
                 break;
             case MartialSupportEffectKind.YiWindLane:
                 DrawWindLane(color, fade);

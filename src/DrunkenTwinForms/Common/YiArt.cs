@@ -48,17 +48,14 @@ internal static class YiArt
 
 public sealed class YiWeaponDrawLayer : PlayerDrawLayer
 {
-    private static readonly Color SilkEdge = new(91, 40, 36);
-    private static readonly Color Silk = new(210, 75, 56);
-    private static readonly Color SilkLight = new(255, 183, 76);
-
     public override Position GetDefaultPosition() => new AfterParent(PlayerDrawLayers.WaistAcc);
 
     public override bool GetDefaultVisibility(PlayerDrawSet drawInfo) =>
         !drawInfo.drawPlayer.dead && !drawInfo.drawPlayer.invis && drawInfo.shadow == 0f
         && (drawInfo.drawPlayer.HeldItem.ModItem is YiDrum
             || drawInfo.drawPlayer.HeldItem.ModItem is YiFan
-                && drawInfo.drawPlayer.GetModPlayer<YiCombatPlayer>().CurrentAction == YiAction.FanCharge);
+                && drawInfo.drawPlayer.GetModPlayer<YiCombatPlayer>().CurrentAction
+                    is YiAction.FanCharge or YiAction.FanCircle or YiAction.FanGust);
 
     protected override void Draw(ref PlayerDrawSet drawInfo)
     {
@@ -71,17 +68,28 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
 
         if (player.HeldItem.ModItem is YiFan)
         {
+            Main.instance.LoadItem(player.HeldItem.type);
             Texture2D fan = TextureAssets.Item[player.HeldItem.type].Value;
-            Vector2 hand = center + yi.ActionDirection * 19f - Vector2.UnitY * (5f * gravity);
-            drawInfo.DrawDataCache.Add(new DrawData(fan, hand - Main.screenPosition, null, drawInfo.colorArmorBody,
-                yi.ActionDirection.ToRotation() + .5f, fan.Size() * .5f, .82f, SpriteEffects.None));
+            float aim = yi.ActionDirection.ToRotation();
+            Vector2 hand = player.RotatedRelativePoint(player.GetFrontHandPosition(
+                Player.CompositeArmStretchAmount.Full, aim * gravity - MathHelper.PiOver2)) + drawInfo.Position - player.position;
+            bool mirror = facing * gravity < 0;
+            if (yi.CurrentAction == YiAction.FanCharge)
+            {
+                Vector2 rim = hand + yi.ActionDirection * 27f;
+                float progress = MartialTechniqueSprites.Loop(yi.ActionAge, 4);
+                float strength = MathHelper.Clamp(yi.ActionAge / 18f, .2f, .85f);
+                drawInfo.DrawDataCache.Add(MartialTechniqueSprites.SpriteData(TechniqueSprite.YiCharge, rim,
+                    progress, new Vector2(45f + strength * 27f), aim, Color.White * strength));
+            }
+            drawInfo.DrawDataCache.Add(MartialTechniqueSprites.HeldItem(fan, hand, aim, mirror, drawInfo.colorArmorBody));
             return;
         }
 
         bool flying = yi.FlightTicks > 0;
         bool whipping = yi.CurrentAction is YiAction.DrumCharge or YiAction.DrumWhips or YiAction.DrumWindup;
         Vector2 waist = center + new Vector2(3 * facing, 9 * gravity);
-        foreach (int strand in new[] { 0, 1 })
+        for (int strand = 0; strand < 2; strand++)
             DrawSilk(ref drawInfo, waist + new Vector2((strand * 5 - 3) * facing, 0f), strand, time,
                 facing, gravity, flying, whipping, player.velocity, yi.ActionAge, yi.ActionDirection);
 
@@ -120,18 +128,10 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
                     fallThrough: true, gravDir: gravity);
 
             float width = MathHelper.Lerp(7f, 2f, fraction);
-            Line(ref drawInfo, previous, next, SilkEdge * light, width + 2f);
-            Line(ref drawInfo, previous, next, Silk * light, width);
-            Line(ref drawInfo, previous - Vector2.UnitY, next - Vector2.UnitY, SilkLight * light, width * .27f);
+            drawInfo.DrawDataCache.Add(MartialTechniqueSprites.TextileData(TechniqueSprite.YiSilk, previous, next,
+                width + 2f, MartialTechniqueSprites.Loop(age + part + strand, 2), Color.White * light,
+                flip: facing * gravity > 0));
             previous = next;
         }
-    }
-
-    private static void Line(ref PlayerDrawSet drawInfo, Vector2 from, Vector2 to, Color color, float width)
-    {
-        Vector2 span = to - from;
-        drawInfo.DrawDataCache.Add(new DrawData(TextureAssets.MagicPixel.Value, from - Main.screenPosition,
-            new Rectangle(0, 0, 1, 1), color, span.ToRotation(), new Vector2(0f, .5f),
-            new Vector2(span.Length() + 1f, width), SpriteEffects.None));
     }
 }

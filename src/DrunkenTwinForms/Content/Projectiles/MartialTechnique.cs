@@ -441,16 +441,21 @@ public sealed partial class MartialTechnique : ModProjectile
         _ => null
     };
 
-    private MeleeHit? NamelessSpearDashHit() => ThrustHit(5, 15, Direction, 184f, 28f, 1.16f, .55f);
+    private const int SpearMartialHitTick = 7;
+    private const int SpearDashFirstHit = 5;
+    private const int SpearDashLastHit = 15;
+
+    private MeleeHit? NamelessSpearDashHit() =>
+        ThrustHit(SpearDashFirstHit, SpearDashLastHit, Direction, 184f, 28f, 1.16f, .55f);
 
     private MartialHitPath NamelessSpearMartialPath() => Hardmode
         ? MartialHitPath.Circle(Pivot, 180f) : Line(Direction, 220f, 72f);
 
     private void NamelessSpearMartial(Player owner)
     {
-        if (Age == 7)
+        if (Age == SpearMartialHitTick)
             Strike(owner, NamelessSpearMartialPath(), .76f, .15f);
-        if (Age == 8 && Hardmode)
+        if (Age == SpearMartialHitTick + 1 && Hardmode)
             NamelessFlameRing.Spawn(Projectile.GetSource_FromThis(), owner, Pivot, attack);
     }
 

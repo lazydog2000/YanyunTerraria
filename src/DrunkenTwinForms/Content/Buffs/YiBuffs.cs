@@ -134,11 +134,11 @@ public sealed class YiStatusNPC : GlobalNPC
     {
         if (!npc.HasBuff(ModContent.BuffType<YiRibbonBuff>()))
             return;
-        Vector2 center = npc.Center - screenPos;
+        Vector2 center = npc.Center + Main.screenPosition - screenPos;
         float halfWidth = Math.Clamp(npc.width * .45f, 11f, 35f);
         Vector2 span = new(halfWidth, Math.Clamp(npc.height * .24f, 4f, 15f));
-        Color silk = new(219, 85, 50);
-        YiArt.Line(center - span, center + span, silk, 5f);
-        YiArt.Line(center + new Vector2(-span.X, span.Y), center + new Vector2(span.X, -span.Y), YiArt.Gold, 3f);
+        MartialTechniqueSprites.Textile(TechniqueSprite.YiSilk, center - span, center + span, 6f, 0f, Color.White);
+        var cross = new Vector2(span.X, -span.Y);
+        MartialTechniqueSprites.Textile(TechniqueSprite.YiSilk, center - cross, center + cross, 4f, .5f, Color.White);
     }
 }

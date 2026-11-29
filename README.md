@@ -4,7 +4,8 @@
 
 ## 当前版本
 
-- 当前安装包和源码均为 **v0.10.4**，内部名称为 `DrunkenTwinForms`，构建基线为 Terraria 1.4.4.9、tModLoader v2025.12.3.0。 [当前安装包](releases/DrunkenTwinForms.tmod)
+- 当前安装包和源码均为 **v0.10.5**，内部名称为 `DrunkenTwinForms`，构建基线为 Terraria 1.4.4.9、tModLoader v2025.12.3.0。 [当前安装包](releases/DrunkenTwinForms.tmod)
+- v0.10.5 更新樽拳、樽双刀、尘绳镖、霖扇、霖伞、玉扇、玉伞、翊扇和翊鼓的贴图与分帧招式特效。无名枪 X 从枪尖推出带红边的银白枪锋，C 冲刺时红白枪芒沿枪尖向前伸展。
 - 樽系包含虎头粒子、训练假人与蛇元素双刀。双刀 X 命中挂蛇印，强化 C 腾空冲向鼠标位置，并以双蛇和 PixelFX 追击带印敌人。
 - 双刀普攻周期为 25 帧，前手大弯刀在第 6–10 帧挥斩，后手小弯刀在第 14–18 帧反斩。刀尖 PixelFX 火星跟随挥斩。
 - 玉扇、玉伞与翊扇加入浮空联动。玉扇可追击浮空或滞骨目标，玉伞靠繁花维持挂伞射击，翊扇的掷扇追击可以使可控敌人浮空，为自己或队友创造追击机会。
@@ -67,7 +68,7 @@ v0.10.0 重做牵丝翊。翊扇以掷扇、扶风法阵和流风追击辅助队
 ./tools/Start-ValidationClient.ps1 -SandboxDirectory .local/client-verification
 ```
 
-v0.10.4 纳入的无名剑弧光、无名枪和三把伞在各自的开发快照通过了尘、樽、六流派、千斤坠及 F6 五组专服检查。正式包从整合后的固定快照直接编译并打包，实机画面与联机待验收。 [验证记录](docs/verification.md#v0104-正式发布)
+v0.10.5 正式包来自一次整合专服回归，尘、樽、六流派、千斤坠及 F6 五组检查通过。无名枪 X、C 有对应开发包的实机证据，正式 v0.10.5 的客户端画面和实际联机待验收。 [验证记录](docs/verification.md#v0105-正式发布)
 
 日常交付源码和验证结果。用户明确要求发布时，引用纳入改动的开发验证记录，发布新内容先提升版本号。以下命令在固定源码工作区运行，使用同一个独立发布沙箱。第一条命令只编译主模组，第二条命令根据源码清单和编译证明核对产物，并将旧包归入 `archive/packages`。
 
@@ -75,5 +76,7 @@ v0.10.4 纳入的无名剑弧光、无名枪和三把伞在各自的开发快照
 ./tools/Build-Mod.ps1 -SandboxDirectory .local/release
 python -B tools/package_mod.py --sandbox-directory .local/release
 ```
+
+发布工单要求整合回归时，在第一条命令加 `-Verify`，核对 `reports/verified-package.sha256`，然后从该沙箱直接打包。v0.10.5 使用这条流程。
 
 重新导入伞与绳镖美术时执行 `./tools/Import-DustSprites.ps1`。尘伞的物品、飞行与伞面源图分别是 `art/dust/umbrella.png`、`art/dust/umbrella-flight.png` 和 `art/dust/paper-canopy.png`。霖伞和玉伞的源图在 `art/lin` 和 `art/yu`。三套飞行或挂伞源图均从上到下排列八帧，每帧 28×24，导入时将每个像素放大为 2×2。 [tModLoader 官方 ExampleMod](https://github.com/tModLoader/tModLoader/tree/v2025.12.3.0/ExampleMod)

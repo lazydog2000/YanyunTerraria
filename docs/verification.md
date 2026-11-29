@@ -336,6 +336,21 @@ PHOB-16 从 GitHub `main` 的 v0.10.3 提交 `ee886c7e7abce3d76584b7bedd61a4f85a
 
 尘伞飞行图集的八帧压低伞冠并展宽伞沿。霖伞和玉伞各新增一张 54×54 背包图标和一套挂伞图集。三套图集均由八个 56×48 透明帧从上到下排列，每三帧游戏更新切换一格。无名枪的持枪图为 112×22，枪尖火焰图集由六个 24×16 帧横排，枪风为 112×24。
 
-按 PHOB-14 流程在独立工作区从模组源码 Git 树 `6c70313a7b5328c06c2ce9346a355ed68cc0bffd` 直接编译主模组并从同一沙箱打包。编译为 0 错误、0 警告。正式包名为 `DrunkenTwinForms`，包内版本为 v0.10.4，使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0，含 64 个打包条目。正式包、编译产物与编译证明的 SHA-256 均为 `700fa7b9b823752905bdf9725d511ca3af30358ed8c03b69fc34dfadfdae5b36`。源码清单 SHA-256 为 `8e04377e594c7b472f3b0ab69f03cd4394d4aaf716a5ffaab58d61f84026152a`。v0.10.3 归档包内的 `.tmod` 与基线提交逐字节一致。 [v0.10.4 安装包](../releases/DrunkenTwinForms.tmod)
+按 PHOB-14 流程在独立工作区从模组源码 Git 树 `6c70313a7b5328c06c2ce9346a355ed68cc0bffd` 直接编译主模组并从同一沙箱打包。编译为 0 错误、0 警告。正式包名为 `DrunkenTwinForms`，包内版本为 v0.10.4，使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0，含 64 个打包条目。正式包、编译产物与编译证明的 SHA-256 均为 `700fa7b9b823752905bdf9725d511ca3af30358ed8c03b69fc34dfadfdae5b36`。源码清单 SHA-256 为 `8e04377e594c7b472f3b0ab69f03cd4394d4aaf716a5ffaab58d61f84026152a`。v0.10.3 归档包内的 `.tmod` 与基线提交逐字节一致。 [v0.10.4 安装包归档](../archive/packages/DrunkenTwinForms-v0.10.4.zip)
 
 编译日志、源码清单和 `compiled-package.json` 在 `.local/multica/PHOB-16/release-build/reports/`，打包记录在 `.local/multica/PHOB-16/package.log`。发布阶段使用上表的开发回归结果。各开发客户端均停在 Steam 登录检查，正式包的客户端画面和实际联机待验收。
+
+## v0.10.5 正式发布
+
+PHOB-18 以 v0.10.4 提交 `e5cdd08c1fbe3395e2d9d986791f2a070e93108e` 为基线。先合入 PHOB-3 的无名枪 X 银白枪锋和 C 红白枪芒，再合入 PHOB-17 的九件武器贴图和分帧特效。PHOB-17 的开工清单与 PHOB-3 的无名枪 X、C 交付清单一致，共用绘制文件按这一顺序合入。三把伞的动作、键位、判定及联动沿用正式基线。
+
+| 开发交付 | 五组专服回归及实机证据 | 开发受测包 SHA-256 |
+| --- | --- | --- |
+| PHOB-17 九件武器像素更新 | 五组通过。20 张新贴图及关键帧在离屏图中复核。开发日志在 `.local/multica/PHOB-17/final-verification/reports/` | `d19a33717d6b31ab41e87228b7cf67b8600b24e6ede35cb7774eacfa74f84f73` |
+| PHOB-3 无名枪 X、C | 五组通过，包含 X 命中与火圈、C 冲刺命中。相同哈希的开发包经 `nameless-spear` 静音场景进入测试世界，X、C 均命中练习靶并各捕获一张 960×720 截图。开发日志在 `.local/multica/PHOB-3/spear-skills/verification/reports/`，实机回执在同一任务的 `steam-client-acceptance/7b1175973bf64df399262ca4aa92fdac/` | `b8628af5b4143b89e812562ae00d3b40e329166a935892f899e6aa8a6704e4dd` |
+
+在独立发布工作区从模组源码 Git 树 `678f40fbb22347b6af1f9556a1295a8145042646` 执行 `./tools/Build-Mod.ps1 -Verify -TmlDirectory ../../../tModLoader -SandboxDirectory ../release-build-final`。主模组和验证模组均为 0 错误、0 警告。尘、樽、六流派、千斤坠和 F6 五组通过，覆盖三把伞的动作、无名枪命中与火圈、翊系联动，以及 F6 原生掉落的 14 件物品。
+
+用 `python -B tools/package_mod.py --sandbox-directory ../release-build-final` 打包同一份产物。包内名称为 `DrunkenTwinForms`，版本为 v0.10.5，使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0，包含 72 个条目。编译证明、专服受测包和正式包的 SHA-256 均为 `e5f5907204ddb8e0da9f0cddfdb6d3dd67e52f156e1971db30c49ce0754ef9b3`。源码清单 SHA-256 为 `7d17fdbd2e3ffd7816d3adc4242583637ac4552fe00e6a7dbdf53443f4a22478`。归档 ZIP 内的 v0.10.4 安装包与基线发布文件逐字节一致。 [v0.10.5 安装包](../releases/DrunkenTwinForms.tmod) · [v0.10.4 安装包归档](../archive/packages/DrunkenTwinForms-v0.10.4.zip)
+
+`build-mod.stdout.log`、`build-YanyunVerification.stdout.log`、`verify.engine.log`、`source-manifest.json`、`compiled-package.json` 和 `verified-package.sha256` 位于 `.local/multica/PHOB-18/release-build-final/reports/`。本轮 Steam 入口在列出登记构建时返回 `Path does not exist`。正式 v0.10.5 的图形客户端和实际联机待验收。
