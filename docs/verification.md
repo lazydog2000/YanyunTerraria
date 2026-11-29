@@ -354,3 +354,13 @@ PHOB-18 以 v0.10.4 提交 `e5cdd08c1fbe3395e2d9d986791f2a070e93108e` 为基线�
 用 `python -B tools/package_mod.py --sandbox-directory ../release-build-final` 打包同一份产物。包内名称为 `DrunkenTwinForms`，版本为 v0.10.5，使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0，包含 72 个条目。编译证明、专服受测包和正式包的 SHA-256 均为 `e5f5907204ddb8e0da9f0cddfdb6d3dd67e52f156e1971db30c49ce0754ef9b3`。源码清单 SHA-256 为 `7d17fdbd2e3ffd7816d3adc4242583637ac4552fe00e6a7dbdf53443f4a22478`。归档 ZIP 内的 v0.10.4 安装包与基线发布文件逐字节一致。 [v0.10.5 安装包](../releases/DrunkenTwinForms.tmod) · [v0.10.4 安装包归档](../archive/packages/DrunkenTwinForms-v0.10.4.zip)
 
 `build-mod.stdout.log`、`build-YanyunVerification.stdout.log`、`verify.engine.log`、`source-manifest.json`、`compiled-package.json` 和 `verified-package.sha256` 位于 `.local/multica/PHOB-18/release-build-final/reports/`。本轮 Steam 入口在列出登记构建时返回 `Path does not exist`。正式 v0.10.5 的图形客户端和实际联机待验收。
+
+## v0.10.6 工坊发行候选
+
+以私有 GitHub `main` 的 v0.10.5 发布提交 `b622e55b5678a3b50e3d8feb84365993fef72ae5` 为源码基线。此次发行候选仅推进版本元数据并补上 tModLoader 发布器必需的 `author = LazyDog`，没有更改武器逻辑、贴图或配方。源码清单 SHA-256 为 `6906282cbe1f92371655c482d763560aee4c9182b11f39194f7e77c90a8f8da8`。
+
+使用 Steam 安装的 tModLoader stable `1.4.4.9+2026.09.3.1` 构建。主模组和验证模组均为 0 错误、0 警告。尘、樽、六流派、千斤坠和 F6 五组专服回归全部通过。固定世界为 `validation/fixtures/TestArena.wld`，SHA-256 为 `7977e4674a7a166e7ab50b4ac9edc44bfb5a47f9a3a540917115616efbb10a6b`。验证日志和源码清单位于 `.local/publication-20261129/verification/reports/`。
+
+发行包为 `DrunkenTwinForms` v0.10.6，tModLoader 包版本字段为 `2026.9.3.1`，包含 72 个条目。SHA-256 为 `c7ebde6a67a19114e64e65f8b3f60cec36e2b5fc62326ddf1a651877f67d3d13`。包内 `Info` 确认作者为 `LazyDog`。为避免公开具体开发目录，编译时使用 `R:\src\DrunkenTwinForms` 通用路径。Portable PDB 的 78 个文档项都指向该通用盘符，项目名、任务目录和用户目录均未命中，`EmbeddedSource` GUID `0E8A571B-6926-466E-B4AD-8AB04611F5FE` 记录数为 0。安装包不含 `.cs` 源文件，包含 PixelFX 的 `LICENSE` 与 `NOTICE.txt`，并带 80×80 `icon.png`。
+
+v0.10.5 安装包归档为 `archive/packages/DrunkenTwinForms-v0.10.5.zip`，玩家指南归档于 `archive/docs/v0.10.5/weapon-player-guide.md`。该版本仍是工坊上传候选，发布状态以 Steam 工坊页面回执为准。

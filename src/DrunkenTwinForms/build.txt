@@ -1,4 +1,5 @@
+author = LazyDog
 displayName = Yanyun Martial Arts
-version = 0.10.5
+version = 0.10.6
 side = Both
 buildIgnore = *.csproj, *.user, *.sln, bin/*, obj/*, README.md

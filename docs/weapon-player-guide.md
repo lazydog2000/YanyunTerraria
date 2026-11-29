@@ -1,6 +1,6 @@
 # 六流派武器与锻造
 
-本指南对应 Yanyun Martial Arts v0.10.5，适用于 Terraria 1.4.4.9 和 tModLoader v2025.12.3.0。旧版玩法见 [v0.10.4 玩家指南](../archive/docs/v0.10.4/weapon-player-guide.md)。
+本指南对应 Yanyun Martial Arts v0.10.6，适用于 Terraria 1.4.4.9 和 tModLoader v2026.09.3.1。旧版玩法见 [v0.10.5 玩家指南](../archive/docs/v0.10.5/weapon-player-guide.md)。
 
 ## 安装与启用
 
