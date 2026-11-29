@@ -2,6 +2,8 @@
 
 《泰拉瑞亚》非官方 tModLoader 模组 **Yanyun Martial Arts**，包含樽、尘、霖、玉、翊、虹六个流派的十二件武器、千斤坠挂坠和 PixelFX 招式特效。江湖手札可查看招式并逐件锻造武器。支持简体中文和英文。
 
+玩家获取模组的渠道为 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3847858159)。在 tModLoader 中按英文名 **Yanyun Martial Arts** 查找，作者为 **LazyDog**。
+
 ## 当前版本
 
 - 当前安装包和源码均为 **v0.10.6**，内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，构建基线为 Terraria 1.4.4.9、tModLoader v2026.09.3.1。 [当前安装包](releases/DrunkenTwinForms.tmod)
@@ -69,7 +71,7 @@ v0.10.0 重做牵丝翊。翊扇以掷扇、扶风法阵和流风追击辅助队
 ./tools/Start-ValidationClient.ps1 -SandboxDirectory .local/client-verification
 ```
 
-v0.10.6 使用 Steam 当前稳定版 tModLoader 2026.09.3.1 构建。尘、樽、六流派、千斤坠及 F6 五组专服回归通过，包内作者字段为 LazyDog。整合包 SHA-256、Portable PDB 路径检查与验证日志见[发行验证记录](docs/verification.md#v0106-工坊发行候选)。
+v0.10.6 使用 Steam 当前稳定版 tModLoader 2026.09.3.1 构建。尘、樽、六流派、千斤坠及 F6 五组专服回归通过，包内作者字段为 LazyDog。整合包 SHA-256、工坊下载校验与实机测试详见[发行验证记录](docs/verification.md#v0106-工坊发行)。
 
 日常交付源码和验证结果。用户明确要求发布时，引用纳入改动的开发验证记录，发布新内容先提升版本号。以下命令在固定源码工作区运行，使用同一个独立发布沙箱。第一条命令只编译主模组，第二条命令根据源码清单和编译证明核对产物，并将旧包归入 `archive/packages`。
 
@@ -82,6 +84,10 @@ python -B tools/package_mod.py --sandbox-directory .local/release
 
 ### 燕云工坊发布流程
 
-Multica 从项目发行工单的快捷操作「准备燕云工坊发布」触发 Codex「燕云模组发布」，完成版本、回归、发行包 SHA-256 和素材交接。实际发布由本机 Codex 使用当前 Steam 安装的 tModLoader 图形界面操作；发布后分别核对工坊页面的 `PublishedFileId`、发布者/所有者和公开订阅回执。模组元数据中的作者署名为 **LazyDog**，Steam 发布账号另行核对为 **小坏蛋**，两者不是同一项。B站、抖音视频在本机审片和投稿，不经 Multica 智能体操作 GUI。
+从 Multica 项目发行工单运行「准备燕云工坊发布」。Codex 智能体「燕云模组发布」在项目内后台完成版本核对、回归、发行包 SHA-256 和素材交接。由本机 Codex 使用当前已登录的 Steam 发布者 **小坏蛋**，通过 tModLoader 随附的 Steamworks 接口或本机工坊界面更新同一条目 **3847858159**。上传后分别核对平台回执、访客订阅页面、工坊下载包 SHA-256，并将结果记入工单。
+
+首次投稿可用独立 SteamCMD 执行 `+login anonymous +workshop_download_item 1281930 3847858159 validate +quit` 验证访客下载。查看下载结果并复算 `.tmod` 哈希。若平台返回 `Access Denied`，保留原条目，检查当前 Steam 账号的作品确认邮件和审核状态。
+
+B 站和抖音的剪映草稿、实机素材和审片视频保存在 F 盘，媒体缓存和代理文件放在 D 盘。剪映界面操作与最终投稿由本机处理，按工单约定的审片或投稿范围执行。
 
 重新导入伞与绳镖美术时执行 `./tools/Import-DustSprites.ps1`。尘伞的物品、飞行与伞面源图分别是 `art/dust/umbrella.png`、`art/dust/umbrella-flight.png` 和 `art/dust/paper-canopy.png`。霖伞和玉伞的源图在 `art/lin` 和 `art/yu`。三套飞行或挂伞源图均从上到下排列八帧，每帧 28×24，导入时将每个像素放大为 2×2。 [tModLoader 官方 ExampleMod](https://github.com/tModLoader/tModLoader/tree/v2025.12.3.0/ExampleMod)

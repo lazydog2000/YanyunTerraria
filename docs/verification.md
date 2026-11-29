@@ -355,7 +355,7 @@ PHOB-18 以 v0.10.4 提交 `e5cdd08c1fbe3395e2d9d986791f2a070e93108e` 为基线�
 
 `build-mod.stdout.log`、`build-YanyunVerification.stdout.log`、`verify.engine.log`、`source-manifest.json`、`compiled-package.json` 和 `verified-package.sha256` 位于 `.local/multica/PHOB-18/release-build-final/reports/`。本轮 Steam 入口在列出登记构建时返回 `Path does not exist`。正式 v0.10.5 的图形客户端和实际联机待验收。
 
-## v0.10.6 工坊发行候选
+## v0.10.6 工坊发行
 
 以私有 GitHub `main` 的 v0.10.5 发布提交 `b622e55b5678a3b50e3d8feb84365993fef72ae5` 为源码基线。此次发行候选仅推进版本元数据并补上 tModLoader 发布器必需的 `author = LazyDog`，没有更改武器逻辑、贴图或配方。源码清单 SHA-256 为 `6906282cbe1f92371655c482d763560aee4c9182b11f39194f7e77c90a8f8da8`。
 
@@ -363,4 +363,10 @@ PHOB-18 以 v0.10.4 提交 `e5cdd08c1fbe3395e2d9d986791f2a070e93108e` 为基线�
 
 发行包为 `DrunkenTwinForms` v0.10.6，tModLoader 包版本字段为 `2026.9.3.1`，包含 72 个条目。SHA-256 为 `c7ebde6a67a19114e64e65f8b3f60cec36e2b5fc62326ddf1a651877f67d3d13`。包内 `Info` 确认作者为 `LazyDog`。为避免公开具体开发目录，编译时使用 `R:\src\DrunkenTwinForms` 通用路径。Portable PDB 的 78 个文档项都指向该通用盘符，项目名、任务目录和用户目录均未命中，`EmbeddedSource` GUID `0E8A571B-6926-466E-B4AD-8AB04611F5FE` 记录数为 0。安装包不含 `.cs` 源文件，包含 PixelFX 的 `LICENSE` 与 `NOTICE.txt`，并带 80×80 `icon.png`。
 
-v0.10.5 安装包归档为 `archive/packages/DrunkenTwinForms-v0.10.5.zip`，玩家指南归档于 `archive/docs/v0.10.5/weapon-player-guide.md`。该版本仍是工坊上传候选，发布状态以 Steam 工坊页面回执为准。
+v0.10.5 安装包归档为 `archive/packages/DrunkenTwinForms-v0.10.5.zip`，玩家指南归档于 `archive/docs/v0.10.5/weapon-player-guide.md`。
+
+2026 年 11 月 29 日由本机 Steam 账号「小坏蛋」提交 v0.10.6。Steam 创建与提交均返回 `k_EResultOK`，条目为 [3847858159](https://steamcommunity.com/sharedfiles/filedetails/?id=3847858159)。匿名详情接口返回公开、标题 `Yanyun Martial Arts`。工坊客户端重新下载的 `2026.9/DrunkenTwinForms.tmod` 与上述测试包 SHA-256 完全一致，`workshop.json` 指向同一条目。内部名、作者 `LazyDog`、版本摘要 `2026.9.3.1:0.10.6` 及 tModLoader 开发者元数据均已读回核对。
+
+北京时间 16:23 的独立访客检查中，SteamCMD 匿名下载此条目返回 `Access Denied`，同一客户端随后成功下载同一游戏的公开对照条目。发布者下载已通过，访客订阅与下载待 Steam 放行后复核。
+
+同一发行包在独立世界实机验证了无名枪 X 火圈接 C 突进、无名剑 X 接二段追击，以及尘伞 C 往返分别命中并接回。三段采集均记录逐帧游戏 tick，Windows 音频监测的最大峰值均为零。
