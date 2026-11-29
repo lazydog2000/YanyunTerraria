@@ -367,6 +367,6 @@ v0.10.5 安装包归档为 `archive/packages/DrunkenTwinForms-v0.10.5.zip`，玩
 
 2026 年 11 月 29 日由本机 Steam 账号「小坏蛋」提交 v0.10.6。Steam 创建与提交均返回 `k_EResultOK`，条目为 [3847858159](https://steamcommunity.com/sharedfiles/filedetails/?id=3847858159)。匿名详情接口返回公开、标题 `Yanyun Martial Arts`。工坊客户端重新下载的 `2026.9/DrunkenTwinForms.tmod` 与上述测试包 SHA-256 完全一致，`workshop.json` 指向同一条目。内部名、作者 `LazyDog`、版本摘要 `2026.9.3.1:0.10.6` 及 tModLoader 开发者元数据均已读回核对。
 
-北京时间 16:23 的独立访客检查中，SteamCMD 匿名下载此条目返回 `Access Denied`，同一客户端随后成功下载同一游戏的公开对照条目。发布者下载已通过，访客订阅与下载待 Steam 放行后复核。
+北京时间 16:23 的独立访客检查中，SteamCMD 匿名下载此条目返回 `Access Denied`，同一客户端随后成功下载同一游戏的公开对照条目。发布者随后在本人作品页确认平台状态为「此次提交正在等待版务人员批准」，页面提示批准最新版本后才会对其他用户可见。保留此条目，获批后复核访客订阅与下载。
 
 同一发行包在独立世界实机验证了无名枪 X 火圈接 C 突进、无名剑 X 接二段追击，以及尘伞 C 往返分别命中并接回。三段采集均记录逐帧游戏 tick，Windows 音频监测的最大峰值均为零。
