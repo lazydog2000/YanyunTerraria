@@ -1,4 +1,5 @@
 using System.IO;
+using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
 using Microsoft.Xna.Framework;
@@ -29,6 +30,7 @@ public sealed class HeavyLandingPlayer : ModPlayer
     private uint nextRequestId;
     private uint pendingRequestId;
     private uint lastServerRequestId;
+    private SwallowStepTier slamTier;
 
     public bool SlamActive => slamActive;
     public int SlamCooldownTicks => slamCooldownTicks;
@@ -82,11 +84,21 @@ public sealed class HeavyLandingPlayer : ModPlayer
             return;
 
         Vector2 impact = Player.Center + new Vector2(0f, Player.height * .5f * Player.gravDir);
+        var currentTier = Player.GetModPlayer<SwallowStepPlayer>().Tier;
+        var impactTier = currentTier < slamTier ? currentTier : slamTier;
+        if (impactTier >= SwallowStepTier.Cloud)
+        {
+            int buff = ModContent.BuffType<MightyLandingGuard>();
+            Player.AddBuff(buff, MightyLandingGuard.Duration);
+            if (Main.netMode == NetmodeID.Server && Player.HasBuff(buff))
+                NetMessage.SendData(MessageID.AddPlayerBuff, Player.whoAmI, number: Player.whoAmI,
+                    number2: buff, number3: MightyLandingGuard.Duration);
+        }
         Item charm = ContentSamples.ItemsByType[ModContent.ItemType<ThousandJinCharm>()];
         int type = ModContent.ProjectileType<HeavyLandingImpact>();
         int index = Projectile.NewProjectile(Player.GetSource_Misc("HeavyLanding"), impact, Vector2.Zero, type,
             Player.GetWeaponDamage(charm), Player.GetWeaponKnockback(charm, charm.knockBack), Main.myPlayer,
-            Player.whoAmI, Player.gravDir < 0f ? 1f : 0f);
+            Player.whoAmI, Player.gravDir < 0f ? 1f : 0f, (float)impactTier);
         if (index >= 0 && index < Main.maxProjectiles && Main.projectile[index].active)
             Main.projectile[index].netUpdate = true;
     }
@@ -98,6 +110,15 @@ public sealed class HeavyLandingPlayer : ModPlayer
         downTapTicks = 0;
         slamTicks = 0;
     }
+
+    public override void OnEnterWorld()
+    {
+        UpdateDead();
+        slamCooldownTicks = 0;
+        nextRequestId = pendingRequestId = lastServerRequestId = 0;
+    }
+
+    public override void PlayerDisconnect() => OnEnterWorld();
 
     private bool CanBeginSlam() => MartialCombatMath.Available(Player)
         && !slamActive && slamCooldownTicks == 0 && !IsGrounded();
@@ -135,6 +156,7 @@ public sealed class HeavyLandingPlayer : ModPlayer
     private void StartSlam()
     {
         slamActive = true;
+        slamTier = Player.GetModPlayer<SwallowStepPlayer>().Tier;
         slamTicks = 0;
         slamCooldownTicks = SlamCooldown;
         Player.velocity.Y = SlamSpeed * Player.gravDir;

@@ -10,8 +10,11 @@ namespace DrunkenTwinForms.Content.Projectiles;
 
 public sealed class SwallowStepEcho : ModProjectile
 {
+    internal const int Refresh = 0;
+    internal const int JingyuanGain = 2;
     private const int FrameWidth = 48;
     private const int FrameHeight = 32;
+    private const int FeedbackSize = 32;
     private const int Lifetime = 15;
     private int age;
 
@@ -51,7 +54,7 @@ public sealed class SwallowStepEcho : ModProjectile
     {
         float direction = Projectile.ai[0];
         float request = Projectile.ai[2];
-        if (direction is not (-1f or 1f) || request < 0f || request > ushort.MaxValue
+        if (direction is not (-1f or Refresh or 1f or JingyuanGain) || request < 0f || request > ushort.MaxValue
             || request != (ushort)request)
         {
             Projectile.active = false;
@@ -62,7 +65,7 @@ public sealed class SwallowStepEcho : ModProjectile
         {
             // Terraria binds client-created projectiles to the connection's player slot.
             if (Main.netMode == NetmodeID.Server && (uint)Projectile.owner < Main.maxPlayers
-                && Projectile.ai[1] == 0f && Main.player[Projectile.owner].active)
+                && (direction is -1f or 1f) && Projectile.ai[1] == 0f && Main.player[Projectile.owner].active)
             {
                 Main.player[Projectile.owner].GetModPlayer<SwallowStepPlayer>()
                     .QueueServerIntent((int)direction, (ushort)request);
@@ -82,7 +85,12 @@ public sealed class SwallowStepEcho : ModProjectile
 
         Player player = Main.player[actor];
         if (age++ == 0 && Main.netMode == NetmodeID.MultiplayerClient && actor == Main.myPlayer)
-            player.GetModPlayer<SwallowStepPlayer>().Confirm((int)direction, (ushort)request);
+        {
+            if (direction == Refresh)
+                player.GetModPlayer<SwallowStepPlayer>().ConfirmRefresh((ushort)request);
+            else if (direction != JingyuanGain)
+                player.GetModPlayer<SwallowStepPlayer>().Confirm((int)direction, (ushort)request);
+        }
 
         Projectile.Center = player.Center + new Vector2(0f, player.gfxOffY);
     }
@@ -97,6 +105,16 @@ public sealed class SwallowStepEcho : ModProjectile
             return false;
 
         int frame = age <= 3 ? 0 : age <= 7 ? 1 : age <= 10 ? 2 : 3;
+        if (Projectile.ai[0] is Refresh or JingyuanGain)
+        {
+            bool gain = Projectile.ai[0] == JingyuanGain;
+            var feedbackSource = new Rectangle(gain ? FeedbackSize : 0, frame * FeedbackSize, FeedbackSize, FeedbackSize);
+            var texture = ModContent.Request<Texture2D>("DrunkenTwinForms/Content/Projectiles/SwallowStepRewards").Value;
+            Vector2 abovePlayer = new(0f, -(24f + age * .55f) * Main.player[actor].gravDir);
+            Main.EntitySpriteDraw(texture, Projectile.Center + abovePlayer - Main.screenPosition, feedbackSource,
+                Color.White, 0f, new Vector2(FeedbackSize / 2f), 1f, SpriteEffects.None);
+            return false;
+        }
         var source = new Rectangle(0, frame * FrameHeight, FrameWidth, FrameHeight);
         bool right = Projectile.ai[0] > 0f;
         var origin = new Vector2(right ? 36f : 12f, 16f);

@@ -161,6 +161,7 @@ Items: {
 }
 
 Projectiles: {
+	SwallowJumpFlare.DisplayName: Triple Swallow
 	SwallowStepEcho.DisplayName: Swallow Step
 	MartialTechnique.DisplayName: Martial Technique
 	MartialTrail.DisplayName: Martial Follow-Up
@@ -188,6 +189,11 @@ Projectiles: {
 }
 
 Buffs: {
+	MightyLandingGuard: {
+		DisplayName: Mighty Landing Guard
+		Description: Take 25% less damage
+	}
+
 	YiRibbonBuff: {
 		DisplayName: Ribbon Bind
 		Description: Rooted by the Yi Drum's ribbons
@@ -636,4 +642,9 @@ Hud: {
 			Special: Retreating Sweep
 		}
 	}
+}
+
+SwallowStepRecipes: {
+	JumpComponent: Any double-jump bottle or Lucky Horseshoe
+	MoonComponent: Unicorn Horn or Turtle Shell
 }
