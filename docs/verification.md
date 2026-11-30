@@ -36,6 +36,22 @@ python -B tools/package_mod.py --sandbox-directory .local/release
 
 两条命令使用同一个沙箱。必要时用 `-TmlDirectory` 指定 tModLoader 路径。编译成功且源码清单保持一致后，会写出 `reports/source-manifest.json` 和 `reports/compiled-package.json`。编译证明同时记录清单和生成包的 SHA-256。打包脚本还核对工作区源码与清单、包内名称和版本、包完整性、资源及旧包归档。发布时记录源码快照、包内模组版本、tModLoader 版本与完整 SHA-256。
 
+
+## PHOB-35 v0.11 皮影、界碑和药匣像素复核
+
+在 PHOB-31 确认的开发基线 `cf61b3cfa6d351eb025029ee82c3f626554316ce` 上重绘并重新构建。本轮被测包为 DrunkenTwinForms 0.10.6，Terraria 1.4.4.9，实际引擎 tModLoader 2026.09.3.1 stable。包 SHA-256 为 `c084b460c4742a78ebb1e80daecfd92bd383ee9bcf56f78654d6342954c9b34d`，源码清单 SHA-256 为 `4c75cb1d89e4b185eb98a94d0d5ca996ed6d70dd9738fb3f61bf0ce8ef4d5994`。对应本地交付提交与专服日志见 PHOB-35 验收评论。
+
+| 验证 | 本轮结果 |
+| --- | --- |
+| 包构建与通用专服 | `Build-Mod.ps1 -Verify` 编译 0 错误、0 警告。尘、樽、六流派、F6 和千斤坠五组全部通过 |
+| 皮影与存档 | `SHADOW_PUPPET_CHECK PASS fight / reload`。覆盖红针卸势窗口、双向折返、金段走位与受击、影偶齐射、先金后红、气竭、处决与首胜重载 |
+| 界碑与药匣 | `BOUNDARY_STONE_CHECK` 的旧世界、两次重载和两个新世界通过。 `MEDICINE_BOX_CHECK ALL PASSED`，覆盖两档配方、治疗、存档、专服休息门控与补给 |
+| 离屏画面与原稿 | 明暗背景的 1× 前后对照及左右动作关键帧见 PHOB-35 附图。灰度对照覆盖针尖、闭环、落地与背身。六个 OpenRaster 原稿可重合成，八张游戏图与包内 RGBA 逐像素匹配。核对刃尖锚点、金环四轴、界碑的 18 像素分块与 2 像素留边 |
+| Steam 客户端 | 当前沙箱运行 `Request-SteamValidation.ps1 -List` 时无法读取宿主客户端目录。未取得本包在皮影实战、界碑和药匣场景的 Steam 或双客户端画面 |
+
+红针的亮部起于以本体朝向镜像的梭刃像素，细导线使用权威锁向与当前招式末端。直刺导线 222 像素，折返导线 186 像素，碰撞仍使用原参数和视线检查。金环四轴落在标记点横向 ±126、纵向 ±54 像素，落地银青尘片以同一标记的足点高度为基准。灰色边缘及尘片随生效帧消散。
+
+
 ## PHOB-36 精元模块
 
 从 PHOB-31 核准的 `e3a2b28fafe0f4022f5a4808e563f14937439953` 开发，已核对它包含回执中的 `origin/main`。GitHub 直连受沙箱限制，远端 main 使用 PHOB-31 宿主回执核对。验收源码的模组 Git 树为 `dc726e516ed29f7dd703cd00ac7dced2fd87dc4b`，构建源码清单 SHA-256 为 `fbdb9849c4ac7b197ed724cea57c08506ce443130ddbccfc1ef118ab42dddf40`。

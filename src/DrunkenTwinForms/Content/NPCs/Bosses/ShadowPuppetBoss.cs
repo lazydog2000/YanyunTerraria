@@ -20,8 +20,10 @@ public sealed partial class ShadowPuppetBoss : ModNPC
     private const int ExecutionDamagePercent = 15;
     private const float NeedleReach = 222f;
     private const float NeedleWidth = 30f;
+    private const float ArcReach = 186f;
     private const float GoldRadiusX = 126f;
     private const float GoldRadiusY = 54f;
+    private const float RingCenterLift = 27f;
     private const int ImpactTicks = 11;
 
     private enum Move : byte { Lunge, Reversal, Fan, Drop, Stitch, Echoes, RingToNeedle }
@@ -354,7 +356,7 @@ public sealed partial class ShadowPuppetBoss : ModNPC
             return false;
         return shape == Shape.Needle
             ? MartialCombatMath.Along(origin, origin + aim * NeedleReach, NeedleWidth, player.Hitbox)
-            : MartialCombatMath.Along(origin, origin + aim * 186f, 85f, player.Hitbox);
+            : MartialCombatMath.Along(origin, origin + aim * ArcReach, 85f, player.Hitbox);
     }
 
     private void ResolveImpact()
@@ -365,7 +367,7 @@ public sealed partial class ShadowPuppetBoss : ModNPC
             return;
         }
         NPC.Center = MartialCombatMath.KeepInWorld(shape == Shape.Ring
-            ? mark - new Vector2(0, 27)
+            ? mark - new Vector2(0, RingCenterLift)
             : ClampToArena(origin + aim * 45f));
         foreach (Player player in Main.ActivePlayers)
         {
