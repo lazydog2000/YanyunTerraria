@@ -33,7 +33,7 @@ internal static class GrowthItemReceipt
         int slot = reader.ReadByte();
         int type = reader.ReadInt32();
         if (slot >= DustProgression.BackpackSlots
-            || (type != ModContent.ItemType<WindSenseWhistle>() && type != ModContent.ItemType<JuyuanDraught>()
+            || (ItemLoader.GetItem(type) is not WindSenseWhistle && type != ModContent.ItemType<JuyuanDraught>()
                 && type != ModContent.ItemType<NingshenDraught>()))
             return null;
         return () =>

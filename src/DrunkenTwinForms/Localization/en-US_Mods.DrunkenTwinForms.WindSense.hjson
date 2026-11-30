@@ -1,5 +1,10 @@
 UnlockCondition: At the Eater of Worlds or Brain of Cthulhu progression tier
 Learned: Wind Sense upgraded: Hear the Hidden.
-AlreadyLearned: This character has already learned the second rank of Wind Sense.
+AlreadyLearned: This character has already learned this rank of Wind Sense.
 Locked: Reach the Eater of Worlds or Brain of Cthulhu progression tier in this world.
+NeedPreviousRank: Learn the previous rank of Wind Sense first.
+Locked3: This world must be in Hardmode.
+Locked4: This world must have reached the Plantera progression tier.
+Learned3: Wind Sense upgraded to rank III, Trace the Veins.
+Learned4: Wind Sense upgraded to rank IV, Hear All Things.
 NeedsServer: This server does not have the Wind Sense network integration.
