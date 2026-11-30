@@ -594,3 +594,13 @@ Terraria 1.4.4.9、tModLoader v2026.09.3.1。主模组和验证模组均以 0 �
 独立复制的 tModLoader 运行时文件版本为 `1.4.4.9+2026.09.3.1`。双模组编译均为 0 错误、0 警告。尘、樽、原六派、千斤坠、F6 与新增六派六组专服回归通过，新增武器的 99 次输入命中和各组成对用例再次通过。核对了 28 张游戏 PNG 与编辑源图的 2× 最近邻关系，以及包内纹理的尺寸、透明通道和不透明像素。测试包内名 `DrunkenTwinForms`，模组版本 `0.10.6`，包内 tModLoader `2026.9.3.1`。完整包 SHA-256 为 `e172bfc4b0f03ed4ac7ed8ec368adabbb823b2455c29d111461bb133cd209925`，源码清单 SHA-256 为 `2b7e7ee378e6efb802dcb7fa2d4336f4d08d32aa3ed9e87fc347b6ca6c4ed673`。对应日志与核对清单位于 `.local/multica/PHOB-19/revision/final-verification/reports/`。
 
 Steam 正式请求工具的 `-List` 在访问宿主 `YanyunSteamValidation/client` 时返回路径不可用。当前 SHA 的登记和场景均待宿主复核。实机所需场景为六派背包与左右持握，覆盖入门、地牢、世花，重点录制风绳镖 X、霆枪轻重架 X、鸢镖与手甲、双刀端点和点名持续显示。离屏证据见本单验收附件。
+
+## v0.12 wave1 PHOB-53 组合回归
+
+PHOB-37、PHOB-40、PHOB-41、PHOB-42、键位修正与 PHOB-53 进入同一开发候选。PHOB-53 原始提交 `fe9a713947cf93593e4b25b05e460344e2a5ec33` 保留为候选祖先。药匣代码修复提交 `257d25153478c7ede3ad06afe5643d2ef6e89572` 将高阶药效放在同一权威治疗成功路径：丹霞驱散、碧落护体和乾坤金匣额外回元均由服务端确认；联机客户端先发送请求，再等确认更新生命、剂量和冷却，不做预扣或预回血。服务端同步生命与增益状态，普通有效治疗回 8 精元，乾坤金匣额外回 25 精元并各自去重。探索奇术默认键为 L 选术、K 施展；战斗奇术为 U 施展、I 切槽，G 听风保留。
+
+- 受测源码提交 `257d25153478c7ede3ad06afe5643d2ef6e89572`。源码清单 SHA-256 为 `c0a674a87a402e15370a77377c4a50690cd5cc4dfa45f3529570afc24f258474`；清单逐项与该提交工作树的 `src/DrunkenTwinForms` 文件一致，编译证明中的清单哈希相同。tModLoader 为 `2026.09.3.1`，测试包 SHA-256 为 `79705da5267d1e8b6d9d16d498e74feb05729060cb6621bc29ced428070b8398`。完整记录在 `.local/integration-v0.12-wave1/verify-final/reports/`。
+- `Build-Mod.ps1 -Verify` 通过，`COMBAT_MYSTIC_CHECK`、`POSTURE_CHECK`、`SHARED_ENTRY_CHECK`、`JINGYUAN_CHECK`、`SWALLOW_STEP_CHECK` 和 `EXPLORATION_CHECK` 全部通过；99 次旧武器输入及五组既有回归通过。探索检查启用了 `PHOB42_EXPLORATION_PROBE=1`。日志：`.local/integration-v0.12-wave1/verify-final/reports/verify.engine.log`。
+- 同包药匣专服探针通过五阶配方、剂量与冷却、服务端丹霞驱散、碧落护体、治疗 8 + 金匣 25 精元和重复请求拒绝；所属客户端仅在模拟服务端回执后更新治疗结果。日志：`.local/integration-v0.12-wave1/probe-medicine-final/20261201-015053-476/verify.engine.log`。
+- 同包听风专项通过两种玉哨配方、旧世界界碑选择、升级存档及 8 秒真气标记；日志：`.local/integration-v0.12-wave1/probe-wind-final/20261201-015259-342/verify.engine.log`。同包皮影 `fight` / `reload` 与 `INNER_WAY_CHECK` 通过；日志在 `.local/integration-v0.12-wave1/probe-shadow-final/20261201-015112-152/` 和 `.local/integration-v0.12-wave1/probe-inner-way-final/20261201-015141-840/`。
+- 这些联机结果来自独立专服和进程内客户端状态验证，不代表已完成两台真实客户端之间的现场对战；原版武器与原版主动治疗的精元来源识别仍限单人。该开发包未发行。
