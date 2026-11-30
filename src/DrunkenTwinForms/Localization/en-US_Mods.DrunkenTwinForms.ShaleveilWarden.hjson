@@ -1,0 +1,17 @@
+ChallengeButton: Challenge the Warden
+RetryButton: Retry the Warden
+StageRequired: Reach stage six by defeating Plantera to challenge the Shaleveil Warden.
+BossActive: Finish the current boss encounter first.
+Venue: Approach a lit boundary stone in the desert or outside the Jungle Temple.
+Ready: Deflect the red needles and use rank-three or rank-four Wind Sense to expose the Warden.
+Rematch: Challenge the Warden again for Gilded Shale. The world’s first victory also drops the Returning Swallow Sutra.
+ClearSpace: Clear a wide space with continuous solid footing on one side of the stone.
+NoRetry: This connection has no Shaleveil Warden attempt to retry.
+RetryVenue: Return to the original lit stone and make sure it still qualifies.
+RetryReady: The Warden has withdrawn. Return to the original stone and choose Retry the Warden in the journal.
+Started: The Warden draws its layered stone blade. Avoid the blade wake and press V as the red needle closes.
+VeilPhase: The Warden slips into the sand. Sweep the area with rank-three or rank-four Wind Sense.
+RoarMaterials: Ectoplasm or Gilded Shale
+BodyMaterials: Turtle Shell or Gilded Shale
+TuningMaterials: Rimewoven Remnant or Gilded Shale
+EffigyPhase: The Warden summons its gilded effigy. Step outside the closed gold ring, then watch for the Warden’s red needle.
