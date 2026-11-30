@@ -40,3 +40,15 @@ Indices are zero-based `[row,column]`. Align the wheel baseline at **(65,89)**. 
 分镜每步为一个原生关键格。正式动画可在预警和收势状态停格或补帧，命中和着火的切换由权威事件驱动。开始新段前移除上一段过期提示，着火期间重进或丢帧时按当前状态直接选格。PHOB-50 负责地板与伤害范围、正式节奏、简中和英文游戏字符串及客户端实测。
 
 Each board step is one authored keyframe. Hold or extend the warning and recovery art as needed and switch to impact or active fire on encounter events. Reconstruct the current frame from the current state on rejoin or missed frames. PHOB-50 owns damage coverage, localization and in-game sampling.
+
+## 实装补图 / Implementation assets
+
+| 可编辑原图 / Editable source | 游戏贴图 / Game texture | 用途 / Use |
+| --- | --- | --- |
+| `head.ora` | `src/DrunkenTwinForms/Assets/Bosses/breakwater-helmsmith/BreakwaterHead.png` | 28×26 小地图头像，沿用 PHOB-55 驾驶者像素和轮廓 / Minimap head derived from the PHOB-55 pilot |
+| `tidefire-core.ora` | `src/DrunkenTwinForms/Content/Items/TidefireCore.png` | 20×20 原生掉落，炉心叠青铜外壳 / Native loot icon with a layered boiler core |
+| `tidefire-cache.ora` | `src/DrunkenTwinForms/Content/Items/TidefireTuningCache.png` | 24×20 调律匣，有独立图层的炉闩 / Tuning cache with a separate boiler latch layer |
+
+实装沿用 PHOB-55 两张原大小图集。在每个地面分区按 8 px 取样，火线沿坡度、半砖和台阶分别裁切，跳过缺失或积液的地表。有效火区高 48 px，冲车道高 52 px，两类边界共用战斗判定的地面取样。车辆在开炉前锁住朝向，并将脚下分区留作冷区。
+
+The encounter uses the original two atlases at 1×. Eight-pixel ground samples keep the fire aligned to slopes, half-blocks and steps and skip gaps or liquid. Fire and charge markers share the damage geometry at heights of 48 and 52 pixels. The carriage commits its facing and leaves its own sector cold when it opens the boiler.

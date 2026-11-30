@@ -42,7 +42,8 @@ internal enum BoundaryAction : byte
 {
     Return = 0, Challenge = 1, Retry = 2,
     RampartChallenge = 3, RampartRetry = 4,
-    RimeChallenge = 5, RimeRetry = 6
+    RimeChallenge = 5, RimeRetry = 6,
+    BreakwaterChallenge = 9, BreakwaterRetry = 10
 }
 
 public sealed class BoundaryStoneTravelSystem : ModSystem
@@ -366,6 +367,8 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
             RimeArbiterEncounter.RequestChallenge(player, retry: action == BoundaryAction.RimeRetry);
         else if (action is BoundaryAction.Challenge or BoundaryAction.Retry)
             ShadowPuppetEncounter.RequestChallenge(player, retry: action == BoundaryAction.Retry);
+        else if (action is BoundaryAction.BreakwaterChallenge or BoundaryAction.BreakwaterRetry)
+            BreakwaterHelmsmithEncounter.RequestChallenge(player, retry: action == BoundaryAction.BreakwaterRetry);
     }
 
     private static void SendActivation(Point16 tile)
