@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -113,7 +114,7 @@ public sealed class DustJournalSystem : ModSystem
         private bool canForge;
         private ForgeSelection selection;
         private JournalResult result;
-        private (int Item, int Slot, int Copies, int Tier, int Prefix, Guid InstanceId, int Stage, int Pattern, int Level, string Culture, JournalResult Result, int LitStones)? signature;
+        private (int Item, int Slot, int Copies, int Tier, int Prefix, Guid InstanceId, int Stage, int Pattern, int Level, string Culture, JournalResult Result, int LitStones, int Jingyuan, int Capacity)? signature;
 
         internal JournalPage(Mod mod) => this.mod = mod;
 
@@ -270,7 +271,9 @@ public sealed class DustJournalSystem : ModSystem
             int prefix = item?.prefix ?? 0;
             string culture = Language.ActiveCulture.Name;
             int litStones = Systems.BoundaryStoneTravelSystem.Instance.LitCount;
-            var next = (weapon.Type, selectedSlot, matchingCount, tier, prefix, instanceId, stage, training.Pattern, training.EffectiveLevel, culture, result, litStones);
+            var jingyuan = player.GetModPlayer<JingyuanPlayer>();
+            var next = (weapon.Type, selectedSlot, matchingCount, tier, prefix, instanceId, stage, training.Pattern,
+                training.EffectiveLevel, culture, result, litStones, jingyuan.IsReady ? jingyuan.Current : -1, jingyuan.Capacity);
             if (signature == next)
                 return;
             signature = next;
@@ -282,7 +285,9 @@ public sealed class DustJournalSystem : ModSystem
             }
 
             world.SetText(T("WorldStage", T("Stage" + stage), training.EffectiveLevel)
-                + "  ·  " + Language.GetTextValue(Systems.BoundaryStoneTravelSystem.Text + "JournalCount", litStones));
+                + "  ·  " + Language.GetTextValue(Systems.BoundaryStoneTravelSystem.Text + "JournalCount", litStones)
+                + (jingyuan.IsReady ? "  ·  " + Language.GetTextValue("Mods.DrunkenTwinForms.Hud.Jingyuan",
+                    jingyuan.Current, jingyuan.Capacity) : ""));
             name.SetText(item == null ? Lang.GetItemNameValue(weapon.Type)
                 : T("SelectedWeapon", item.AffixName(), T("Stage" + tier),
                     T("Stage" + DustTempering.EffectiveTier(item)), player.GetWeaponDamage(item)));

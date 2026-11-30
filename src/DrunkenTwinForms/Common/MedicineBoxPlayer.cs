@@ -14,9 +14,12 @@ public sealed class MedicineBoxPlayer : ModPlayer
 {
     private const string CooldownKey = "healingCooldownTicks";
     public const int CooldownSeconds = 30;
-    private const int FullCooldownTicks = CooldownSeconds * 60;
+    internal const int FullCooldownTicks = CooldownSeconds * 60;
+    private bool profileReady;
+    private ulong nextProfile;
 
     public int CooldownTicks { get; private set; }
+    internal bool IsReady => Main.netMode == NetmodeID.SinglePlayer || profileReady;
 
     internal static bool IsInWorld(Player player) => (Main.netMode == NetmodeID.Server || !Main.gameMenu)
         && player is { active: true, dead: false, ghost: false }
@@ -32,6 +35,9 @@ public sealed class MedicineBoxPlayer : ModPlayer
     {
         if (CooldownTicks > 0)
             CooldownTicks--;
+        if (Main.netMode == NetmodeID.MultiplayerClient && Player.whoAmI == Main.myPlayer
+            && !profileReady && Main.GameUpdateCount >= nextProfile && MedicineBoxProtocol.SendProfile(this))
+            nextProfile = Main.GameUpdateCount + 120;
     }
 
     public override void UpdateDead() => PostUpdate();
@@ -40,6 +46,70 @@ public sealed class MedicineBoxPlayer : ModPlayer
     {
         if (Player.HasBuff<BiluoGuardBuff>())
             modifiers.FinalDamage *= BiluoGuardBuff.DamageMultiplier;
+    }
+
+    public override void OnEnterWorld()
+    {
+        profileReady = false;
+        nextProfile = 0;
+    }
+
+    public override void PlayerDisconnect()
+    {
+        if (Main.netMode == NetmodeID.Server)
+            CooldownTicks = 0;
+        OnEnterWorld();
+    }
+
+    internal void AcceptProfile(int cooldown)
+    {
+        if (Main.netMode != NetmodeID.Server || Main.GameUpdateCount < nextProfile)
+            return;
+        nextProfile = Main.GameUpdateCount + 120;
+        if (!profileReady)
+        {
+            CooldownTicks = cooldown;
+            profileReady = true;
+        }
+        MedicineBoxProtocol.SendResult(this);
+    }
+
+    internal void TryUse(int slot, Guid instanceId)
+    {
+        if (Main.netMode != NetmodeID.Server || !profileReady || Player.selectedItem != slot
+            || ActiveBox(Player) is not { } box || box.InstanceId != instanceId
+            || !box.TryHeal(Player, out int healed))
+            return;
+        DustProgression.SyncSlot(Player, slot);
+        NetMessage.SendData(MessageID.PlayerLifeMana, -1, Player.whoAmI, number: Player.whoAmI);
+        MedicineBoxProtocol.SendResult(this, instanceId, box.Charges, healed);
+    }
+
+    internal void ApplyUse(int cooldown, Guid instanceId, int charges, int healed)
+    {
+        if (Main.netMode != NetmodeID.MultiplayerClient || Player.whoAmI != Main.myPlayer)
+            return;
+        CooldownTicks = cooldown;
+        profileReady = true;
+        if (instanceId == Guid.Empty)
+            return;
+
+        foreach (var item in Player.inventory)
+        {
+            if (item.ModItem is MedicineBox box && box.InstanceId == instanceId)
+            {
+                box.ApplyCharges(charges);
+                break;
+            }
+        }
+        if (Main.mouseItem.ModItem is MedicineBox cursorBox && cursorBox.InstanceId == instanceId)
+            cursorBox.ApplyCharges(charges);
+        int restored = Math.Min(healed, Player.statLifeMax2 - Player.statLife);
+        if (MartialCombatMath.Available(Player) && restored > 0)
+        {
+            Player.statLife += restored;
+            Player.HealEffect(restored, broadcast: false);
+        }
     }
 
     public override void SaveData(TagCompound tag)
@@ -91,6 +161,9 @@ public sealed class MedicineBoxRestSystem : ModSystem
         if (Main.netMode == NetmodeID.SinglePlayer)
             box.Refill();
         else if (Main.netMode == NetmodeID.Server && box.InstanceId != Guid.Empty)
+        {
+            box.Refill();
             MedicineBoxRestCue.Send(player, box.InstanceId);
+        }
     }
 }

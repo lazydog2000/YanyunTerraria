@@ -62,7 +62,7 @@ public sealed class PairedTechnique : ModProjectile
     {
         cooldown = 0;
         var state = player.GetModPlayer<PairedCombatPlayer>();
-        MartialAttack snapshot = MartialAttack.From(player);
+        MartialAttack snapshot = MartialAttack.From(player, input == PairedInput.Primary);
         PairedMove move = PairedMotion.Select(weapon.Kind, input, state.HeavyStance);
         bool tryFervor = move == PairedMove.FengFlurry && (state.FervorTicks > 0 || state.Count(PairedSchool.Feng) >= 3);
         bool fervor = tryFervor || move == PairedMove.FengCut && state.FervorTicks > 0;

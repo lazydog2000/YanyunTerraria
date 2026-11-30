@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.CompilerServices;
 using DrunkenTwinForms.Common;
+using DrunkenTwinForms.Common.Growth;
 using Terraria.ModLoader;
 
 [assembly: InternalsVisibleTo("YanyunVerification")]
@@ -21,11 +22,17 @@ public sealed class DrunkenTwinForms : Mod
         ParryKey = KeybindLoader.RegisterKeybind(this, "Parry", "V");
         TestItemsKey = KeybindLoader.RegisterKeybind(this, "TestItems", "F6");
         Terraria.On_MessageBuffer.GetData += SharedEntryProtocol.WithPacketBounds;
+        JingyuanProtocol.RoutingEnabled = true;
+        WindSensePlayer.RequestToServer += WindSenseProtocol.SendRequest;
+        WindSensePlayer.SnapshotToOwner += WindSenseProtocol.SendSnapshot;
     }
 
     public override void Unload()
     {
         Terraria.On_MessageBuffer.GetData -= SharedEntryProtocol.WithPacketBounds;
+        JingyuanProtocol.RoutingEnabled = false;
+        WindSensePlayer.RequestToServer -= WindSenseProtocol.SendRequest;
+        WindSensePlayer.SnapshotToOwner -= WindSenseProtocol.SendSnapshot;
         MartialKey = null;
         SpecialKey = null;
         ParryKey = null;
@@ -45,7 +52,7 @@ public sealed class DrunkenTwinForms : Mod
             YuUmbrellaPlayer.Receive(reader, whoAmI);
         else if (opcode is >= 99 and <= 101)
             YiCombatPlayer.Receive(opcode, reader, whoAmI);
-        else if (opcode is >= SharedEntryProtocol.Activate and <= SharedEntryProtocol.PostureState)
+        else if (opcode is >= SharedEntryProtocol.Activate and <= SharedEntryProtocol.LastOpcode)
             SharedEntryProtocol.Receive(opcode, reader, whoAmI);
     }
 }

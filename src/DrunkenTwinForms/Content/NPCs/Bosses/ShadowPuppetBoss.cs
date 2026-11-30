@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using DrunkenTwinForms.Common;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Combat;
 using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
@@ -453,8 +454,11 @@ public sealed partial class ShadowPuppetBoss : ModNPC
             SourceDamage = damage,
             HitDirection = player.Center.X < NPC.Center.X ? 1 : -1
         };
-        NPC.StrikeNPC(hit, noPlayerInteraction: true);
-        player.GetModPlayer<InnerWayPlayer>().RewardExecution();
+        if (NPC.StrikeNPC(hit, noPlayerInteraction: true) > 0)
+        {
+            player.GetModPlayer<JingyuanPlayer>().Restore(35);
+            player.GetModPlayer<InnerWayPlayer>().RewardExecution();
+        }
         if (Main.netMode == NetmodeID.Server)
         {
             NetMessage.SendStrikeNPC(NPC, hit);

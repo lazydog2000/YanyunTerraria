@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using DrunkenTwinForms.Common;
+using DrunkenTwinForms.Common.Growth;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -37,24 +38,46 @@ public abstract class MedicineBox : ModItem
         Language.GetOrRegister(Text + "CraftInWorld"), () => MedicineBoxPlayer.IsInWorld(Main.LocalPlayer));
 
     public override bool CanUseItem(Player player) => MedicineBoxPlayer.ActiveBox(player) == this
-        && !player.noItems && Charges > 0 && player.statLife < player.statLifeMax2
-        && player.GetModPlayer<MedicineBoxPlayer>().CooldownTicks == 0;
+        && !player.noItems && !player.CCed && Charges > 0 && player.statLife > 0 && player.statLife < player.statLifeMax2
+        && player.GetModPlayer<MedicineBoxPlayer>() is { IsReady: true, CooldownTicks: 0 };
 
     public override bool? UseItem(Player player)
     {
-        // The owning client runs ordinary crafting and item use, as for vanilla inventory items.
         if (Main.netMode == NetmodeID.Server || player.whoAmI != Main.myPlayer)
             return null;
         if (!CanUseItem(player))
             return false;
 
+        if (EnsureInstanceId())
+            MedicineBoxPlayer.SyncSlot(player, player.selectedItem);
+        if (Main.netMode == NetmodeID.MultiplayerClient)
+        {
+            MedicineBoxProtocol.SendUse(player, InstanceId);
+            return true;
+        }
+        return TryHeal(player, out _);
+    }
+
+    internal bool TryHeal(Player player, out int healed)
+    {
+        healed = 0;
+        if (!MartialCombatMath.Authority || !CanUseItem(player))
+            return false;
+        int lifeBefore = player.statLife;
+        healed = Math.Min(HealAmount, player.statLifeMax2 - lifeBefore);
         Charges--;
         player.GetModPlayer<MedicineBoxPlayer>().StartCooldown();
-        int lifeBefore = player.statLife;
-        player.Heal(Math.Min(HealAmount, player.statLifeMax2 - player.statLife));
-        OnDoseTaken(player, lifeBefore);
-        EnsureInstanceId();
-        MedicineBoxPlayer.SyncSlot(player, player.selectedItem);
+        if (Main.netMode == NetmodeID.SinglePlayer)
+        {
+            player.Heal(healed);
+            OnDoseTaken(player, lifeBefore);
+        }
+        else
+        {
+            player.statLife += healed;
+            bool credited = false;
+            player.GetModPlayer<JingyuanPlayer>().RewardHealing(lifeBefore, ref credited);
+        }
         return true;
     }
 
@@ -79,6 +102,7 @@ public abstract class MedicineBox : ModItem
     }
 
     internal void Refill() => Charges = Capacity;
+    internal void ApplyCharges(int charges) => Charges = Math.Clamp(charges, 0, Capacity);
     internal bool IsFull => Charges == Capacity;
 
     public override void SaveData(TagCompound tag)

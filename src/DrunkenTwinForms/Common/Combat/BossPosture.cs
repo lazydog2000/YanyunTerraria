@@ -106,14 +106,17 @@ public sealed class BossPosture
     /// the hit mark and Qi loss. The caller may run effects once on success and route other presses
     /// through the existing V action. Use IsParriedFor at hit resolution for every segment.
     /// </summary>
-    public bool TryPerfectParry(PostureAttack? attack, int playerIndex)
+    public bool TryPerfectParry(PostureAttack? attack, int playerIndex) =>
+        TryPerfectParry(attack, playerIndex, attack?.QiDamage ?? 0);
+
+    internal bool TryPerfectParry(PostureAttack? attack, int playerIndex, int qiDamage)
     {
         if (!MartialCombatMath.Authority || (uint)playerIndex >= Main.maxPlayers ||
             attack is not { ParryOpensAtTick: ulong opensAt } || !HasActiveCue(attack) || CurrentTick < opensAt)
             return false;
 
         attack.ParriedPlayerIndex = playerIndex;
-        SpendQi(attack.QiDamage, attack.Id);
+        SpendQi(qiDamage, attack.Id);
         if (Main.player[playerIndex] is { active: true } player)
             player.GetModPlayer<InnerWayPlayer>().RewardParry();
         return true;

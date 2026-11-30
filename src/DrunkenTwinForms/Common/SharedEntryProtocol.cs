@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -18,6 +20,7 @@ internal static class SharedEntryProtocol
     private const byte Version = 1;
     internal const byte Activate = 110, CatalogRequest = 111, Travel = 112, Rest = 113, Parry = 114;
     internal const byte StoneCatalog = 115, StoneResult = 116, PostureState = 117;
+    internal const byte LastOpcode = GrowthItemReceipt.Opcode;
     [ThreadStatic]
     private static int frameEnd;
 
@@ -61,6 +64,14 @@ internal static class SharedEntryProtocol
         return packet;
     }
 
+    internal static ModPacket BeginOwnerResponse(byte opcode, Player player)
+    {
+        int index = player.whoAmI;
+        return Main.netMode == NetmodeID.Server && BoundaryStoneTravelSystem.Instance.WorldSession != Guid.Empty
+            && (uint)index < Main.maxPlayers && Netplay.Clients[index] is { State: >= 10 } client && client.IsConnected()
+            ? Create(opcode) : null;
+    }
+
     private static long End(BinaryReader reader) =>
         frameEnd == 0 ? reader.BaseStream.Length : Math.Min(frameEnd, reader.BaseStream.Length);
 
@@ -82,7 +93,8 @@ internal static class SharedEntryProtocol
     private static void ReadFrame(byte opcode, BinaryReader reader, int sender)
     {
         int mode = Main.netMode;
-        bool request = opcode <= Parry;
+        bool request = opcode is <= Parry or JingyuanProtocol.Profile or JingyuanProtocol.Drink
+            or WindSenseProtocol.Request or MedicineBoxProtocol.Request;
         if ((request ? mode != NetmodeID.Server : mode != NetmodeID.MultiplayerClient) || !Remaining(reader, 17)
             || reader.ReadByte() != Version)
             return;
@@ -113,7 +125,8 @@ internal static class SharedEntryProtocol
                 return;
             var session = player.GetModPlayer<SharedEntryPlayer>();
             if (!session.Accept(sequence) || (opcode == CatalogRequest && !session.CanSendCatalog())
-                || (opcode != CatalogRequest && (player.dead || player.ghost)))
+                || (opcode is not (CatalogRequest or JingyuanProtocol.Profile or MedicineBoxProtocol.Request)
+                    && (player.dead || player.ghost)))
                 return;
             apply(player);
         });
@@ -144,6 +157,12 @@ internal static class SharedEntryProtocol
                 if (encounter != 0 && attack != 0 && slot < 59 && MartialCombatMath.Finite(aim))
                     return player => player.GetModPlayer<MartialCombatPlayer>().ReceivePosturePress(encounter, attack, slot, item, aim);
                 break;
+            case JingyuanProtocol.Profile or JingyuanProtocol.Drink:
+                return JingyuanProtocol.ReadRequest(opcode, reader);
+            case WindSenseProtocol.Request:
+                return WindSenseProtocol.ReadRequest(reader);
+            case MedicineBoxProtocol.Request:
+                return MedicineBoxProtocol.ReadRequest(reader);
         }
         return null;
     }
@@ -166,24 +185,47 @@ internal static class SharedEntryProtocol
                 if (posture.Qi <= Combat.BossPosture.MaxQi && (byte)posture.Cue <= (byte)Combat.PostureCue.Gold)
                     apply = () => BossPostureSystem.Instance.ApplyDisplay(posture);
                 break;
+            case JingyuanProtocol.Snapshot:
+                apply = JingyuanProtocol.ReadSnapshot(reader);
+                break;
+            case WindSenseProtocol.Snapshot:
+                apply = WindSenseProtocol.ReadSnapshot(reader);
+                break;
+            case MedicineBoxProtocol.Result:
+                apply = MedicineBoxProtocol.ReadResult(reader);
+                break;
+            case GrowthItemReceipt.Opcode:
+                apply = GrowthItemReceipt.Read(reader);
+                break;
         }
         if (apply != null)
+        {
+            Player owner = Main.LocalPlayer;
+            var socket = Netplay.Connection.Socket;
             Main.QueueMainThreadAction(() =>
             {
-                if (Main.netMode == NetmodeID.MultiplayerClient && world == BoundaryStoneTravelSystem.Instance.WorldSession)
+                if (Main.netMode == NetmodeID.MultiplayerClient && world == BoundaryStoneTravelSystem.Instance.WorldSession
+                    && Main.LocalPlayer == owner && Netplay.Connection.Socket == socket)
                     apply();
             });
+        }
     }
 }
 
 public sealed class SharedEntryPlayer : ModPlayer
 {
+    private readonly Dictionary<(int Slot, int Type), Item> pendingItems = new();
     private uint sequence;
     private uint lastAccepted;
     private ulong nextCatalogTick;
     private int catalogRetry;
 
     internal uint NextSequence() => ++sequence;
+
+    internal void TrackPendingItem(int slot) => pendingItems[(slot, Player.inventory[slot].type)] = Player.inventory[slot];
+
+    internal Item TakePendingItem(int slot, int type) =>
+        pendingItems.Remove((slot, type), out var item) ? item : null;
 
     internal bool Accept(uint value)
     {
@@ -205,6 +247,7 @@ public sealed class SharedEntryPlayer : ModPlayer
     {
         sequence = lastAccepted = 0;
         catalogRetry = 0;
+        pendingItems.Clear();
     }
 
     public override void PostUpdate()
@@ -221,6 +264,7 @@ public sealed class SharedEntryPlayer : ModPlayer
     {
         lastAccepted = 0;
         nextCatalogTick = 0;
+        pendingItems.Clear();
         BossPostureSystem.Instance.ForgetPlayer(Player.whoAmI);
     }
 }

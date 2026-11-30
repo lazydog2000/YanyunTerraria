@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -48,6 +49,12 @@ public sealed class DrunkenHudSystem : ModSystem
 
         int lastBuff = Array.FindLastIndex(player.buffType, type => type > 0);
         int y = 75 + (lastBuff + 11) / 11 * 50;
+        var jingyuan = player.GetModPlayer<JingyuanPlayer>();
+        if (jingyuan.IsReady)
+        {
+            DrawLine(y, T("Jingyuan", jingyuan.Current, jingyuan.Capacity), Ready);
+            y += 23;
+        }
         var posture = Systems.BossPostureSystem.Instance.GetDisplay(player);
         if (posture.Encounter != 0)
         {

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using DrunkenTwinForms.Common.Systems;
 using Terraria;
 using Terraria.ID;
 
@@ -34,6 +33,7 @@ internal static class JingyuanProtocol
         using var packet = SharedEntryProtocol.BeginRequest(Drink);
         if (packet == null)
             return;
+        player.GetModPlayer<SharedEntryPlayer>().TrackPendingItem(player.selectedItem);
         NetMessage.SendData(MessageID.PlayerControls, number: player.whoAmI);
         packet.Write((byte)player.selectedItem);
         packet.Write((byte)tier);
@@ -42,15 +42,14 @@ internal static class JingyuanProtocol
 
     internal static bool SendSnapshot(JingyuanPlayer state)
     {
-        int index = state.Player.whoAmI;
-        if (!RoutingEnabled || BoundaryStoneTravelSystem.Instance.WorldSession == Guid.Empty
-            || (uint)index >= Main.maxPlayers || Netplay.Clients[index] is not { State: >= 10 } client
-            || !client.IsConnected())
+        if (!RoutingEnabled)
             return false;
-        using var packet = SharedEntryProtocol.Create(Snapshot);
+        using var packet = SharedEntryProtocol.BeginOwnerResponse(Snapshot, state.Player);
+        if (packet == null)
+            return false;
         packet.Write((byte)state.Draughts);
         packet.Write((byte)state.Current);
-        packet.Send(index);
+        packet.Send(state.Player.whoAmI);
         return true;
     }
 
