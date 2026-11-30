@@ -1,0 +1,24 @@
+ShadowPuppetThreadSeal: {
+	DisplayName: Puppet Thread Seal
+	Tooltip:
+		'''
+		Use near a lit Forest Boundary Stone to challenge Curtainfall.
+		Press V to parry the red needle. Step out of the gold ring.
+		Use this seal close to Curtainfall during Qi exhaustion for one execution strike.
+		'''
+}
+
+ChangshengWuxiang: {
+	DisplayName: Formless Longevity
+	Tooltip: A collectible inner-way manual from the world's first Curtainfall victory.
+}
+
+ShadowPuppetTrainingNotes: {
+	DisplayName: Curtainfall Training Notes
+	Tooltip: Observations from a battle with Curtainfall.
+}
+
+ShadowPuppetThread: {
+	DisplayName: Marionette Shadow Thread
+	Tooltip: Papery strands from Curtainfall's rigging.
+}
