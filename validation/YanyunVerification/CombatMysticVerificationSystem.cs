@@ -8,6 +8,7 @@ using DrunkenTwinForms.Common.Combat;
 using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
 using DrunkenTwinForms.Content.Items;
+using DrunkenTwinForms.Content.NPCs.Bosses;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -49,9 +50,10 @@ public sealed class CombatMysticVerificationSystem : ModSystem
         CheckRecipes<ToadLeapScroll>(recipes, 2, TileID.WorkBenches);
         CheckRecipes<VoidFingerScroll>(recipes, 2);
         CheckRecipes<WineFlameScroll>(recipes, 1);
-        CheckRecipes<DrunkenMoonScroll>(recipes, 2);
+        CheckRecipes<DrunkenMoonScroll>(recipes, 3);
         CheckRecipes<LionRoarScroll>(recipes, 2);
         CheckRecipes<GoldenBodyScroll>(recipes, 2);
+        CheckRimeRecipes(recipes);
     }
 
     private static void CheckRecipes<T>(Recipe[] recipes, int count, int station = TileID.Bookcases) where T : ModItem
@@ -60,6 +62,43 @@ public sealed class CombatMysticVerificationSystem : ModSystem
         Require(matches.Length == count && matches.All(recipe => recipe.requiredTile.Contains(station)
             && recipe.requiredItem.Any(item => item.type == ItemID.Book)
             && recipe.Conditions.Count > 0), $"gated scroll recipes for {typeof(T).Name}");
+    }
+
+    private void CheckRimeRecipes(Recipe[] recipes)
+    {
+        bool Has(Recipe recipe, int type, int stack) => recipe.requiredItem.Any(item => item.type == type && item.stack == stack);
+        int remnant = ModContent.ItemType<RimewovenRemnant>();
+        var stones = new (int Type, int Soul, string Name)[]
+        {
+            (ModContent.ItemType<PressureTuningStone>(), ItemID.SoulofNight, "pressure"),
+            (ModContent.ItemType<RecoveryTuningStone>(), ItemID.SoulofLight, "recovery"),
+            (ModContent.ItemType<EdgeTuningStone>(), ItemID.SoulofNight, "edge"),
+            (ModContent.ItemType<FocusTuningStone>(), ItemID.SoulofLight, "focus")
+        };
+        foreach (var (type, soul, name) in stones)
+        {
+            var stoneRecipes = recipes.Where(recipe => recipe.createItem.type == type).ToArray();
+            Require(stoneRecipes.Length == 4, $"{name} keeps two thread recipes and adds two guardian recipes");
+            foreach (int material in new[] { ModContent.ItemType<ShadowPuppetThread>(), remnant })
+            foreach (int bar in new[] { ItemID.CobaltBar, ItemID.PalladiumBar })
+            {
+                var matches = stoneRecipes.Where(recipe => Has(recipe, material, 1) && Has(recipe, bar, 3)
+                    && Has(recipe, soul, 2) && recipe.requiredTile.Contains(TileID.Anvils)
+                    && recipe.Conditions.Count > 0).ToArray();
+                Require(matches.Length == 1, $"{name} has one anvil recipe for material {material} and bar {bar}");
+            }
+        }
+
+        var moonRecipes = recipes.Where(recipe => recipe.createItem.type == ModContent.ItemType<DrunkenMoonScroll>()).ToArray();
+        foreach (int ingredient in new[] { ItemID.CursedFlame, ItemID.Ichor, remnant })
+        {
+            var matches = moonRecipes.Where(recipe => Has(recipe, ingredient, 5) && Has(recipe, ItemID.Ale, 2)
+                && Has(recipe, ItemID.SoulofNight, 5) && Has(recipe, ItemID.Book, 1)
+                && recipe.requiredTile.Contains(TileID.Bookcases) && recipe.Conditions.Count > 0).ToArray();
+            Require(matches.Length == 1, "Drunken Moon retains each five-unit Crimson, Corruption, and Rimewoven recipe route");
+        }
+
+        Mod.Logger.Info("RIME_RECIPE_CHECK ALL PASSED: eight guardian tuning recipes, original shadow-thread routes, and three equal-cost Drunken Moon routes");
     }
 
     private void CheckLearning(CombatArena arena)

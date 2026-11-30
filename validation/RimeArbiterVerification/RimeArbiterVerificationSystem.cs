@@ -67,7 +67,7 @@ public sealed class RimeArbiterVerificationSystem : ModSystem
         Require(Language.Exists("Mods.DrunkenTwinForms.RimeArbiter.ChallengeButton")
             && Language.Exists("Mods.DrunkenTwinForms.Items.RimewovenRemnant.DisplayName")
             && Language.Exists("Mods.DrunkenTwinForms.Preparation.RimeArbiter"), "strings are registered");
-        Require(Decode(0) != null && Decode(1) != null && Decode(2) != null && Decode(7) == null
+        Require(Decode(0) != null && Decode(1) != null && Decode(2) != null && Decode(byte.MaxValue) == null
             && Decode(5, 0) == null, "existing action IDs and exact request length are preserved");
         Action<Player> challenge = Decode(5);
         Action<Player> retry = Decode(6);

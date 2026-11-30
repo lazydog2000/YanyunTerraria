@@ -1,5 +1,15 @@
 # 验证记录
 
+## Wave F 组合验证：断垣守、霜衡使与兵器调律
+
+本组合从固定基线 `2b4a0f089a1ece1f1753c5217ab964fd438c0802` 合入 PHOB-47 `0d45c0a9167e14f0a865ed641f9fd668ccced354`、PHOB-45 `3762d5a26718156e046460c51578d62e5283af5f` 和 PHOB-46 `d8bc738c1408115fe8e0cfbe8aa3a55e890f0a7d`。动作值 0–2 保持原有路径，3/4 属于断垣守，5/6 属于霜衡使；无效值和过长载荷均拒绝。
+
+- 使用 Terraria `1.4.4.9`、tModLoader `2026.09.3.1 stable` 和独立引擎副本。固定世界为 `validation/fixtures/TestArena.wld` 的沙箱副本，SHA-256 为 `7977e4674a7a166e7ab50b4ac9edc44bfb5a47f9a3a540917115616efbb10a6b`。
+- 组合开发包 SHA-256 为 `31114c8f0426bc63068ed8721c6b5576a4b367fc5e8c76ae9ba30829aca3f25e`，构建源码清单 SHA-256 为 `0dee16861cbad175c8be3fd0bf3d5452223598a7f711d7531b46d265a4725d1f`，共 427 个有效源码输入；逐文件复算均与构建清单相符。
+- 从 `D:\Project\YanyunTerraria\.local\integration-v0.13-wave1\candidate` 执行 `./tools/Build-Mod.ps1 -Verify -TmlDirectory ../tml-engine -SandboxDirectory ../verify-final`。默认组合回归、`POSTURE_CHECK`、`SHARED_ENTRY_CHECK`、`TUNING_CHECK`、整备和 `RIME_RECIPE_CHECK` 均通过。配方探针确认四种调律石各保留影丝路线并新增钴／钯 ×2 的霜绫路线；太白醉月保留诅咒焰、灵液各 ×5，并新增霜绫残片 ×5 路线。
+- 同一包的断垣守、霜衡使与皮影专项均通过 `fight` 和 `reload`。日志分别位于 `.local/integration-v0.13-wave1/probes/rampart-warden/20261201-031850-151/`、`.local/integration-v0.13-wave1/probes/rime-arbiter/20261201-031923-908/` 和 `.local/integration-v0.13-wave1/probes/shadow-puppet/20261201-031958-482/`。
+- 无错误、致命错误、未处理异常或功能失败标记。无界面组合测试仍会记录现有模拟 `Player.ItemCheck_PlayInstruments` 的已知空引用，以及退出时控制台句柄警告；对应回归标记通过，未发现本次新增产品异常。真实图形客户端和玩家观感仍需单独验收。
+
 ## PHOB-47 兵器调律与九重境界
 
 起始提交为 PHOB-31 核准的 `2b4a0f089a1ece1f1753c5217ab964fd438c0802`。本地 `origin/main` 为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，与宿主回执一致，且为起始提交的祖先。沙箱 Git 直连受配置注入和凭据子进程限制，本轮采用该回执和本地祖先校验。
@@ -12,7 +22,7 @@
 - 主模组与验证模组均为 0 错误、0 警告。原有锻造的 23 个副本、前缀与旧 `ItemIO` 格式通过回归。`TUNING_CHECK ALL PASSED` 覆盖强化旧武器读回、单槽与双槽阶段、材料不足、首领战、同序号及过期请求、两个槽的序列化、换世界恢复和九重境界读回。破势在完美卸势路径测量，回元走有效普攻记账，聚气测武器伤害，蓄锋测剑枪共用帧数计算。共享入口、整备及其余组合专服检查通过。
 - 多人覆盖为专服中的请求解码、序号校验、物品数据往返和所属客户端快照分支。四张 18×18 图标在深浅背景上做了 1× 离屏复核。当前运行环境无法访问 Steam 验证服务的客户端入口，同包图形界面、真实双客户端换栏与重连待实测。
 
-PHOB-48 可在配方注册阶段使用 `TuningStone.RegisterGuardianMaterial(int materialType)`，为审核通过的霜衡掉落补充原有四种调律石的材料替代配方。
+Wave F 组合将 `TuningStone.RegisterGuardianMaterial(int materialType)` 用于霜绫残片，为四种调律石补充替代配方并保留提线影丝路线。
 ## PHOB-46 霜衡使·岑白
 
 起始检出为 PHOB-31 核准的 `2b4a0f089a1ece1f1753c5217ab964fd438c0802`。本机 `origin/main` 与实时远端 main 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，PHOB-54 原稿提交 `be09482ea25ac1d9157f3f0656a0ccccd408f929` 在该检出的祖先链上。PHOB-44 组合验收使用同一基线。

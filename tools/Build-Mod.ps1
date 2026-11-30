@@ -136,13 +136,13 @@ try{
    [IO.File]::Delete($verifyLogPath)
    Start-Loader 'verify' @('-world',$testWorld,'-port',"$port",'-ip','127.0.0.1','-maxplayers','2','-noupnp') -server
    $report=Get-Content -LiteralPath $verifyLogPath -Raw
-   foreach($marker in @('ZUN_CHECK ALL PASSED','DUST_CHECK ALL PASSED','SIX_SCHOOLS_CHECK ALL PASSED','TEST_ITEMS_CHECK ALL PASSED','HEAVY_LANDING_CHECK ALL PASSED','PAIRED_SCHOOLS_CHECK ALL PASSED','PREPARATION_CHECK ALL PASSED')){
+   foreach($marker in @('ZUN_CHECK ALL PASSED','DUST_CHECK ALL PASSED','SIX_SCHOOLS_CHECK ALL PASSED','TEST_ITEMS_CHECK ALL PASSED','HEAVY_LANDING_CHECK ALL PASSED','PAIRED_SCHOOLS_CHECK ALL PASSED','PREPARATION_CHECK ALL PASSED','RIME_RECIPE_CHECK ALL PASSED')){
     if(!$report.Contains($marker)){throw "$marker missing. See $logDir"}
    }
    if($report -match '\[(?:[^\]]*/)?(?:ERROR|FATAL)\]'){throw "Engine error during verification. See $logDir"}
    if((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ne $testedHash){throw 'The mod package changed during verification'}
    $testedHash.ToLowerInvariant() | Set-Content -LiteralPath $verifiedHashPath -Encoding ascii
-   $report -split '\r?\n' | Where-Object {$_ -match '(?:DUST|ZUN|SIX_SCHOOLS|TEST_ITEMS|HEAVY_LANDING|PAIRED_SCHOOLS|PREPARATION)_CHECK' } | ForEach-Object { Write-Host $_.Trim() }
+   $report -split '\r?\n' | Where-Object {$_ -match '(?:DUST|ZUN|SIX_SCHOOLS|TEST_ITEMS|HEAVY_LANDING|PAIRED_SCHOOLS|PREPARATION|RIME_RECIPE)_CHECK' } | ForEach-Object { Write-Host $_.Trim() }
   }finally{Enable-Mods @('DrunkenTwinForms')}
  }
  Write-Output $package

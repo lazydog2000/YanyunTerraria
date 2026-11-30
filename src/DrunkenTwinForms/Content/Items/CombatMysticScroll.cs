@@ -75,7 +75,7 @@ public sealed class DrunkenMoonScroll : CombatMysticScroll
 
     public override void AddRecipes()
     {
-        foreach (int ingredient in new[] { ItemID.CursedFlame, ItemID.Ichor })
+        foreach (int ingredient in new[] { ItemID.CursedFlame, ItemID.Ichor, ModContent.ItemType<RimewovenRemnant>() })
             ScrollRecipe(TileID.Bookcases).AddIngredient(ItemID.Ale, 2).AddIngredient(ingredient, 5)
                 .AddIngredient(ItemID.SoulofNight, 5).Register();
     }

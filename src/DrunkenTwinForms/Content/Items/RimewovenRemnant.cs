@@ -15,4 +15,7 @@ public sealed class RimewovenRemnant : ModItem
         Item.material = true;
         Item.value = Item.sellPrice(silver: 80);
     }
+
+    public override void AddRecipes() => TuningStone.RegisterGuardianMaterial(
+        ModContent.ItemType<RimewovenRemnant>());
 }

@@ -30,7 +30,7 @@ public abstract class TuningStone : ModItem
             .AddTile(TileID.Anvils).AddCondition(Condition.Hardmode).Register();
     }
 
-    // PHOB-48 can call this during recipe registration for an approved guardian material.
+    // Adds guardian drops as alternatives without replacing the original thread recipes.
     public static void RegisterGuardianMaterial(int materialType)
     {
         if (materialType <= ItemID.None)

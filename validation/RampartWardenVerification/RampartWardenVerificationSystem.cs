@@ -114,7 +114,10 @@ public sealed class RampartWardenVerificationSystem : ModSystem
         actor.dead = false;
         Send(actor, 4);
         Require(LiveBoss() == null, "dead challenges and retry without a challenge rejected");
-        Require(Decode(5) == null && Decode(3, 0) == null, "unknown values and overlong action payloads rejected");
+        Require(Decode(3) != null && Decode(4) != null && Decode(5) != null && Decode(6) != null,
+            "Rampart and Rime challenge/retry actions decode at their assigned values");
+        Require(Decode(byte.MaxValue) == null && Decode(3, 0) == null,
+            "unknown values and overlong action payloads rejected");
         Require(Decode(0) != null && Decode(1) != null && Decode(2) != null, "legacy boundary action values retained");
 
         var worldSession = typeof(BoundaryStoneTravelSystem).GetProperty("WorldSession", InstancePrivate)
