@@ -125,9 +125,7 @@ public sealed partial class InnerWayPlayer : ModPlayer
         int freeSlot = Array.IndexOf(slots, (byte)InnerWay.None, 0, SlotCount);
         if (freeSlot >= 0)
             slots[freeSlot] = (byte)way;
-        if (--item.stack == 0)
-            item.TurnToAir();
-        DustProgression.SyncSlot(Player, inventorySlot);
+        GrowthItemReceipt.Consume(Player, inventorySlot);
         Changed();
         return InnerWayResult.Success;
     }
@@ -169,7 +167,7 @@ public sealed partial class InnerWayPlayer : ModPlayer
             return InnerWayResult.RankChanged;
         if (rank >= RankLimit)
             return InnerWayResult.StageLimit;
-        if (!DustProgression.Pay(Player, InnerWayCatalog.BreakthroughCost(rank + 1)))
+        if (!DustProgression.Pay(Player, InnerWayCatalog.BreakthroughCost(rank + 1), sendGrowthReceipt: true))
             return InnerWayResult.NeedMaterials;
 
         ranks[(int)way - 1]++;

@@ -52,6 +52,7 @@ public sealed class WindSensePlayer : ModPlayer
     internal WindSenseTreasure SecondTreasure { get; private set; }
     internal byte ActiveRank => Main.GameUpdateCount < pulseEnd && MartialCombatMath.Available(Player) ? pulseRank : (byte)0;
     internal int PulseAge => (int)(Main.GameUpdateCount - pulseStart);
+    internal byte AvailableRank => (byte)Math.Min(learnedRank, WorldRank);
     internal static bool SecondRankAvailable => DustProgression.Stage >= 1;
     internal static bool RankAvailable(byte rank) => rank <= WorldRank;
     private static byte WorldRank => DustProgression.Stage switch
@@ -272,7 +273,7 @@ public sealed class WindSensePlayer : ModPlayer
         ulong now = Main.GameUpdateCount;
         if (!MartialCombatMath.Authority || !CanAct || now < cooldownEnd)
             return false;
-        pulseRank = Math.Min(learnedRank, WorldRank);
+        pulseRank = AvailableRank;
         PulseOrigin = Player.Center;
         pulseStart = now;
         pulseEnd = now + (uint)Duration(pulseRank);

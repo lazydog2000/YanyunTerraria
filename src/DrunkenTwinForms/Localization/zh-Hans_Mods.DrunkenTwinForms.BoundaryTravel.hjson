@@ -10,4 +10,5 @@ UnsafeArrival: 目标界碑附近没有安全的落脚点。
 SameStone: 请选择另一座界碑。
 Lit: 界碑已点亮。打开全屏地图即可传送或调息。
 Travelled: 已传送至目标界碑。
-Rested: 已在界碑旁调息。
+Rested: 已在界碑旁调息。快捷归途将返回此处。
+NoReturnStone: 本次进入世界后，请先在点亮的界碑旁调息一次。

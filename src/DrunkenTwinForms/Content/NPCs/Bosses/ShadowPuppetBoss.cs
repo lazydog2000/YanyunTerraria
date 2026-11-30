@@ -1,7 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using DrunkenTwinForms.Common;
-using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Combat;
 using DrunkenTwinForms.Common.Systems;
 using Microsoft.Xna.Framework;
@@ -57,6 +57,8 @@ public sealed partial class ShadowPuppetBoss : ModNPC, IWindSenseRevealTarget
     private Segment segment;
     private int nextRoutine, segmentIndex, strikeTarget = -1, vacantTicks;
     private bool secondAct, arenaInitialized;
+    private BoundaryStoneReference? challengeSource;
+    private readonly HashSet<object> challengeParticipants = new();
 
     // Geometry is frozen at commitment and replicated together with the current beat.
     private Beat beat;
@@ -67,6 +69,12 @@ public sealed partial class ShadowPuppetBoss : ModNPC, IWindSenseRevealTarget
 
     private Vector2 Arena => new(NPC.ai[0], NPC.ai[1]);
     internal bool IsExhausted => beat == Beat.Exhausted;
+
+    internal void SetChallengeSource(BoundaryStoneReference source, SharedEntryPlayer challenger)
+    {
+        challengeSource = source;
+        challengeParticipants.Add(challenger.ConnectionToken);
+    }
 
     public override void SetStaticDefaults()
     {
@@ -311,6 +319,8 @@ public sealed partial class ShadowPuppetBoss : ModNPC, IWindSenseRevealTarget
         {
             if (!Participates(player))
                 continue;
+            if (challengeSource.HasValue && NPC.playerInteraction[player.whoAmI])
+                challengeParticipants.Add(player.GetModPlayer<SharedEntryPlayer>().ConnectionToken);
             float distance = NPC.DistanceSQ(player.Center);
             if (distance < closest)
             {
@@ -491,6 +501,17 @@ public sealed partial class ShadowPuppetBoss : ModNPC, IWindSenseRevealTarget
         ClearShuttles();
         BossPostureSystem.Unregister(NPC, encounterId);
         NPC.active = false;
+        if (challengeSource is { } source && BoundaryStoneTravelSystem.ValidStone(source))
+        {
+            foreach (Player player in Main.ActivePlayers)
+            {
+                var session = player.GetModPlayer<SharedEntryPlayer>();
+                if (!challengeParticipants.Contains(session.ConnectionToken))
+                    continue;
+                session.FailedChallenge = source;
+                ShadowPuppetEncounter.Tell(player, "RetryReady");
+            }
+        }
         if (Main.netMode == NetmodeID.Server)
             NetMessage.SendData(MessageID.SyncNPC, number: NPC.whoAmI);
     }

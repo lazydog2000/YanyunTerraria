@@ -110,6 +110,12 @@ public sealed class ExplorationPlayer : ModPlayer
 
     internal bool CanSelect(ExplorationSkill skill) => Knows(skill) && MeetsProgress(skill);
 
+    internal void SelectForJournal(ExplorationSkill skill)
+    {
+        if (CanSelect(skill))
+            Selected = skill;
+    }
+
     private bool CanAct => MartialCombatMath.Available(Player) && !Player.CCed && !Player.noItems;
 
     public override void ProcessTriggers(TriggersSet triggersSet)
@@ -245,9 +251,7 @@ public sealed class ExplorationPlayer : ModPlayer
             return ExplorationResult.AlreadyLearned;
 
         learned |= (byte)(1 << (int)skill);
-        if (--item.stack == 0)
-            item.TurnToAir();
-        DustProgression.SyncSlot(Player, slot);
+        GrowthItemReceipt.Consume(Player, slot);
         return ExplorationResult.Learned;
     }
 
@@ -268,12 +272,14 @@ public sealed class ExplorationPlayer : ModPlayer
         var jingyuan = Player.GetModPlayer<JingyuanPlayer>();
         if (!jingyuan.IsReady)
             return ExplorationResult.NeedsServer;
-        if (!jingyuan.TrySpend(Cost(skill)))
+        int cost = Cost(skill);
+        if (!jingyuan.TrySpend(cost))
             return ExplorationResult.LowJingyuan;
 
         ready = now + (skill == ExplorationSkill.StarGrasp ? 120u : 180u);
         impact = target.Position;
         ExplorationTargets.Apply(Player, target);
+        Player.GetModPlayer<InnerWayPlayer>().RefundMysticCast(cost);
         return target.Action;
     }
 

@@ -1,8 +1,11 @@
 ForestStoneRequired: Use the seal within reach of a lit Forest Boundary Stone.
-BossActive: Finish the current boss fight before using the seal.
+BossActive: Finish the current boss fight before starting a challenge.
 ClearSpace: Clear some room around the boundary stone for the fight.
 Challenge: Curtainfall descends. Parry the pointed blade cue with V. Step outside the closed ring before the landing.
 SecondAct: The second act begins.
 ExecutionUnavailable: Move close to the puppet and use the seal while its Qi is exhausted.
 Executed: Execution strike landed.
 ExecutionVictory: Curtainfall's threads have been cut.
+SealRequired: Bring a Thread Seal for the first challenge at a lit Forest Boundary Stone.
+NoRetry: You have no retry available at this boundary stone.
+RetryReady: Curtainfall withdrew. Return to the same forest stone and choose Retry Fight in the journal.

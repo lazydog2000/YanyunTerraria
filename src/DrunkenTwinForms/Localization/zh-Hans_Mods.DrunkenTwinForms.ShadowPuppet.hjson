@@ -1,8 +1,11 @@
 ForestStoneRequired: 请在能够交互的、已点亮的森林界碑旁使用提线符。
-BossActive: 请结束当前首领战再使用提线符。
+BossActive: 请结束当前首领战再发起挑战。
 ClearSpace: 请在界碑周围留出开战空间。
 Challenge: 皮影·幕落登台。刃尖亮针时按 V 卸势，落地前走出闭合金环。
 SecondAct: 第二幕开场。
 ExecutionUnavailable: 待皮影气竭，近身使用提线符处决。
 Executed: 处决命中。
 ExecutionVictory: 幕落断线。
+SealRequired: 首次挑战请在点亮的森林界碑旁使用提线符。
+NoRetry: 你在这座界碑没有可重试的挑战。
+RetryReady: 皮影已经退场。请回到原森林界碑，在手札中选择「战败重试」。

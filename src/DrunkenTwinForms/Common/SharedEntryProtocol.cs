@@ -20,7 +20,8 @@ internal static class SharedEntryProtocol
     private const byte Version = 1;
     internal const byte Activate = 110, CatalogRequest = 111, Travel = 112, Rest = 113, Parry = 114;
     internal const byte StoneCatalog = 115, StoneResult = 116, PostureState = 117;
-    internal const byte LastOpcode = GrowthItemReceipt.Opcode;
+    internal const byte BoundaryAction = 140, RestVitals = 141;
+    internal const byte LastOpcode = RestVitals;
     [ThreadStatic]
     private static int frameEnd;
 
@@ -94,7 +95,8 @@ internal static class SharedEntryProtocol
     {
         int mode = Main.netMode;
         bool request = opcode is <= Parry or JingyuanProtocol.Profile or JingyuanProtocol.Drink
-            or WindSenseProtocol.Request or MedicineBoxProtocol.Request;
+            or WindSenseProtocol.Request or MedicineBoxProtocol.Request or InnerWayProtocol.Profile or InnerWayProtocol.Action
+            or CombatMysticProtocol.Profile or CombatMysticProtocol.Action or ExplorationProtocol.Request or BoundaryAction;
         if ((request ? mode != NetmodeID.Server : mode != NetmodeID.MultiplayerClient) || !Remaining(reader, 17)
             || reader.ReadByte() != Version)
             return;
@@ -120,19 +122,20 @@ internal static class SharedEntryProtocol
         Main.QueueMainThreadAction(() =>
         {
             if (Main.netMode != NetmodeID.Server || world != BoundaryStoneTravelSystem.Instance.WorldSession
-                || !client.IsActive || client.Socket != socket || !client.IsConnected()
+                || !client.IsActive || client.State < 10 || client.Socket != socket || !client.IsConnected()
                 || Main.player[sender] is not { active: true } player)
                 return;
             var session = player.GetModPlayer<SharedEntryPlayer>();
             if (!session.Accept(sequence) || (opcode == CatalogRequest && !session.CanSendCatalog())
-                || (opcode is not (CatalogRequest or JingyuanProtocol.Profile or MedicineBoxProtocol.Request)
+                || (opcode is not (CatalogRequest or JingyuanProtocol.Profile or MedicineBoxProtocol.Request
+                    or InnerWayProtocol.Profile or CombatMysticProtocol.Profile)
                     && (player.dead || player.ghost)))
                 return;
             apply(player);
         });
     }
 
-    private static Action<Player> ReadRequest(byte opcode, BinaryReader reader)
+    internal static Action<Player> ReadRequest(byte opcode, BinaryReader reader)
     {
         switch (opcode)
         {
@@ -163,6 +166,16 @@ internal static class SharedEntryProtocol
                 return WindSenseProtocol.ReadRequest(reader);
             case MedicineBoxProtocol.Request:
                 return MedicineBoxProtocol.ReadRequest(reader);
+            case InnerWayProtocol.Profile:
+                return InnerWayProtocol.ReadProfile(reader);
+            case InnerWayProtocol.Action:
+                return InnerWayProtocol.ReadAction(reader, DustJournalSystem.CanManageInnerWays, InnerWayProtocol.SendResult);
+            case CombatMysticProtocol.Profile or CombatMysticProtocol.Action:
+                return CombatMysticProtocol.ReadRequest(opcode, reader);
+            case ExplorationProtocol.Request:
+                return ExplorationProtocol.ReadRequest(reader);
+            case BoundaryAction:
+                return BoundaryStoneTravelSystem.ReadAction(reader);
         }
         return null;
     }
@@ -197,6 +210,24 @@ internal static class SharedEntryProtocol
             case GrowthItemReceipt.Opcode:
                 apply = GrowthItemReceipt.Read(reader);
                 break;
+            case GrowthItemReceipt.Payment:
+                apply = GrowthItemReceipt.Read(reader, payment: true);
+                break;
+            case InnerWayProtocol.Snapshot:
+                apply = InnerWayProtocol.ReadSnapshot(reader);
+                break;
+            case InnerWayProtocol.Result:
+                apply = InnerWayProtocol.ReadResult(reader);
+                break;
+            case CombatMysticProtocol.Snapshot:
+                apply = CombatMysticProtocol.ReadSnapshot(reader);
+                break;
+            case ExplorationProtocol.Snapshot:
+                apply = ExplorationProtocol.ReadSnapshot(reader);
+                break;
+            case RestVitals:
+                apply = BoundaryStoneTravelSystem.ReadRestVitals(reader);
+                break;
         }
         if (apply != null)
         {
@@ -219,6 +250,9 @@ public sealed class SharedEntryPlayer : ModPlayer
     private uint lastAccepted;
     private ulong nextCatalogTick;
     private int catalogRetry;
+    internal BoundaryStoneReference? LastRest { get; set; }
+    internal BoundaryStoneReference? FailedChallenge { get; set; }
+    internal object ConnectionToken { get; private set; } = new();
 
     internal uint NextSequence() => ++sequence;
 
@@ -226,6 +260,8 @@ public sealed class SharedEntryPlayer : ModPlayer
 
     internal Item TakePendingItem(int slot, int type) =>
         pendingItems.Remove((slot, type), out var item) ? item : null;
+
+    internal Item PendingItem(int slot, int type) => pendingItems.GetValueOrDefault((slot, type));
 
     internal bool Accept(uint value)
     {
@@ -248,6 +284,8 @@ public sealed class SharedEntryPlayer : ModPlayer
         sequence = lastAccepted = 0;
         catalogRetry = 0;
         pendingItems.Clear();
+        LastRest = FailedChallenge = null;
+        ConnectionToken = new();
     }
 
     public override void PostUpdate()
@@ -265,6 +303,8 @@ public sealed class SharedEntryPlayer : ModPlayer
         lastAccepted = 0;
         nextCatalogTick = 0;
         pendingItems.Clear();
+        LastRest = FailedChallenge = null;
+        ConnectionToken = new();
         BossPostureSystem.Instance.ForgetPlayer(Player.whoAmI);
     }
 }

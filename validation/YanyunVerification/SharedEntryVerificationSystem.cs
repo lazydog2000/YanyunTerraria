@@ -16,7 +16,7 @@ using Terraria.ObjectData;
 
 namespace YanyunVerification;
 
-public sealed class SharedEntryVerificationSystem : ModSystem
+public sealed partial class SharedEntryVerificationSystem : ModSystem
 {
     public override void OnWorldLoad()
     {
@@ -29,6 +29,10 @@ public sealed class SharedEntryVerificationSystem : ModSystem
         VerifyWindAndRecovery(arena);
         VerifyMedicineBox(arena);
         Mod.Logger.Info("SHARED_ENTRY_CHECK ALL PASSED");
+        VerifyPreparationAndReturn(arena);
+        VerifyGrowthRoutes(arena);
+        VerifyChallengeRoutes(arena);
+        Mod.Logger.Info("PREPARATION_CHECK ALL PASSED");
     }
 
     private void VerifyTravelAndRest(CombatArena arena)

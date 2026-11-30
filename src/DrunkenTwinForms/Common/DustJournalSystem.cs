@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DrunkenTwinForms.Common.Growth;
+using DrunkenTwinForms.Common.Systems;
 using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -15,7 +16,7 @@ using static DrunkenTwinForms.Common.DustProgression;
 
 namespace DrunkenTwinForms.Common;
 
-public sealed class DustJournalSystem : ModSystem
+public sealed partial class DustJournalSystem : ModSystem
 {
     private UserInterface ui;
     private JournalPage page;
@@ -52,13 +53,31 @@ public sealed class DustJournalSystem : ModSystem
             system.page.Feedback(result);
     }
 
+    internal static bool CanManageInnerWays(Player player) =>
+        MartialCombatMath.Available(player) && !BoundaryStoneTravelSystem.HasActiveBoss()
+        && (player.HeldItem.ModItem is DustCodex && player.GetModPlayer<DustTraining>().Opened
+            || BoundaryStoneTravelSystem.Instance.NearbyStone(player) is { } stone
+                && BoundaryStoneTravelSystem.ValidStone(stone));
+
+    internal static void ShowInnerWayResult(InnerWayResult result)
+    {
+        string message = Language.GetTextValue(InnerWayCatalog.Text + result);
+        var system = ModContent.GetInstance<DustJournalSystem>();
+        if (system.Visible && system.page.ShowingPreparation)
+            system.page.PreparationFeedback(message);
+        else
+            Main.NewText(message, new Color(232, 207, 153));
+    }
+
     public override void UpdateUI(GameTime gameTime)
     {
         lastTime = gameTime;
         if (!Visible)
             return;
 
-        if (Main.LocalPlayer.dead || Main.LocalPlayer.HeldItem.ModItem is not DustCodex ||
+        if (Main.LocalPlayer.dead || Main.mapFullscreen
+            || !Main.LocalPlayer.HasItem(ModContent.ItemType<DustCodex>())
+            || (!page.ShowingPreparation && Main.LocalPlayer.HeldItem.ModItem is not DustCodex) ||
             Main.keyState.IsKeyDown(Keys.Escape) && Main.oldKeyState.IsKeyUp(Keys.Escape))
         {
             ui.SetState(null);
@@ -83,7 +102,7 @@ public sealed class DustJournalSystem : ModSystem
             }, InterfaceScaleType.UI));
     }
 
-    private sealed class JournalPage : UIState
+    private sealed partial class JournalPage : UIState
     {
         private static readonly string[] WeaponNames = {
             "KilnKnuckles", "CrescentPair", "SpringUmbrella", "CloudRopeDart",
@@ -136,12 +155,21 @@ public sealed class DustJournalSystem : ModSystem
             world.TextColor = DimText;
             var close = Button(panel, "×", .9f, 0, 0, 34, () => ModContent.GetInstance<DustJournalSystem>().ui.SetState(null));
             close.HAlign = 1;
+            var weaponsTab = Button(panel, P("Weapons"), .78f, 0, 0, 110, () => SetPreparation(false));
+            weaponsTab.HAlign = .54f;
+            var preparationTab = Button(panel, P("Title"), .78f, 0, 0, 110, () => SetPreparation(true));
+            preparationTab.HAlign = .74f;
+
+            weaponPage = new UIElement();
+            weaponPage.Width.Set(0, 1);
+            weaponPage.Top.Set(58, 0);
+            weaponPage.Height.Set(-58, 1);
+            panel.Append(weaponPage);
 
             UIElement catalog = new();
-            catalog.Top.Set(58, 0);
             catalog.Width.Set(180, 0);
-            catalog.Height.Set(-58, 1);
-            panel.Append(catalog);
+            catalog.Height.Set(0, 1);
+            weaponPage.Append(catalog);
             UIList list = ScrollList(catalog, 0, 0, 3);
             for (int i = 0; i < choices.Length; i++)
             {
@@ -163,16 +191,16 @@ public sealed class DustJournalSystem : ModSystem
             details.Left.Set(196, 0);
             details.Width.Set(-196, 1);
             details.Height.Set(0, 1);
-            panel.Append(details);
-            name = Label(details, "", 1.02f, 0, 58);
+            weaponPage.Append(details);
+            name = Label(details, "", 1.02f, 0, 0);
             name.TextColor = Gold;
 
-            previousCopy = Button(details, "‹", .85f, 0, 88, 30, () => ShiftCopy(-1));
-            nextCopy = Button(details, "›", .85f, 35, 88, 30, () => ShiftCopy(1));
-            copy = Label(details, "", .80f, 76, 92);
+            previousCopy = Button(details, "‹", .85f, 0, 30, 30, () => ShiftCopy(-1));
+            nextCopy = Button(details, "›", .85f, 35, 30, 30, () => ShiftCopy(1));
+            copy = Label(details, "", .80f, 76, 34);
             copy.TextColor = DimText;
 
-            skills = ScrollList(details, 124, -110, 5);
+            skills = ScrollList(details, 66, -110, 5);
             basic = SkillRow(42);
             martial = SkillRow(41);
             special = SkillRow(49);
@@ -190,6 +218,7 @@ public sealed class DustJournalSystem : ModSystem
             });
             forge.Top.Set(-55, 1);
             status = Label(details, "", .73f, 0, -23, bottom: true, wrap: true);
+            InitializePreparation();
         }
 
         internal void Start()
@@ -197,6 +226,8 @@ public sealed class DustJournalSystem : ModSystem
             result = JournalResult.None;
             selectedSlot = -1;
             signature = null;
+            preparationStatus.SetText("");
+            SetPreparation(false);
             int owned = -1;
             for (int slot = 0; slot < BackpackSlots && owned < 0; slot++)
                 owned = Array.FindIndex(weapons, weapon => Main.LocalPlayer.inventory[slot].type == weapon.Type);
@@ -218,6 +249,8 @@ public sealed class DustJournalSystem : ModSystem
             if (panel.IsMouseHovering)
                 Main.LocalPlayer.mouseInterface = true;
             Refresh();
+            if (ShowingPreparation)
+                RefreshPreparation();
         }
 
         private void Select(int index)
@@ -413,7 +446,11 @@ public sealed class DustJournalSystem : ModSystem
                 Append(label);
             }
 
-            internal void SetText(string text) => label.SetText(text);
+            internal void SetText(string text)
+            {
+                if (label.Text != text)
+                    label.SetText(text);
+            }
         }
     }
 }

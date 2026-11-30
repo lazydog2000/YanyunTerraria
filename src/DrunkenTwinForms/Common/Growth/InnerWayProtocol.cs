@@ -12,6 +12,7 @@ internal enum InnerWayAction : byte { Learn, SetSlot, Breakthrough }
 internal static class InnerWayProtocol
 {
     internal const byte Profile = 130, Action = 131, Snapshot = 132;
+    internal const byte Result = 138;
     internal static bool RoutingEnabled { get; set; }
 
     internal static bool SendProfile(InnerWayPlayer state)
@@ -33,8 +34,12 @@ internal static class InnerWayProtocol
         using var packet = SharedEntryProtocol.BeginRequest(Action);
         if (packet == null)
             return false;
+        var player = Main.LocalPlayer;
+        NetMessage.SendData(MessageID.PlayerControls, number: player.whoAmI);
         if (action == InnerWayAction.Learn)
-            NetMessage.SendData(MessageID.PlayerControls, number: Main.myPlayer);
+            player.GetModPlayer<SharedEntryPlayer>().TrackPendingItem(argument);
+        else if (action == InnerWayAction.Breakthrough)
+            GrowthItemReceipt.TrackPayment(player, InnerWayCatalog.BreakthroughCost(argument + 1));
         packet.Write((byte)action);
         packet.Write((byte)way);
         packet.Write((byte)argument);
@@ -85,6 +90,23 @@ internal static class InnerWayProtocol
     internal static Action ReadSnapshot(BinaryReader reader) =>
         TryReadProfile(reader, out byte[] ranks, out byte[] slots)
             ? () => Main.LocalPlayer.GetModPlayer<InnerWayPlayer>().ApplySnapshot(ranks, slots) : null;
+
+    internal static void SendResult(Player player, InnerWayResult result)
+    {
+        using var packet = SharedEntryProtocol.BeginOwnerResponse(Result, player);
+        if (packet == null)
+            return;
+        packet.Write((byte)result);
+        packet.Send(player.whoAmI);
+    }
+
+    internal static Action ReadResult(BinaryReader reader)
+    {
+        if (!SharedEntryProtocol.ExactLength(reader, 1))
+            return null;
+        var result = (InnerWayResult)reader.ReadByte();
+        return Enum.IsDefined(result) ? () => DustJournalSystem.ShowInnerWayResult(result) : null;
+    }
 
     private static bool TryReadProfile(BinaryReader reader, out byte[] ranks, out byte[] slots)
     {
