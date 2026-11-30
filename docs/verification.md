@@ -2,7 +2,7 @@
 
 ## PHOB-51 浴血试剑
 
-五场首胜、试剑结算、角色荣誉与深浅背景图集的复验步骤见[浴血试剑验证记录](verification/phob-51-warden-trials.md)。
+五场首胜、试剑结算、角色荣誉、深浅背景图集与五首领权威血量同步的复验步骤见[浴血试剑验证记录](verification/phob-51-warden-trials.md)。
 
 ## Wave F 组合验证：断垣守、霜衡使与兵器调律
 

@@ -80,6 +80,7 @@ public sealed class WardenTrialsVerificationSystem : ModSystem
             Require(Language.Exists("Mods.DrunkenTwinForms.WardenTrials.Title"), "load localized trial data");
             Require(Victory.All(flag => !flag()), "old world starts without wins");
             CheckLegacyCharacter(actor);
+            VerifyBossLifeSync();
 
             Main.hardMode = NPC.downedBoss3 = NPC.downedMechBoss1 = NPC.downedPlantBoss
                 = NPC.downedGolemBoss = NPC.downedMoonlord = true;
@@ -210,6 +211,61 @@ public sealed class WardenTrialsVerificationSystem : ModSystem
         }
         WorldFile.SaveWorld();
         Mod.Logger.Info("WARDEN_TRIAL_CHECK PASS fight");
+    }
+
+    private static void VerifyBossLifeSync()
+    {
+        VerifyBossLifeSync<ShadowPuppetBoss>("shadow puppet");
+        VerifyBossLifeSync<RampartWardenBoss>("rampart warden");
+        VerifyBossLifeSync<RimeArbiterBoss>("rime arbiter");
+        VerifyBossLifeSync<ShaleveilWardenBoss>("shaleveil warden");
+        VerifyBossLifeSync<BreakwaterHelmsmithBoss>("breakwater helmsmith");
+        Mod.Logger.Info("WARDEN_TRIAL_CHECK PASS five boss lifeMax/life snapshots (trial full, wounded at ordinary cap, same-type reuse)");
+    }
+
+    private static void VerifyBossLifeSync<T>(string name) where T : ModNPC
+    {
+        int type = ModContent.NPCType<T>();
+        var source = new NPC();
+        source.SetDefaults(type);
+        int ordinaryMax = source.lifeMax;
+        Require(ordinaryMax > 1, name + " has an ordinary max health");
+
+        int trialMax = ordinaryMax + ordinaryMax / 4;
+        source.lifeMax = trialMax;
+        source.life = trialMax;
+        var fullReplica = new NPC();
+        fullReplica.SetDefaults(type);
+        VerifyBossLifeSnapshot(source, fullReplica, name + " trial full health");
+
+        source.life = ordinaryMax;
+        var freshReplica = new NPC();
+        freshReplica.SetDefaults(type);
+        VerifyBossLifeSnapshot(source, freshReplica, name + " trial wounded at ordinary max");
+        Require(freshReplica.lifeMax == trialMax && freshReplica.life == ordinaryMax,
+            name + " reconnect preserves trial damage at ordinary max");
+
+        source.life = ordinaryMax / 2;
+        VerifyBossLifeSnapshot(source, freshReplica, name + " trial wounded below ordinary max");
+
+        source.SetDefaults(type);
+        int restoredMax = source.lifeMax;
+        Require(restoredMax == ordinaryMax, name + " same-type reuse restores the ordinary max");
+        source.life = restoredMax;
+        VerifyBossLifeSnapshot(source, freshReplica, name + " same-type ordinary reuse");
+    }
+
+    private static void VerifyBossLifeSnapshot(NPC source, NPC replica, string detail)
+    {
+        using var packet = new MemoryStream();
+        using var writer = new BinaryWriter(packet);
+        using var reader = new BinaryReader(packet);
+        new WardenTrialNPC().SendExtraAI(source, default, writer);
+        writer.Flush();
+        packet.Position = 0;
+        new WardenTrialNPC().ReceiveExtraAI(replica, default, reader);
+        Require(packet.Position == packet.Length && replica.lifeMax == source.lifeMax && replica.life == source.life,
+            detail + " serializes authoritative max/current health");
     }
 
     private void Reload()

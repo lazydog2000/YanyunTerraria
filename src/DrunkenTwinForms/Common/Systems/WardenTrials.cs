@@ -227,7 +227,6 @@ internal sealed class WardenTrialRun
 public sealed class WardenTrialNPC : GlobalNPC
 {
     public override bool InstancePerEntity => true;
-    private int normalLifeMax;
 
     public override bool AppliesToEntity(NPC entity, bool lateInstantiation) => lateInstantiation
         && entity.ModNPC is ShadowPuppetBoss or RampartWardenBoss or RimeArbiterBoss
@@ -246,29 +245,20 @@ public sealed class WardenTrialNPC : GlobalNPC
         return false;
     }
 
-    public override void SendExtraAI(NPC npc, BitWriter bits, BinaryWriter writer)
+    public override void SendExtraAI(NPC npc, BitWriter _, BinaryWriter writer)
     {
-        bool trial = WardenTrials.For(npc) != null;
-        bits.WriteBit(trial);
-        if (trial)
-            writer.Write(npc.lifeMax);
+        writer.Write(npc.lifeMax);
+        writer.Write(npc.life);
     }
 
-    public override void ReceiveExtraAI(NPC npc, BitReader bits, BinaryReader reader)
+    public override void ReceiveExtraAI(NPC npc, BitReader _, BinaryReader reader)
     {
-        if (bits.ReadBit())
-        {
-            if (normalLifeMax == 0)
-                normalLifeMax = npc.lifeMax;
-            int scaledLife = reader.ReadInt32();
-            if (npc.life == npc.lifeMax && normalLifeMax == npc.lifeMax)
-                npc.life = scaledLife;
-            npc.lifeMax = scaledLife;
-        }
-        else if (normalLifeMax > 0)
-        {
-            npc.lifeMax = normalLifeMax;
-            normalLifeMax = 0;
-        }
+        int lifeMax = reader.ReadInt32();
+        int life = reader.ReadInt32();
+        if (lifeMax <= 0)
+            return;
+
+        npc.lifeMax = lifeMax;
+        npc.life = Math.Clamp(life, 0, lifeMax);
     }
 }
