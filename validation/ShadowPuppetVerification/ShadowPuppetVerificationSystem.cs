@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Common.Combat;
 using DrunkenTwinForms.Common.Systems;
 using DrunkenTwinForms.Content.NPCs.Bosses;
@@ -13,7 +14,9 @@ using Terraria.ID;
 using Terraria.IO;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 using Terraria.ObjectData;
+using GameMod = DrunkenTwinForms.DrunkenTwinForms;
 
 namespace ShadowPuppetVerification;
 
@@ -22,6 +25,8 @@ public sealed class ShadowPuppetVerificationSystem : ModSystem
     private const BindingFlags NonPublicInstance = BindingFlags.Instance | BindingFlags.NonPublic;
     private static readonly FieldInfo Clock = typeof(Main).GetField("_gameUpdateCount",
         BindingFlags.Static | BindingFlags.NonPublic);
+    private const ushort LegacyBosses = 0x2001;
+    private static string PlayerSavePath => Path.ChangeExtension(Main.ActiveWorldFileData.Path, ".plr");
 
     public override void PostWorldLoad()
     {
@@ -32,6 +37,17 @@ public sealed class ShadowPuppetVerificationSystem : ModSystem
         if (scenario == "reload")
         {
             Require(world.FirstVictory, "first victory survived a full .twld reload");
+            Point16 source = new(Main.spawnTileX + 14, Main.spawnTileY - 35);
+            var stones = ModContent.GetInstance<BoundaryStoneSystem>();
+            Require(stones.TryGetFirstDiscovery(BoundaryStoneBiome.Forest, out var discovered) && discovered == source
+                && BoundaryStoneEntity.TryGetAt(source.X, source.Y, out var from) && from.IsLit
+                && BoundaryStoneEntity.TryGetAt(source.X + 42, source.Y, out var to) && to.IsLit,
+                "both lit stones and the original forest discovery survive together with the first victory");
+            Require(File.Exists(Path.ChangeExtension(PlayerSavePath, ".tplr")), "the journal was saved to a modded character file");
+            var training = Player.LoadPlayer(PlayerSavePath, false).Player.GetModPlayer<DustTraining>();
+            VerifySavedJournal(training);
+            Require(training.Experience == 67, "the first victory and field XP survived a full character reload");
+            Mod.Logger.Info($"SHADOW_PUPPET_CHECK reloaded first victory, both lit stones, forest origin and journal level {training.Level} / XP {training.Experience}");
             Mod.Logger.Info("SHADOW_PUPPET_CHECK PASS reload");
             return;
         }
@@ -75,11 +91,28 @@ public sealed class ShadowPuppetVerificationSystem : ModSystem
         MoveTo(actor, destination);
         Require(BoundaryStoneSystem.TryActivate(actor, destination.X, destination.Y) == BoundaryStoneActivation.Lit,
             "second forest stone lit");
+        int sealCount = actor.inventory[0].stack;
+        Require(BoundaryStoneTravelSystem.TryTravel(actor, to, from) == BoundaryStoneResult.Travelled
+            && Vector2.Distance(actor.Center, source.ToWorldCoordinates(24, 60)) < 96
+            && actor.inventory[0].stack == sealCount, "travel is free and arrives at the other lit stone");
+        MoveTo(actor, destination);
         actor.Center += new Vector2(0, -400);
         UseSeal(actor);
         Require(LiveBoss() == null, "out of reach rejected");
 
         MoveTo(actor, source);
+        Point16 vanillaSpawn = new(source.X + 12, source.Y);
+        Vector2 vanillaPosition = vanillaSpawn.ToWorldCoordinates();
+        int vanillaSlot = NPC.NewNPC(actor.GetSource_FromThis(), (int)vanillaPosition.X, (int)vanillaPosition.Y, NPCID.EyeofCthulhu);
+        Require((uint)vanillaSlot < Main.maxNPCs, "the vanilla boss spawned");
+        Vector2 beforeTravel = actor.position;
+        Require(BoundaryStoneTravelSystem.TryTravel(actor, from, to) == BoundaryStoneResult.BossActive
+            && BoundaryStoneTravelSystem.TryRest(actor, from) == BoundaryStoneResult.BossActive
+            && actor.position == beforeTravel, "the vanilla boss blocks both stone actions");
+        Main.npc[vanillaSlot].active = false;
+        Require(BoundaryStoneTravelSystem.TryRest(actor, from) == BoundaryStoneResult.Rested,
+            "rest resumes when the vanilla boss leaves");
+        Mod.Logger.Info("SHADOW_PUPPET_CHECK old world stones lit, free travel succeeded, vanilla boss blocked both stone actions");
         actor.dead = true;
         UseSeal(actor);
         Require(LiveBoss() == null, "dead player cannot use the seal at a lit stone");
@@ -232,10 +265,23 @@ public sealed class ShadowPuppetVerificationSystem : ModSystem
 
         MoveTo(actor, source);
         BreakQi(boss, actor);
+        VerifyVictories(actor, world, boss, source, destination, from, to, executionDamage);
+    }
+
+    private void VerifyVictories(Player actor, ShadowPuppetEncounter world, ShadowPuppetBoss boss,
+        Point16 source, Point16 destination, BoundaryStoneReference from, BoundaryStoneReference to, int executionDamage)
+    {
+        var training = ReceiveJournal(actor, opened: true);
+        int startingLevel = training.Level;
+        Player[] previous = Main.player.Skip(1).Take(3).ToArray();
+        var unopened = new Player { whoAmI = 1, active = true };
+        var spectator = new Player { whoAmI = 2, active = true };
+        var pending = new Player { whoAmI = 3, active = true };
         int xpEvents = 0;
         void CollectExperience(Player awarded, int xp)
         {
-            Require(awarded == actor && xp == 200, "authority XP notification names the participating player and 200 XP");
+            Require((awarded == actor || awarded == unopened || awarded == pending) && xp == 200,
+                "authority XP notification names a participating player and 200 XP");
             xpEvents++;
         }
         ShadowPuppetEncounter.FirstVictoryExperienceEarned += CollectExperience;
@@ -243,10 +289,26 @@ public sealed class ShadowPuppetVerificationSystem : ModSystem
         {
             boss.NPC.life = executionDamage;
             actor.Center = boss.NPC.Center + new Vector2(74, 0);
+            Main.player[1] = unopened;
+            Main.player[2] = spectator;
+            Main.player[3] = pending;
+            unopened.Center = spectator.Center = pending.Center = actor.Center;
+            var unopenedTraining = ReceiveJournal(unopened, opened: false);
+            var spectatorTraining = ReceiveJournal(spectator, opened: true);
+            var pendingTraining = pending.GetModPlayer<DustTraining>();
+            pendingTraining.LoadData(new TagCompound { ["journalVersion"] = 2, ["level"] = startingLevel, ["xp"] = 27 });
+            boss.NPC.PlayerInteraction(unopened.whoAmI);
+            boss.NPC.PlayerInteraction(pending.whoAmI);
             UseSeal(actor);
             Require(!boss.NPC.active && !Execute(boss, actor), "lethal execution resolves once through the held seal");
-            Require(world.FirstVictory && xpEvents == 1 && CountItems<ChangshengWuxiang>() == 1
-                && CountItems<ShadowPuppetTrainingNotes>() == 3, "first defeat yields one manual, one normal and two bonus notes, one XP event");
+            Require(world.FirstVictory && xpEvents == 3 && CountItems<ChangshengWuxiang>() == 1
+                && CountItems<ShadowPuppetTrainingNotes>() == 3, "first defeat yields one manual, three notes and one event per participant");
+            Require(training.Level == startingLevel + 2 && training.Experience == 67,
+                "the open journal receives 200 victory XP plus the existing 40 field XP");
+            Require(!unopenedTraining.Opened && unopenedTraining.Experience == 27
+                && spectatorTraining.Level == startingLevel && spectatorTraining.Experience == 27
+                && pendingTraining.Level == startingLevel && pendingTraining.Experience == 27,
+                "unopened journals, spectators and profiles awaiting the handshake earn no XP");
             int thread = CountItems<ShadowPuppetThread>();
             Require(thread is >= 4 and <= 6, "first defeat also yields four to six shadow threads");
             MoveTo(actor, source);
@@ -258,14 +320,57 @@ public sealed class ShadowPuppetVerificationSystem : ModSystem
             rematch.NPC.PlayerInteraction(actor.whoAmI);
             rematch.NPC.StrikeNPC(new NPC.HitInfo { Damage = rematch.NPC.life }, noPlayerInteraction: true);
             Require(!rematch.NPC.active && CountItems<ChangshengWuxiang>() == 1 && CountItems<ShadowPuppetTrainingNotes>() == 4
-                && xpEvents == 1 && CountItems<ShadowPuppetThread>() - thread is >= 4 and <= 6,
+                && xpEvents == 3 && CountItems<ShadowPuppetThread>() - thread is >= 4 and <= 6,
                 "repeat victory adds four to six threads and one note without repeating first rewards");
+            Require(training.Level == startingLevel + 2 && training.Experience == 67, "repeat victory adds no bonus XP");
+            VerifySavedJournal(training);
+            SaveCharacter(actor);
         }
         finally
         {
             ShadowPuppetEncounter.FirstVictoryExperienceEarned -= CollectExperience;
+            Array.Copy(previous, 0, Main.player, 1, previous.Length);
         }
         Mod.Logger.Info("SHADOW_PUPPET_CHECK lethal execution, 4–6 shadow threads and one normal note per kill, first manual/2 bonus notes/XP event once, travel and rest recovery passed");
+        Mod.Logger.Info("SHADOW_PUPPET_CHECK journal credited 200 victory XP once to the recognized open profile, kept vanilla flags and saved the resulting character");
+    }
+
+    private static DustTraining ReceiveJournal(Player player, bool opened)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write((byte)64);
+        writer.Write(opened);
+        writer.Write((byte)1);
+        writer.Write((byte)27);
+        writer.Write((byte)2);
+        writer.Write(LegacyBosses);
+        writer.Write(new byte[9]);
+        writer.Flush();
+        stream.Position = 0;
+        using var reader = new BinaryReader(stream);
+        ModContent.GetInstance<GameMod>().HandlePacket(reader, player.whoAmI);
+        return player.GetModPlayer<DustTraining>();
+    }
+
+    private static void VerifySavedJournal(DustTraining training)
+    {
+        var saved = new TagCompound();
+        training.SaveData(saved);
+        Require(training.Opened && training.Pattern == 2 && saved.GetInt("bosses") == LegacyBosses,
+            "journal remains open with the same pattern and vanilla first-victory flags");
+    }
+
+    private static void SaveCharacter(Player actor)
+    {
+        actor.name = "Curtainfall Journal";
+        var save = typeof(Player).GetMethod("InternalSavePlayerFile", BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new MissingMethodException(typeof(Player).FullName, "InternalSavePlayerFile");
+        save.Invoke(null, new object[] { new PlayerFileData(PlayerSavePath, false)
+        {
+            Metadata = FileMetadata.FromCurrentSettings(FileType.Player),
+            Player = actor
+        } });
     }
 
     private static void UseSeal(Player actor)
