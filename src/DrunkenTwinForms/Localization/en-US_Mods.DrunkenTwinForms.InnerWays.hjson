@@ -1,0 +1,15 @@
+Learned: Learned {0}.
+Stage1: Defeat the Eater of Worlds or Brain of Cthulhu
+Stage2: Defeat Skeletron
+Stage3: Enter Hardmode
+Stage5: Defeat all three mechanical bosses
+Stage6: Defeat Plantera
+Success: Inner way updated.
+Unavailable: Inner ways are unavailable right now.
+InvalidSelection: The inner-way selection has changed.
+AlreadyKnown: You already know this inner way.
+NotLearned: Learn this inner way first.
+AlreadyEquipped: This inner way is already equipped.
+StageLimit: This world's progression has not unlocked the slot or rank.
+RankChanged: The rank has changed. Select it again.
+NeedMaterials: You need more training notes or materials.

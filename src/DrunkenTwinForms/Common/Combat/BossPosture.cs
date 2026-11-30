@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using DrunkenTwinForms.Common.Growth;
 using Terraria;
 
 namespace DrunkenTwinForms.Common.Combat;
@@ -118,6 +119,8 @@ public sealed class BossPosture
             Phase = BossPosturePhase.Exhausted;
             ExecutionWindow = new QiExecutionWindow(attack.Id, CurrentTick);
         }
+        if (Main.player[playerIndex] is { active: true } player)
+            player.GetModPlayer<InnerWayPlayer>().RewardParry();
 
         return true;
     }

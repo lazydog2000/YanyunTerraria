@@ -10,7 +10,7 @@ ShadowPuppetThreadSeal: {
 
 ChangshengWuxiang: {
 	DisplayName: Formless Longevity
-	Tooltip: A collectible inner-way manual from the world's first Curtainfall victory.
+	Tooltip: A manual from the first Curtainfall victory. Use it to learn rank zero. After a perfect parry, your next effective hit within four seconds deals bonus damage.
 }
 
 ShadowPuppetTrainingNotes: {
@@ -21,4 +21,69 @@ ShadowPuppetTrainingNotes: {
 ShadowPuppetThread: {
 	DisplayName: Marionette Shadow Thread
 	Tooltip: Papery strands from Curtainfall's rigging.
+}
+
+YizuiQianqiu: {
+	DisplayName: A Thousand Years Drunk
+	Tooltip: Use the book to learn rank zero. Zun weapons deal more damage, with a larger bonus during the empowered drinking window.
+}
+
+WumingXinfa: {
+	DisplayName: Nameless Inner Way
+	Tooltip: Use the book to learn rank zero. Hong weapons deal more damage, with a larger bonus while the Nameless shield holds.
+}
+
+QianyingYihu: {
+	DisplayName: Call of a Thousand Camps
+	Tooltip: Use the book to learn rank zero. Increases knockback from the Dust umbrella and rope dart.
+}
+
+HuashangYueling: {
+	DisplayName: Moon over Blossoms
+	Tooltip: Use the book to learn rank zero. Yu weapons deal more damage, with a larger bonus while the Yu umbrella is deployed.
+}
+
+JunchenYao: {
+	DisplayName: Sovereign and Minister
+	Tooltip: Use the book to learn rank zero. Grants life regeneration while holding the Lin fan or umbrella.
+}
+
+XiangheGe: {
+	DisplayName: Song of Accord
+	Tooltip: Use the book to learn rank zero. Increases critical chance with the Yi fan or drum.
+}
+
+MinghuiTongchen: {
+	DisplayName: Light and Shadow Together
+	Tooltip: Use the book to learn rank zero. Deals bonus damage to enemies at or below a quarter health.
+}
+
+YishuiGe: {
+	DisplayName: Song of the Yi River
+	Tooltip: Use the book to learn rank zero. Effective hits or healing build up to four short-lived stacks that boost damage and healing from potions and direct heals.
+}
+
+SishiWuchang: {
+	DisplayName: Ever-Changing Seasons
+	Tooltip: Use the book to learn rank zero. Switching between different weapons cycles through movement speed, damage, critical chance and damage reduction.
+}
+
+GuiyanJing: {
+	DisplayName: Returning Swallow Sutra
+	Tooltip: Use the book to learn rank zero. Hitting an exhausted guardian restores life with a short cooldown. Executions grant a larger heal.
+}
+
+ZhengrenGui: {
+	DisplayName: The Soldier Returns
+	Tooltip: Use the book to learn rank zero. Builds one damage stack per second without taking damage in combat, up to three. A hit against you clears the stacks.
+}
+
+NuzhanMa: {
+	DisplayName: Furious Steed Cleaver
+	Tooltip: Use the book to learn rank zero. Restores Jingyuan periodically during combat and refunds part of the cost of supported mystic skills.
+}
+
+InnerWayNotes: {
+	DisplayName: Martial Training Notes
+	Tooltip: Each inner-way breakthrough costs two notes. These can be combined with Curtainfall Training Notes.
 }
