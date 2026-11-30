@@ -18,6 +18,27 @@
 
 正式共享路由当前尚未启用 PHOB-36 的精元档案和快照。PHOB-53 先按既有连接、世界会话与序号规则接线，在服务端核实选中栏、药匣实例、实际消耗、冷却以及真实生命增量后，调用现有的 `JingyuanPlayer.RewardHealing` 结算一次基础治疗回复。确认物品为乾坤金匣时用同一笔治疗的独立记账标志调用 `GoldenMedicineBox.RewardConfirmedDose(player, lifeBefore, ref bonusCredited)`，再由现有精元快照同步。此入口在本轮专服内单独验证。当前开发包的乾坤额外精元提示限定单人。
 
+## PHOB-40 独立心法
+
+起始集成为 `3f387a20cf1095c08f458a4613f7a37381e8b7b5`。实时远端 main 和本地 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`。起始提交同时包含 PHOB-29 `c61ad88d66b413b86f6611ab6f87b7c9effee247` 和 PHOB-36 `c2d15c2a88bb2f8b8b420ed6ffd982b00a55e4f6`。母单引用的设计书 IV.6 在维护目录只读查阅，文件 SHA-256 为 `6bfc76778f2165f2b455db2884555f578cbbe82f13121ea2d4109e382589d5a8`。
+
+验证使用独立的 Terraria `1.4.4.9`、tModLoader `2026.09.3.1` 和复制的 `validation/fixtures/TestArena.wld`。开发包版本 `0.10.6`，SHA-256 为 `978d052a14836c29b8b55c7c1ebbc622228c15490e805136331ee4638fb8699a`，源码清单 SHA-256 为 `81d2404246b35113aa5e58658f69ed63ca23b24adb3667707fc4eb119aaaa489`。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-40/review-final
+$candidate = '.local/multica/PHOB-40/review-final/Mods/DrunkenTwinForms.tmod'
+./validation/InnerWayVerification/Run-InnerWayVerification.ps1 -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-40/inner-ways -VerifiedPackage $candidate
+./validation/ShadowPuppetVerification/Run-ShadowPuppetVerification.ps1 -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-40/curtainfall -VerifiedPackage $candidate
+```
+
+- 主模组和专项验证模组编译均为 0 错误、0 警告。尘、樽、六流派、千斤坠及 F6 五组专服检查通过。同次日志还记录 `POSTURE_CHECK`、`SHARED_ENTRY_CHECK`、`JINGYUAN_CHECK`、`SWALLOW_STEP_CHECK` 通过。
+- `INNER_WAY_CHECK ALL PASSED` 覆盖十三本合成和一次性领悟、十七种心得配方、九档上限、六重扣料、失败及重复操作、角色数据读写、跨档还原、六本流派收益与七本通用收益。专项在专服进程内复现客户端收到快照、客户端拒绝直接写入、重连及服务端授权的角色分支。
+- `SHADOW_PUPPET_CHECK PASS fight` 与 `PASS reload` 覆盖实战、原来的《长生无相》首胜掉落和幕落心得、处决单次约束、存世界及重载。十四张 20×24 背包贴图用深浅底 1× 预览核对，OpenRaster 源图合成、游戏 PNG 和包内 RGBA 逐像素一致。包内简中与英文资源同源码一致。
+
+模块交接给 PHOB-43 时，界碑附近的手札以 `InnerWayPlayer.SlotCount`、`SlottedWay`、`LearnedRank` 和 `ActiveRank` 展示记录，以 `TrySetSlot` 和 `TryBreakthrough` 处理已通过界碑校验的动作。加入首次点亮奖励时发放 `InnerWayNotes`。多人共用路由可采用 `InnerWayProtocol` 拟用的 130–132 消息，注册角色档、动作和所属端快照，复用既有发送者、会话、序列、边界及主线程校验。动作回执采用本模块的 `InnerWayResult` 本地化键。启用 `RoutingEnabled` 需要先完成这些接线。
+
+常规收益通过现有原版与燕云战斗钩子结算。技能集成可在权威扣除精元并成功释放后调用一次 `RefundMysticCast`。未来镇守可使用 `BookItemType` 发放首胜心法，并在验证过的气竭伤害或处决中接入 `RewardExhaustedHit` 和 `RewardExecution`。当前客户端证据限于专服内的角色分支和离屏贴图，图形实机、真实双客户端对战及联机混用两类武器时的临时战斗收益归组合验收。
+
 ## PHOB-33 听风辨位
 
 从 PHOB-31 已审核的集成提交 `e3a2b28fafe0f4022f5a4808e563f14937439953` 开始。远端 main 与 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，起始提交包含本轮所需的界碑、真气原型和共享入口。

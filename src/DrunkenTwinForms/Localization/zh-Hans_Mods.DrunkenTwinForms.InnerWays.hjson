@@ -1,0 +1,15 @@
+Learned: 已领悟《{0}》。
+Stage1: 击败世界吞噬怪或克苏鲁之脑
+Stage2: 击败骷髅王
+Stage3: 进入困难模式
+Stage5: 击败三台机械首领
+Stage6: 击败世纪之花
+Success: 已完成心法整备。
+Unavailable: 当前无法整备心法。
+InvalidSelection: 心法选择已变化。
+AlreadyKnown: 此心法已领悟。
+NotLearned: 尚未领悟此心法。
+AlreadyEquipped: 此心法已装配。
+StageLimit: 本世界尚未开放此槽位或重数。
+RankChanged: 心法重数已变化，请重新选择。
+NeedMaterials: 突破材料或心得不足。

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Common.Combat;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -65,6 +66,7 @@ public sealed partial class ShadowPuppetBoss : ModNPC
     private int facing = 1, visualTicks;
 
     private Vector2 Arena => new(NPC.ai[0], NPC.ai[1]);
+    internal bool IsExhausted => beat == Beat.Exhausted;
 
     public override void SetStaticDefaults()
     {
@@ -452,6 +454,7 @@ public sealed partial class ShadowPuppetBoss : ModNPC
             HitDirection = player.Center.X < NPC.Center.X ? 1 : -1
         };
         NPC.StrikeNPC(hit, noPlayerInteraction: true);
+        player.GetModPlayer<InnerWayPlayer>().RewardExecution();
         if (Main.netMode == NetmodeID.Server)
         {
             NetMessage.SendStrikeNPC(NPC, hit);

@@ -11,7 +11,7 @@ ShadowPuppetThreadSeal: {
 
 ChangshengWuxiang: {
 	DisplayName: 长生无相
-	Tooltip: 此世界首次击败皮影·幕落所得的收藏秘笈。
+	Tooltip: 皮影·幕落首胜所得的秘笈。使用书本领悟零重，完美卸势后四秒内的下一次有效命中增伤。
 }
 
 ShadowPuppetTrainingNotes: {
@@ -22,4 +22,69 @@ ShadowPuppetTrainingNotes: {
 ShadowPuppetThread: {
 	DisplayName: 提线影丝
 	Tooltip: 从幕落提线中散出的薄韧影丝。
+}
+
+YizuiQianqiu: {
+	DisplayName: 一醉千秋
+	Tooltip: 使用书本领悟零重。樽系武器伤害提高，饮酒强化期间收益更高。
+}
+
+WumingXinfa: {
+	DisplayName: 无名心法
+	Tooltip: 使用书本领悟零重。虹系武器伤害提高，无名真气盾存续时收益更高。
+}
+
+QianyingYihu: {
+	DisplayName: 千营一呼
+	Tooltip: 使用书本领悟零重。提高尘伞和尘绳镖的击退。
+}
+
+HuashangYueling: {
+	DisplayName: 花上月令
+	Tooltip: 使用书本领悟零重。玉系武器伤害提高，玉伞挂起时收益更高。
+}
+
+JunchenYao: {
+	DisplayName: 君臣药
+	Tooltip: 使用书本领悟零重。持霖扇或霖伞时提高自身生命恢复速度。
+}
+
+XiangheGe: {
+	DisplayName: 相和歌
+	Tooltip: 使用书本领悟零重。提高翊扇和翊鼓的暴击几率。
+}
+
+MinghuiTongchen: {
+	DisplayName: 明晦同尘
+	Tooltip: 使用书本领悟零重。对剩余生命不超过四分之一的敌人造成额外伤害。
+}
+
+YishuiGe: {
+	DisplayName: 易水歌
+	Tooltip: 使用书本领悟零重。有效命中或治疗叠层，短时间提高伤害和药水、直接治疗的恢复量，最多四层。
+}
+
+SishiWuchang: {
+	DisplayName: 四时无常
+	Tooltip: 使用书本领悟零重。切换不同武器，轮流获得移速、伤害、暴击和减伤。
+}
+
+GuiyanJing: {
+	DisplayName: 归燕经
+	Tooltip: 使用书本领悟零重。打中气竭的镇守可短间隔回血，完成处决额外回血。
+}
+
+ZhengrenGui: {
+	DisplayName: 征人归
+	Tooltip: 使用书本领悟零重。交战中每秒未受击可叠一层增伤，最多三层。受击清空。
+}
+
+NuzhanMa: {
+	DisplayName: 怒斩马
+	Tooltip: 使用书本领悟零重。交战时周期回复精元。成功施放已接入的战斗奇术返还部分实际消耗。
+}
+
+InnerWayNotes: {
+	DisplayName: 武学心得
+	Tooltip: 每次心法突破消耗两份心得，可与幕落心得混用。
 }

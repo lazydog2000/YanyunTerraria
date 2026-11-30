@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using DrunkenTwinForms.Common.Growth;
 using Terraria;
 
 namespace DrunkenTwinForms.Common.Combat;
@@ -113,6 +114,8 @@ public sealed class BossPosture
 
         attack.ParriedPlayerIndex = playerIndex;
         SpendQi(attack.QiDamage, attack.Id);
+        if (Main.player[playerIndex] is { active: true } player)
+            player.GetModPlayer<InnerWayPlayer>().RewardParry();
         return true;
     }
 

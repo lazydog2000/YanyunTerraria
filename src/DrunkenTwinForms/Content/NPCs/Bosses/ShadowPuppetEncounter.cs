@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using DrunkenTwinForms.Common;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
+using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Tiles;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -217,16 +219,9 @@ public sealed class ShadowPuppetThreadSeal : ModItem
         .AddTile(TileID.WorkBenches).Register();
 }
 
-public sealed class ChangshengWuxiang : ModItem
+public sealed class ChangshengWuxiang : InnerWayBook
 {
-    public override string Texture => $"Terraria/Images/Item_{ItemID.SpellTome}";
-
-    public override void SetDefaults()
-    {
-        Item.width = 28;
-        Item.height = 30;
-        Item.rare = ItemRarityID.Orange;
-    }
+    public override InnerWay Way => InnerWay.ChangshengWuxiang;
 }
 
 public sealed class ShadowPuppetTrainingNotes : ModItem
