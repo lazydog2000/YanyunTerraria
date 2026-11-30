@@ -20,7 +20,9 @@ internal sealed class CombatArena : IDisposable
     {
         typeof(KilnKnuckles), typeof(CrescentPair), typeof(SpringUmbrella), typeof(CloudRopeDart),
         typeof(LinFan), typeof(LinUmbrella), typeof(YuFan), typeof(YuUmbrella),
-        typeof(YiFan), typeof(YiDrum), typeof(HongSword), typeof(HongSpear)
+        typeof(YiFan), typeof(YiDrum), typeof(HongSword), typeof(HongSpear),
+        typeof(YingSword), typeof(YingSpear), typeof(TingSpear), typeof(WeiGreatblade), typeof(WeiSpear),
+        typeof(JunSabre), typeof(JunGreatblade), typeof(FengBlades), typeof(FengDart), typeof(YuanGauntlets), typeof(YuanDart)
     };
 
     internal static readonly Vector2 Origin = new(160 * 16, 80 * 16);
@@ -107,6 +109,7 @@ internal sealed class CombatArena : IDisposable
             player.GetModPlayer<MartialCombatPlayer>().OnEnterWorld();
             player.GetModPlayer<YuUmbrellaPlayer>().OnEnterWorld();
             player.GetModPlayer<YiCombatPlayer>().OnEnterWorld();
+            player.GetModPlayer<PairedCombatPlayer>().OnEnterWorld();
         }
 
         Ally.Center += new Vector2(100, 0);
@@ -222,6 +225,7 @@ internal sealed class CombatArena : IDisposable
                 player.GetModPlayer<MartialCombatPlayer>().PreUpdate();
                 player.GetModPlayer<YuUmbrellaPlayer>().PreUpdate();
                 player.GetModPlayer<YiCombatPlayer>().PreUpdate();
+                player.GetModPlayer<PairedCombatPlayer>().PreUpdate();
                 if (player.itemTime > 0) player.itemTime--;
                 if (player.itemAnimation > 0) player.itemAnimation--;
             }

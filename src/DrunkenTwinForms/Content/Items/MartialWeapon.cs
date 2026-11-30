@@ -21,7 +21,18 @@ internal enum MartialWeaponKind : byte
     YiFan,
     YiDrum,
     HongSword,
-    HongSpear
+    HongSpear,
+    YingSword,
+    YingSpear,
+    TingSpear,
+    WeiGreatblade,
+    WeiSpear,
+    JunSabre,
+    JunGreatblade,
+    FengBlades,
+    FengDart,
+    YuanGauntlets,
+    YuanDart
 }
 
 /// <summary>The shared, direct-use weapon controls for every supported martial art.</summary>
@@ -58,6 +69,7 @@ public abstract class MartialWeapon : ModItem
     {
         MartialWeaponKind.YuFan => player.whoAmI != Main.myPlayer
             || player.GetModPlayer<MartialCombatPlayer>().CanUseYuFollowUpAt(Main.MouseWorld),
+        MartialWeaponKind.TingSpear => true,
         MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum => player.whoAmI != Main.myPlayer
             || player.GetModPlayer<YiCombatPlayer>().CanRequest(YiInput.FollowUp),
         _ => false
@@ -70,6 +82,8 @@ public abstract class MartialWeapon : ModItem
         var combat = player.GetModPlayer<MartialCombatPlayer>();
         if (Kind is MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
             return player.GetModPlayer<YiCombatPlayer>().CanRequest(player.altFunctionUse == 2 ? YiInput.FollowUp : YiInput.Primary);
+        if (Kind == MartialWeaponKind.TingSpear && player.altFunctionUse == 2)
+            return combat.CanChangeTingStance;
         return player.altFunctionUse == 2 ? combat.CanUseYuFollowUpAt(Main.MouseWorld) : combat.CanUsePrimaryFromItem;
     }
 
@@ -86,7 +100,9 @@ public abstract class MartialWeapon : ModItem
             var combat = player.GetModPlayer<MartialCombatPlayer>();
             if (player.altFunctionUse == 2)
             {
-                if (Kind == MartialWeaponKind.YuFan)
+                if (Kind == MartialWeaponKind.TingSpear)
+                    combat.TryChangeTingStance(aim);
+                else if (Kind == MartialWeaponKind.YuFan)
                     combat.TryUseYuFollowUp(aim);
                 else if (Kind is MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
                     player.GetModPlayer<YiCombatPlayer>().Submit(YiInput.FollowUp, aim);

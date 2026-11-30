@@ -120,10 +120,17 @@ public sealed class DrunkenHudSystem : ModSystem
             specialUnavailable = yi.FlightTicks == 0 && !yi.CanRequest(YiInput.Special);
         }
 
+        var paired = player.GetModPlayer<PairedCombatPlayer>();
+        if (weapon is TingSpear && paired.HeavyStance)
+        {
+            martial = T("TingHeavyX");
+            special = T("TingHeavyC");
+        }
         DrawSkill(y, global::DrunkenTwinForms.DrunkenTwinForms.MartialKey, martial, martialCooldown,
-            empowered: swordFollowup, unavailable: martialUnavailable);
+            empowered: swordFollowup || weapon is TingSpear && paired.EdgeTicks > 0, unavailable: martialUnavailable);
         DrawSkill(y + 23, global::DrunkenTwinForms.DrunkenTwinForms.SpecialKey, special,
-            specialCooldown, empowered: opportunity > 0, unavailable: specialUnavailable);
+            specialCooldown, empowered: opportunity > 0 || weapon is TingSpear && paired.EdgeTicks > 0,
+            unavailable: specialUnavailable);
         DrawSkill(y + 46, global::DrunkenTwinForms.DrunkenTwinForms.ParryKey, T("Parry"), combat.ParryCooldownTicks);
         int nextLine = y + 69;
         if (weapon.Kind == MartialWeaponKind.YuFan && combat.CanUseYuFollowUpAt(Main.MouseWorld))
@@ -154,9 +161,54 @@ public sealed class DrunkenHudSystem : ModSystem
         }
         if (weapon.Kind is MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
             nextLine = DrawYi(nextLine, yi, weapon.Kind == MartialWeaponKind.YiDrum);
+        if (weapon is PairedWeapon pairedWeapon)
+            nextLine = DrawPaired(nextLine, player, pairedWeapon, paired);
         if (showBlossom)
             DrawBlossom(nextLine, yu);
         return true;
+    }
+
+    private static int DrawPaired(int y, Player player, PairedWeapon weapon, PairedCombatPlayer state)
+    {
+        int count = state.Count(weapon.School);
+        int maximum = PairedCombatPlayer.Capacity(weapon.School, DustTempering.EffectiveTier(player.HeldItem));
+        DrawLine(y, T("PairedResource", T(weapon.School + "Resource"), count, maximum), count >= maximum ? Empowered : Ready);
+        y += 23;
+        if (weapon is TingSpear)
+        {
+            DrawLine(y, T("Skill", AltUseBinding(), T(state.HeavyStance ? "TingHeavy" : "TingLight")), Ready);
+            y += 23;
+            if (state.EdgeTicks > 0)
+            {
+                DrawLine(y, T("TingEdge", Seconds(state.EdgeTicks)), Empowered);
+                y += 23;
+            }
+        }
+
+        if (state.GuardApplies)
+        {
+            DrawLine(y, T("WeiGuardStatus", Seconds(state.GuardTicks)), Empowered);
+            y += 23;
+        }
+        if (weapon.School == PairedSchool.Wei && state.ChallengeTicks > 0)
+        {
+            DrawLine(y, T("WeiChallengeStatus", Seconds(state.ChallengeTicks)), Ready);
+            y += 23;
+        }
+        if (weapon.School == PairedSchool.Feng && state.FervorTicks > 0)
+        {
+            DrawLine(y, T("FengFervor", Seconds(state.FervorTicks)), Empowered);
+            y += 23;
+        }
+        int marked = weapon.School == PairedSchool.Feng ? state.WindMarkTicks
+            : weapon.School == PairedSchool.Yuan ? state.HawkMarkTicks : 0;
+        if (marked > 0)
+        {
+            DrawLine(y, T(weapon.School == PairedSchool.Feng ? "PairedMarked" : "HawkMarked", Seconds(marked)), Ready);
+            y += 23;
+        }
+
+        return y;
     }
 
     private static int DrawYi(int y, YiCombatPlayer yi, bool drum)

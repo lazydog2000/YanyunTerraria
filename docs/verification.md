@@ -370,3 +370,30 @@ v0.10.5 安装包归档为 `archive/packages/DrunkenTwinForms-v0.10.5.zip`，玩
 北京时间 16:23 的独立访客检查中，SteamCMD 匿名下载此条目返回 `Access Denied`，同一客户端随后成功下载同一游戏的公开对照条目。发布者随后在本人作品页确认平台状态为「此次提交正在等待版务人员批准」，页面提示批准最新版本后才会对其他用户可见。保留此条目，获批后复核访客订阅与下载。
 
 同一发行包在独立世界实机验证了无名枪 X 火圈接 C 突进、无名剑 X 接二段追击，以及尘伞 C 往返分别命中并接回。三段采集均记录逐帧游戏 tick，Windows 音频监测的最大峰值均为零。
+
+## PHOB-19 六派武学开发验证
+
+开发工作树的起点为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`（v0.10.6）。`b622e55b5678a3b50e3d8feb84365993fef72ae5`（v0.10.5）为其祖先。两点之间的改动保留 PHOB-17 和 PHOB-3 的玩法与贴图，主要涉及工坊版本元数据、安装包和说明。开发快照以本轮 `source-manifest.json` 的文件哈希为准。其 SHA-256 为 `f295cd40bd43776c2f3410c231fb8f8da4e34fda1647e3ff0c832adb485768c1`，已逐文件与当前源码核对。
+
+在专用任务沙箱执行如下命令，使用项目登记的 Steam tModLoader 运行时副本与固定世界 `validation/fixtures/TestArena.wld`。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/multica/PHOB-19/steam-2026.09.3.1 -SandboxDirectory .local/multica/PHOB-19/final-verification
+```
+
+Terraria 1.4.4.9、tModLoader v2026.09.3.1。主模组和验证模组均以 0 错误、0 警告编译。尘、樽、原六派、千斤坠、F6 与新增六派六组专服检查全部通过。引擎加载了 23 件武器的原版配方、手札逐件锻造和 25 件 F6 掉落。新增 99 次输入命中覆盖 11 件武器的左键、X、C 和入门、地牢、世花三档，地牢档以反向命中校验。成对用例还检验了以下联动。
+
+| 流派 | 专服检查 |
+| --- | --- |
+| 影 | 分节敌人按根部位计层，同一玩家的流血逐跳扣血，换长枪延续、换剑结算 |
+| 霆 | 右键在同一件武器上切架，地牢锋锐费用、重架单次格挡、反刺与实体墙限制 |
+| 威 | 战意跨兵器，世花盾只挡 PvE 一击，枪吼增加原生仇恨但保留首领目标，陌刀重斩扣战意 |
+| 钧 | V 侧滑卸下敌击、换陌刀蓄砸消耗刀势、移动打断保留资源 |
+| 风 | 绳镖优先点名最近的命中目标，鼠影命中攒嗔焰值，切双刀释放三击 |
+| 鸢 | 绳镖拉小怪，命中首领时玩家靠近，鹰助跨武器累积天志，满值砸拳 |
+
+测试包内名 `DrunkenTwinForms`，模组版本 `0.10.6`，包内 tModLoader `2026.9.3.1`，SHA-256 为 `321994e43bb3cdf857ed02a3d16bbb25e20bec99a01953288488b87df6f67791`。记录位于 `.local/multica/PHOB-19/final-verification/reports/`，含 `source-manifest.json`、`compiled-package.json`、`verified-package.sha256`、`verify.engine.log` 和两份编译日志。
+
+按 PHOB-17 的方式制作了背包图标、左右持握与起手、作用、收尾关键帧。28 张游戏 PNG 分属 11 张物品图标、11 张武器持握和 6 张 512×768 特效图集。已核对 `art/paired/` 可编辑源图与游戏贴图间逐像素的 2× 最近邻关系，以及包内 28 个纹理的尺寸、透明通道和不透明像素颜色。离屏总览和六张关键帧位于 `.local/multica/PHOB-19/preview/`。
+
+用同一份已校验测试包运行 `./tools/Start-ValidationClient.ps1 -SandboxDirectory .local/multica/PHOB-19/final-client -TmlDirectory .local/multica/PHOB-19/steam-2026.09.3.1`。音效、音乐、环境音均为零，沙箱备有测试世界。客户端在 Steam 登录检查处终止，日志为 `.local/multica/PHOB-19/final-client/client.log`。实机待核对背包和手札布局、每件武器左右遮挡、挥扫及镖头对位、点名图标和鹰鼠协击、地牢与世花完整连段，以及双客户端同步。

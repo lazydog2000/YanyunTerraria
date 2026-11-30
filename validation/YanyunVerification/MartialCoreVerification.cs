@@ -304,7 +304,7 @@ public sealed partial class SixSchoolsVerificationSystem
         Require(HasTile(2, 1) && HasTile(5, -2) && HasTile(7, 1) && HasTile(10, 0) && HasTile(12, 0),
             "the gust preserves solid terrain and plants behind the wall");
         arena.Reset();
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK twelve weapon primaries cut vanilla plants, pots and vines use native destruction, and solid terrain stays intact");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK all 23 weapon primaries cut vanilla plants, pots and vines use native destruction, and solid terrain stays intact");
     }
 
     private void WeaponReachBoundaries(CombatArena arena)

@@ -25,7 +25,7 @@ HardAnvilPrice:
 NeedOwnedWeapon: Place this weapon in your inventory to upgrade it.
 SyncingItem: Synchronizing this weapon. Please wait.
 ForgeAtCap: This weapon has reached the current world's forging tier.
-LegacyBookHint: This is an older martial arts book and can remain in your inventory or a chest as a keepsake. Hold the Jianghu Journal to browse all twelve weapons and forge them. Craft one at a Work Bench with any 8 Wood and 2 Cobwebs.
+LegacyBookHint: This is an older martial arts book and can remain in your inventory or a chest as a keepsake. Hold the Jianghu Journal to browse all twenty-three weapons and forge them. Craft one at a Work Bench with any 8 Wood and 2 Cobwebs.
 WeaponTier: Forging tier · {0}
 CappedWeaponTier: Forging tier · {0} (active in this world · {1})
 ResultForged: The selected weapon was upgraded.

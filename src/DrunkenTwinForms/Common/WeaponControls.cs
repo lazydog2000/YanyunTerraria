@@ -17,7 +17,13 @@ public sealed class WeaponControls : GlobalItem
             DrunkenHudSystem.Binding(global::DrunkenTwinForms.DrunkenTwinForms.SpecialKey),
             DrunkenHudSystem.Binding(global::DrunkenTwinForms.DrunkenTwinForms.ParryKey));
         tooltips.Add(new TooltipLine(Mod, "Controls", line));
-        if (item.ModItem is YuFan)
+        if (item.ModItem is TingSpear)
+        {
+            string stance = Language.GetTextValue("Mods.DrunkenTwinForms.Hud.TingStanceControl",
+                DrunkenHudSystem.AltUseBinding());
+            tooltips.Add(new TooltipLine(Mod, "TingStance", stance));
+        }
+        else if (item.ModItem is YuFan)
         {
             string followUp = Language.GetTextValue("Mods.DrunkenTwinForms.Hud.FollowUpControl",
                 DrunkenHudSystem.AltUseBinding());

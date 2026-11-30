@@ -87,7 +87,9 @@ public sealed class DustJournalSystem : ModSystem
         private static readonly string[] WeaponNames = {
             "KilnKnuckles", "CrescentPair", "SpringUmbrella", "CloudRopeDart",
             "LinFan", "LinUmbrella", "YuFan", "YuUmbrella", "YiFan", "YiDrum",
-            "HongSword", "HongSpear"
+            "HongSword", "HongSpear",
+            "YingSword", "YingSpear", "TingSpear", "WeiGreatblade", "WeiSpear", "JunSabre",
+            "JunGreatblade", "FengBlades", "FengDart", "YuanGauntlets", "YuanDart"
         };
 
         private static readonly Color Paper = new(31, 35, 46, 250);
@@ -287,7 +289,7 @@ public sealed class DustJournalSystem : ModSystem
 
             string keyX = DrunkenHudSystem.Binding(GameMod.MartialKey);
             string keyC = DrunkenHudSystem.Binding(GameMod.SpecialKey);
-            bool hasFollowUp = weapon is YuFan or YiFan or YiDrum;
+            bool hasFollowUp = weapon is YuFan or YiFan or YiDrum or TingSpear;
             bool hasHardmode = weapon is YuFan or YuUmbrella or YiFan or YiDrum;
             UpdateSkillRows(hasFollowUp, hasHardmode);
             basic.SetText(T("Basic", Skill(weapon.Name, "Basic")));

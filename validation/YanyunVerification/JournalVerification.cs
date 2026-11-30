@@ -45,8 +45,8 @@ public sealed partial class DustVerificationSystem
         });
         Require(training.Opened && training.Level == 23, "server opens a held journal and applies the world floor");
 
-        const int boneSlot = 24;
-        const int silkSlot = 25;
+        const int boneSlot = 43;
+        const int silkSlot = 44;
         player.inventory[boneSlot] = new Item(ItemID.Bone) { stack = 15 + (slots.Length - 1) * 2 };
         int firstMaterialCount = player.inventory[boneSlot].stack;
         ushort request = 2;
@@ -100,7 +100,7 @@ public sealed partial class DustVerificationSystem
 
         OldSaves(arena);
         FieldProgress(arena, training);
-        Mod.Logger.Info("DUST_CHECK server journal packets, anvil and payment checks, stale and duplicate rejection, all twelve individual forges, legacy ItemIO and field progression");
+        Mod.Logger.Info("DUST_CHECK server journal packets, anvil and payment checks, stale and duplicate rejection, all 23 individual forges, legacy ItemIO and field progression");
     }
 
     private static void Forge(Player player, ushort request, int slot, int stage, Item selected = null)

@@ -30,6 +30,8 @@ public sealed class MartialCombatPlayer : ModPlayer
     private const byte ParryDefense = 1;
     private const byte UmbrellaDefense = 2;
     private const byte DrumDefense = 4;
+    private const byte PairedGuardDefense = 8;
+    private const byte JunParryDefense = 16;
     private const int OpportunityDuration = 228;
     private const int DustQuickThrowDuration = 210;
     private const int DustReturnPacketGrace = 18;
@@ -101,6 +103,8 @@ public sealed class MartialCombatPlayer : ModPlayer
     internal bool HasZunSnakeMark => zunSnakeMarkTicks > 0 && IsZunSnakeMarkCurrent();
     public bool CanUsePrimary => CanAct() && (Held?.Kind is (MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum)
         ? Player.GetModPlayer<YiCombatPlayer>().CanRequest(YiInput.Primary) : DustCatchReady || CanRequestPrimary);
+    internal bool CanChangeTingStance => !Player.mouseInterface && !Main.mapFullscreen
+        && CanAct() && actionTicks == 0 && Held is TingSpear;
     internal bool CanUsePrimaryFromItem => CanUsePrimary && (!HoldingDustUmbrella || nativeDustInputFlight.HasValue);
     internal bool DustQuickThrowQueued { get; private set; }
     internal DustAfterimage DeployedDustAfterimage => dustAfterimage?.Projectile.active == true ? dustAfterimage : null;
@@ -130,6 +134,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     public bool TryUseSpecial(Vector2 aim) => Submit(Action.Special, aim);
     public bool TryUseParry(Vector2 aim) => Submit(Action.Parry, aim);
     public bool TryUseYuFollowUp(Vector2 aim) => Submit(Action.FollowUp, aim);
+    internal bool TryChangeTingStance(Vector2 aim) => CanChangeTingStance && Submit(Action.FollowUp, aim);
 
     internal bool CanUseYuFollowUpAt(Vector2 worldTarget) => !Player.mouseInterface && !Main.mapFullscreen
         && CanAct() && IsReady(Action.FollowUp) && MartialCombatMath.Finite(worldTarget)
@@ -328,12 +333,22 @@ public sealed class MartialCombatPlayer : ModPlayer
             };
         }
 
+        var paired = Player.GetModPlayer<PairedCombatPlayer>();
+        bool hostileAttack = modifiers.DamageSource.SourceNPCIndex >= 0 || modifiers.DamageSource.SourceProjectileLocalIndex >= 0;
         byte consumed = 0;
         if (ParryWindowTicks > 0)
         {
             modifiers.FinalDamage *= .3f;
             modifiers.Knockback *= 0f;
             consumed |= ParryDefense;
+            if (hostileAttack)
+                consumed |= JunParryDefense;
+        }
+        else if (hostileAttack && paired.GuardApplies)
+        {
+            modifiers.FinalDamage *= paired.GuardDamage;
+            modifiers.Knockback *= .35f;
+            consumed |= PairedGuardDefense;
         }
         else if (ShieldTicks > 0)
         {
@@ -389,7 +404,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         Action.Martial => Held is HongSword ? CanUseSwordMartial : MartialCooldownTicks == 0,
         Action.Special => SpecialCooldownTicks == 0,
         Action.Parry => parryCooldown == 0,
-        Action.FollowUp => Held?.Kind == MartialWeaponKind.YuFan && actionTicks == 0,
+        Action.FollowUp => Held is YuFan or TingSpear && actionTicks == 0,
         _ => false
     };
 
@@ -413,7 +428,7 @@ public sealed class MartialCombatPlayer : ModPlayer
             return Accept(action, aim);
         if (Player.whoAmI != Main.myPlayer)
             return false;
-        if (action == Action.FollowUp && !CanUseYuFollowUpAt(Player.MountedCenter + aim))
+        if (action == Action.FollowUp && Held is YuFan && !CanUseYuFollowUpAt(Player.MountedCenter + aim))
             return false;
 
         // Terraria's controls packet carries the selected slot. Send it before the action when the player has just switched.
@@ -510,6 +525,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         }
 
         MartialWeaponKind weapon = Held.Kind;
+        if (action != Action.Parry && Held is PairedWeapon paired)
+            return AcceptPaired(action, paired, direction);
         if (action != Action.Parry && weapon is (MartialWeaponKind.YuFan or MartialWeaponKind.YuUmbrella))
             return AcceptYu(action, direction, worldTarget, weapon);
 
@@ -561,11 +578,46 @@ public sealed class MartialCombatPlayer : ModPlayer
             case Action.Parry:
                 parryCooldown = 165;
                 ParryWindowTicks = 18;
+                bool jun = Held is JunSabre or JunGreatblade;
+                Player.GetModPlayer<PairedCombatPlayer>().ArmJunParry(jun ? attack.Tier : -1);
+                if (jun)
+                {
+                    if (!Player.mount.Active && Player.grapCount == 0)
+                        SetVelocity(new Vector2(7f * (direction.X < 0 ? -1f : 1f), Player.velocity.Y));
+                }
                 break;
         }
 
         SendState();
         return true;
+    }
+
+    private bool AcceptPaired(Action action, PairedWeapon weapon, Vector2 direction)
+    {
+        if (action == Action.FollowUp)
+        {
+            Player.GetModPlayer<PairedCombatPlayer>().ChangeStance(DustTempering.EffectiveTier(Player.HeldItem));
+            return true;
+        }
+
+        int duration = PairedTechnique.Start(Player, weapon, (PairedInput)action, direction, out int cooldown);
+        if (duration == 0)
+            return false;
+
+        actionTicks = duration;
+        recoveringSkill = action != Action.Primary;
+        if (action == Action.Martial)
+            martialCooldowns[(int)weapon.Kind] = cooldown;
+        if (action == Action.Special)
+            specialCooldowns[(int)weapon.Kind] = cooldown;
+        SendState();
+        return true;
+    }
+
+    internal void CancelPairedCharge()
+    {
+        actionTicks = Math.Min(actionTicks, 8);
+        SendState();
     }
 
     internal void OpenSwordFollowup(int slot)
@@ -727,8 +779,13 @@ public sealed class MartialCombatPlayer : ModPlayer
 
     private void ConsumeDefense(byte flags)
     {
-        if ((flags & ParryDefense) != 0)
+        if ((flags & ParryDefense) != 0 && ParryWindowTicks > 0)
+        {
             ParryWindowTicks = 0;
+            Player.GetModPlayer<PairedCombatPlayer>().FinishJunParry((flags & JunParryDefense) != 0);
+        }
+        if ((flags & PairedGuardDefense) != 0)
+            Player.GetModPlayer<PairedCombatPlayer>().ConsumeGuard();
         if ((flags & UmbrellaDefense) != 0)
             ShieldTicks = 0;
         if ((flags & DrumDefense) != 0)
@@ -926,6 +983,8 @@ public sealed class MartialCombatPlayer : ModPlayer
         packet.Send(Player.whoAmI);
     }
 
+    internal void SendPairedState() => SendState();
+
     private void SendState()
     {
         if (!HasRemoteClient())
@@ -948,6 +1007,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         packet.Write((ushort)DustQuickThrowTicks);
         packet.Write((ushort)swordFollowupTicks);
         packet.Write((sbyte)swordFollowupSlot);
+        Player.GetModPlayer<PairedCombatPlayer>().Write(packet);
         for (int i = 0; i < martialCooldowns.Length; i++)
         {
             packet.Write((ushort)martialCooldowns[i]);
@@ -974,6 +1034,7 @@ public sealed class MartialCombatPlayer : ModPlayer
         DustQuickThrowTicks = reader.ReadUInt16();
         swordFollowupTicks = reader.ReadUInt16();
         swordFollowupSlot = reader.ReadSByte();
+        Player.GetModPlayer<PairedCombatPlayer>().Read(reader);
         for (int i = 0; i < martialCooldowns.Length; i++)
         {
             martialCooldowns[i] = reader.ReadUInt16();
