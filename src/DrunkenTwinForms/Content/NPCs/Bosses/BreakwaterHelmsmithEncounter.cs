@@ -51,7 +51,7 @@ public sealed class BreakwaterHelmsmithEncounter : ModSystem
     internal static bool IsBeach(Point16 tile) =>
         BoundaryStoneSystem.ClassifyBiome(tile.X + 1, tile.Y + 2) == BoundaryStoneBiome.Ocean;
 
-    internal static void RequestChallenge(Player player, bool retry)
+    internal static void RequestChallenge(Player player, bool retry, bool trial = false)
     {
         if (!MartialCombatMath.Authority || (uint)player.whoAmI >= Main.maxPlayers
             || !ReferenceEquals(Main.player[player.whoAmI], player) || !MartialCombatMath.Available(player)
@@ -90,6 +90,8 @@ public sealed class BreakwaterHelmsmithEncounter : ModSystem
             return;
         }
         boss.Begin(source, deck, player);
+        if (trial)
+            WardenTrials.Begin(TrialWarden.BreakwaterHelmsmith, boss.NPC, player, boss.InArena, () => boss.Withdraw());
         foreach (var entry in Instance.failures)
         {
             if (entry.Value.Source == source)
@@ -146,7 +148,7 @@ public sealed class BreakwaterHelmsmithEncounter : ModSystem
 
     internal void Settle(BreakwaterHelmsmithBoss boss, bool won)
     {
-        if (won)
+        if (won && WardenTrials.For(boss.NPC) == null)
         {
             bool first = !FirstVictory;
             FirstVictory = true;

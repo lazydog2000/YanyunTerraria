@@ -332,7 +332,7 @@ public sealed partial class BreakwaterHelmsmithBoss : ModNPC
         return previous != facing;
     }
 
-    private bool InArena(Player player) => MartialCombatMath.Available(player)
+    internal bool InArena(Player player) => MartialCombatMath.Available(player)
         && Math.Abs(player.Center.X - Anchor.X) <= ArenaX && Math.Abs(player.Center.Y - Anchor.Y) <= ArenaY;
 
     private void Remember(Player player) => participants.Add(BreakwaterHelmsmithEncounter.Connection(player));
@@ -415,7 +415,7 @@ public sealed partial class BreakwaterHelmsmithBoss : ModNPC
             var token = BreakwaterHelmsmithEncounter.Connection(player);
             if (oncePerMove && !contacted.Add(token))
                 continue;
-            int scaled = Main.masterMode ? damage * 3 / 2 : Main.expertMode ? damage * 5 / 4 : damage;
+            int scaled = WardenTrials.ScaleDamage(NPC, Main.masterMode ? damage * 3 / 2 : Main.expertMode ? damage * 5 / 4 : damage);
             double dealt = player.Hurt(PlayerDeathReason.ByNPC(NPC.whoAmI), scaled,
                 player.Center.X < NPC.Center.X ? -1 : 1, out Player.HurtInfo hit,
                 quiet: true, cooldownCounter: ImmunityCooldownID.Bosses);
@@ -440,7 +440,7 @@ public sealed partial class BreakwaterHelmsmithBoss : ModNPC
         }
     }
 
-    private void Withdraw(bool terrainChanged = false)
+    internal void Withdraw(bool terrainChanged = false)
     {
         BossPostureSystem.Unregister(NPC, encounterId);
         NPC.active = false;

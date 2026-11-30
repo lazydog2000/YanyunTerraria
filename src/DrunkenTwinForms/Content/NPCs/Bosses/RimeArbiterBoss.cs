@@ -319,7 +319,7 @@ public sealed partial class RimeArbiterBoss : ModNPC
         return previous != facing;
     }
 
-    private bool InArena(Player player) => MartialCombatMath.Available(player)
+    internal bool InArena(Player player) => MartialCombatMath.Available(player)
         && Vector2.DistanceSquared(player.Center, Arena) <= ArenaRadius * ArenaRadius;
     private bool CanFight(Player player) => beat != Beat.Shift && InArena(player);
 
@@ -403,7 +403,7 @@ public sealed partial class RimeArbiterBoss : ModNPC
 
     private bool Hurt(Player player, Vector2 source, int damage)
     {
-        int scaled = Main.masterMode ? damage * 3 / 2 : Main.expertMode ? damage * 5 / 4 : damage;
+        int scaled = WardenTrials.ScaleDamage(NPC, Main.masterMode ? damage * 3 / 2 : Main.expertMode ? damage * 5 / 4 : damage);
         double dealt = player.Hurt(PlayerDeathReason.ByNPC(NPC.whoAmI), scaled, player.Center.X < source.X ? -1 : 1,
             out Player.HurtInfo hit, quiet: true, cooldownCounter: ImmunityCooldownID.Bosses);
         if (dealt > 0)
@@ -423,11 +423,11 @@ public sealed partial class RimeArbiterBoss : ModNPC
         if (!MartialCombatMath.Authority)
             return;
         BossPostureSystem.Unregister(NPC, postureId);
-        if (challengeSource.HasValue)
+        if (challengeSource.HasValue && WardenTrials.For(NPC) == null)
             ModContent.GetInstance<RimeArbiterEncounter>().RewardFirstVictory(NPC);
     }
 
-    private void Withdraw()
+    internal void Withdraw()
     {
         BossPostureSystem.Unregister(NPC, postureId);
         NPC.active = false;

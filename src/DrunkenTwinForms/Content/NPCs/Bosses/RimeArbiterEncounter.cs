@@ -43,7 +43,7 @@ public sealed class RimeArbiterEncounter : ModSystem
     public override void NetSend(BinaryWriter writer) => writer.Write(FirstVictory);
     public override void NetReceive(BinaryReader reader) => FirstVictory = reader.ReadBoolean();
 
-    internal static void RequestChallenge(Player player, bool retry)
+    internal static void RequestChallenge(Player player, bool retry, bool trial = false)
     {
         if (!MartialCombatMath.Authority || (uint)player.whoAmI >= Main.maxPlayers
             || !ReferenceEquals(Main.player[player.whoAmI], player) || !MartialCombatMath.Available(player)
@@ -79,6 +79,8 @@ public sealed class RimeArbiterEncounter : ModSystem
             return;
         }
         boss.SetChallengeSource(source, player);
+        if (trial)
+            WardenTrials.Begin(TrialWarden.RimeArbiter, boss.NPC, player, boss.InArena, boss.Withdraw);
         ModContent.GetInstance<RimeArbiterEncounter>().ClearRetries(source);
         if (Main.netMode == NetmodeID.Server)
             NetMessage.SendData(MessageID.SyncNPC, number: slot);

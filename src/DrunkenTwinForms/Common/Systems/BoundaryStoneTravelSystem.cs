@@ -44,7 +44,8 @@ internal enum BoundaryAction : byte
     RampartChallenge = 3, RampartRetry = 4,
     RimeChallenge = 5, RimeRetry = 6,
     ShaleveilChallenge = 7, ShaleveilRetry = 8,
-    BreakwaterChallenge = 9, BreakwaterRetry = 10
+    BreakwaterChallenge = 9, BreakwaterRetry = 10,
+    ShadowPuppetTrial = 11, RampartTrial = 12, RimeTrial = 13, ShaleveilTrial = 14, BreakwaterTrial = 15
 }
 
 public sealed class BoundaryStoneTravelSystem : ModSystem
@@ -372,6 +373,8 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
             ShadowPuppetEncounter.RequestChallenge(player, retry: action == BoundaryAction.Retry);
         else if (action is BoundaryAction.BreakwaterChallenge or BoundaryAction.BreakwaterRetry)
             BreakwaterHelmsmithEncounter.RequestChallenge(player, retry: action == BoundaryAction.BreakwaterRetry);
+        else if (action is >= BoundaryAction.ShadowPuppetTrial and <= BoundaryAction.BreakwaterTrial)
+            WardenTrials.Request(player, (TrialWarden)(action - BoundaryAction.ShadowPuppetTrial));
     }
 
     private static void SendActivation(Point16 tile)

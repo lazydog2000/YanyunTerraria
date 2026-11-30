@@ -44,7 +44,7 @@ public sealed class ShaleveilWardenEncounter : ModSystem
     public override void NetSend(BinaryWriter writer) => writer.Write(FirstVictory);
     public override void NetReceive(BinaryReader reader) => FirstVictory = reader.ReadBoolean();
 
-    internal static void RequestChallenge(Player player, bool retry)
+    internal static void RequestChallenge(Player player, bool retry, bool trial = false)
     {
         if (!MartialCombatMath.Authority || (uint)player.whoAmI >= Main.maxPlayers
             || !ReferenceEquals(Main.player[player.whoAmI], player) || !MartialCombatMath.Available(player)
@@ -98,6 +98,8 @@ public sealed class ShaleveilWardenEncounter : ModSystem
         }
 
         boss.SetChallengeSource(stone, player);
+        if (trial)
+            WardenTrials.Begin(TrialWarden.ShaleveilWarden, boss.NPC, player, boss.InArena, boss.Withdraw);
         foreach (var entry in encounter.retries)
         {
             if (entry.Value.Source == stone)

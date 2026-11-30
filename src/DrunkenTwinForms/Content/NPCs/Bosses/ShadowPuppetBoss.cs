@@ -306,7 +306,7 @@ public sealed partial class ShadowPuppetBoss : ModNPC, IWindSenseRevealTarget
         NPC.netUpdate = true;
     }
 
-    private bool Participates(Player player) => MartialCombatMath.Available(player)
+    internal bool Participates(Player player) => MartialCombatMath.Available(player)
         && (!arenaInitialized || Vector2.DistanceSquared(player.Center, Arena) <= ArenaRadius * ArenaRadius);
 
     bool IWindSenseRevealTarget.CanRevealWithWindSense(Player caster) => shape == Shape.Echoes
@@ -396,7 +396,7 @@ public sealed partial class ShadowPuppetBoss : ModNPC, IWindSenseRevealTarget
     {
         if (!MartialCombatMath.Authority || !Participates(player))
             return;
-        int scaled = Main.masterMode ? damage * 3 / 2 : Main.expertMode ? damage * 5 / 4 : damage;
+        int scaled = WardenTrials.ScaleDamage(NPC, Main.masterMode ? damage * 3 / 2 : Main.expertMode ? damage * 5 / 4 : damage);
         double dealt = player.Hurt(PlayerDeathReason.ByNPC(NPC.whoAmI), scaled,
             player.Center.X < source.X ? -1 : 1, out Player.HurtInfo hit, quiet: true,
             cooldownCounter: ImmunityCooldownID.Bosses);
@@ -494,10 +494,11 @@ public sealed partial class ShadowPuppetBoss : ModNPC, IWindSenseRevealTarget
             return;
         ClearShuttles();
         BossPostureSystem.Unregister(NPC, encounterId);
-        ModContent.GetInstance<ShadowPuppetEncounter>().RewardFirstVictory(NPC, Participates);
+        if (WardenTrials.For(NPC) == null)
+            ModContent.GetInstance<ShadowPuppetEncounter>().RewardFirstVictory(NPC, Participates);
     }
 
-    private void Withdraw()
+    internal void Withdraw()
     {
         ClearShuttles();
         BossPostureSystem.Unregister(NPC, encounterId);

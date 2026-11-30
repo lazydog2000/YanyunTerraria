@@ -1,0 +1,40 @@
+StoneHint: 右键查看浴血试剑
+Title: 浴血试剑
+Conditions: 镇守生命 +25%，招式伤害 +20%。仅授予荣誉。
+Locked: 在当前世界首胜该镇守后解锁浴血试剑。
+BossActive: 请先结束当前首领战。
+Started: "{0}的浴血试剑开始。限时荣誉要求 {1} 秒内通关。"
+Failed: 浴血试剑已结束。可在合适的点亮界碑开启新的一场。
+Result: "{0} · {1} · {2} · 受击 {3} 次"
+Record: "{0} · 最快 {1} · 最少受击 {2} 次"
+LastRecord: 上次 {0} · 受击 {1} 次 · 限时 {2} 秒
+NoRecord: 暂无通关 · 限时 {0} 秒
+StartButton: 开始试剑
+LockedButton: 首胜解锁
+BusyButton: 镇守在场
+WearButton: 展示荣誉
+HideButton: 隐藏荣誉
+
+Boss: {
+	ShadowPuppet: 皮影·幕落
+	RampartWarden: 断垣守·砾钺
+	RimeArbiter: 霜衡使·岑白
+	ShaleveilWarden: 碎砾巡使
+	BreakwaterHelmsmith: 断潮舵匠
+}
+
+Grade: {
+	Clear: 通关
+	Timed: 限时
+	NoHit: 无伤
+	Both: 限时及无伤
+	Perfect: 完胜
+}
+
+Honor: {
+	ShadowPuppet: 照影丝灯 · {0}
+	RampartWarden: 断垣铁印 · {0}
+	RimeArbiter: 霜衡雪契 · {0}
+	ShaleveilWarden: 金砾日轮 · {0}
+	BreakwaterHelmsmith: 断潮舵星 · {0}
+}
