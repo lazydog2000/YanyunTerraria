@@ -87,6 +87,14 @@ PHOB-42 原独立验证包的默认按键记录保持不变。本集成候选将
 - `Build-Mod.ps1 -Verify` 双模组均为 0 错误、0 警告，六组基础专服检查、对招、共享入口、燕朝梁与精元探针均通过。共享入口验证实际 40 → 44 真气扣减、凝神后卸势回复 25、武学多段普攻一次回复 4、药匣一次回复 8，并检查冷却重试、重进和角色范围。
 - 同包通过听风、药匣、皮影与界碑专项。界碑覆盖旧世界、两次重载和两组新世界生成。听风核对玉哨两条配方、最近有效未点亮界碑、原版危险感和狩猎标记、8 秒标记与过期。皮影验证成功处决回复 35，复用原有首胜、存档重载和一次处决边界。
 - 原版联机伤害消息只有受击目标和伤害结果，服务端缺少物品或弹体身份与单次攻击身份。原版武器及原版主动治疗回精元的可验证覆盖为单人。客户端覆盖为专服进程内探针，真实客户端 HUD、药水自然到期、双端收包和同账号重进仍待实机验证。
+## PHOB-54 荒垒与雪原镇守 1× 分镜
+
+由 PHOB-31 固定的 `09133a2d89969606fb74999e1635a11c6b417619` 开始。远端 main 和本地 `origin/main` 同为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，均在起始提交的历史内。 [源图、锚点与交接](../art/bosses/warden-storyboards.md)
+
+- 用 PowerShell 7 执行 `./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-54/verify`。本次模组版本为 `0.10.6`，实际运行 Terraria `1.4.4.9` 和 tModLoader `2026.09.3.1 stable`。验证包 SHA-256 为 `b0e219b36fc0b3371ec196b068910a11f75b18a178497b464e3b065bbfa66ec3`，构建源码清单 SHA-256 为 `09ccc090228a6a4999a51ce3fef74a5100cb15520b2b4d78baae825cffc07872`。交付提交和本次报告的对应关系见 PHOB-54 验收附件。
+- 主模组和 YanyunVerification 都是 0 错误、0 警告。ModValidation 隔离专服的 `DUST`、`HEAVY_LANDING`、`PAIRED_SCHOOLS`、`SIX_SCHOOLS`、`TEST_ITEMS`、`ZUN`、`JINGYUAN`、`POSTURE`、`SHARED_ENTRY`、`SWALLOW_STEP` 十项标记均为 `ALL PASSED`。原有回归覆盖编译、资源入包和既有玩法，当前验收的两场镇守是静态分镜。
+- 两份 ORA 的 166／190 层重合成后与四张透明 PNG 逐像素一致，包内对应的四个 `rawimg` 与 PNG 的 RGBA 像素逐字节一致。52 张角色关键格和 22 张特效格通过尺寸、2 像素最小边距、硬边 Alpha 与实体锚点镜像检查。查看了各招式在地牢、荒原和雪地的 1× 对照与灰度对照。
+- PHOB-45／46 接入后取样客户端的两侧朝向、帧间节奏、阶段切换、光照与地形遮挡、实判定覆盖、双端时序，以及红、金、寒蚀取消或结束后的画面清理。
 
 ## PHOB-33 听风辨位
 

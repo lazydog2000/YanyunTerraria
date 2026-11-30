@@ -58,6 +58,7 @@ v0.11 开发源码加入燕行坠。装备后可继续双按向下键使用千�
 - [旧版指南与项目归档](archive/README.md)
 - [武学研究资料索引](docs/research/README.md)
 - [历次构建与验证记录](docs/verification.md)
+- [原创镇守原稿与实现交接](art/bosses/warden-storyboards.md)
 
 ## 后续开发
 
