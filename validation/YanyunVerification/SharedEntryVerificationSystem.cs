@@ -25,6 +25,7 @@ public sealed class SharedEntryVerificationSystem : ModSystem
         using var arena = new CombatArena();
         VerifyTravelAndRest(arena);
         VerifyPosture(arena);
+        VerifyParryCooldownReduction(arena);
         VerifyWindAndRecovery(arena);
         VerifyMedicineBox(arena);
         Mod.Logger.Info("SHARED_ENTRY_CHECK ALL PASSED");
@@ -132,6 +133,38 @@ public sealed class SharedEntryVerificationSystem : ModSystem
             boss.active = false;
         }
         Mod.Logger.Info("SHARED_ENTRY_CHECK PASS actual V trigger, red hit mark, Qi break, stale or ineligible intent, gold and ordinary guard");
+    }
+
+    private void VerifyParryCooldownReduction(CombatArena arena)
+    {
+        Player actor = arena.Player;
+
+        arena.Reset();
+        CombatArena.Equip<KilnKnuckles>(actor);
+        arena.Aim(Vector2.UnitX);
+        arena.Press("Parry");
+        Require(arena.Combat.ParryCooldownTicks == 165 && arena.Combat.ParryWindowTicks == 18,
+            "existing shared V keeps its 165-tick cooldown and 18-tick guard");
+
+        arena.Reset();
+        CombatArena.Equip<KilnKnuckles>(actor);
+        actor.GetModPlayer<SwallowStepPlayer>().ResetEffects();
+        ModContent.GetInstance<CloudstepCharm>().UpdateAccessory(actor, hideVisual: false);
+        arena.Aim(Vector2.UnitX);
+        arena.Press("Parry");
+        Require(arena.Combat.ParryCooldownTicks == 165 && arena.Combat.ParryWindowTicks == 18,
+            "lower-tier accessory leaves the shared V cooldown unchanged");
+
+        arena.Reset();
+        CombatArena.Equip<KilnKnuckles>(actor);
+        actor.GetModPlayer<SwallowStepPlayer>().ResetEffects();
+        ModContent.GetInstance<MoondragonCharm>().UpdateAccessory(actor, hideVisual: false);
+        arena.Aim(Vector2.UnitX);
+        arena.Press("Parry");
+        Require(arena.Combat.ParryCooldownTicks == 150 && arena.Combat.ParryWindowTicks == 18,
+            "Moon tier routes its 15-tick reduction through shared V and preserves the guard");
+
+        Mod.Logger.Info("SHARED_ENTRY_CHECK PASS V cooldown 165 without Moon tier, 150 with Moon tier, unchanged 18-tick guard");
     }
 
     private void VerifyWindAndRecovery(CombatArena arena)

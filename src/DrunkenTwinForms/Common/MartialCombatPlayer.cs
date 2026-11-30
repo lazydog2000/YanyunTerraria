@@ -589,7 +589,8 @@ public sealed class MartialCombatPlayer : ModPlayer
                     ZunEmpowerTicks = 0;
                 break;
             case Action.Parry:
-                parryCooldown = 165;
+                int parryCooldownReduction = Player.GetModPlayer<SwallowStepPlayer>().ParryCooldownReductionTicks;
+                parryCooldown = Math.Max(0, 165 - parryCooldownReduction);
                 ParryWindowTicks = 18;
                 bool jun = Held is JunSabre or JunGreatblade;
                 Player.GetModPlayer<PairedCombatPlayer>().ArmJunParry(jun ? attack.Tier : -1);
