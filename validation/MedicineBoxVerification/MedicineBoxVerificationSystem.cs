@@ -4,7 +4,9 @@ using System.Linq;
 using System.Reflection;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Common.Combat;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
+using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
 using DrunkenTwinForms.Content.Tiles;
@@ -54,6 +56,8 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
             CraftDewInWorld(actor, TileID.Lead, ItemID.LeadAnvil, ItemID.Bone, clayItem.Clone(), 162);
             Mod.Logger.Info("MEDICINE_BOX_CHECK PASS native workbench and both anvil recipes; missing materials, station and dead actor rejected");
 
+            var (danxia, biluo, golden) = CraftUpgrades(actor, dewItem);
+            Mod.Logger.Info("MEDICINE_BOX_CHECK PASS both hardmode anvils and all four same-pillar Ancient Manipulator recipes");
             actor.inventory[0] = clayItem;
             actor.inventory[1] = dewItem;
             var clay = (MedicineBox)clayItem.ModItem;
@@ -64,6 +68,10 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
             var source = PlaceStone(actor);
             VerifyRest(actor, source, clay, dew);
             Mod.Logger.Info("MEDICINE_BOX_CHECK PASS dedicated vanilla and registered boss gates, post-fight recovery, repeat rest, exact-item native sync and local rest");
+            VerifyUpgrades(actor, source, danxia, biluo, golden);
+            Mod.Logger.Info("MEDICINE_BOX_CHECK PASS higher-tier healing, dispels, guard stacking, Jingyuan, rejection gates and reconnect readback");
+            VerifyOwningClient(actor);
+            Mod.Logger.Info("MEDICINE_BOX_CHECK PASS in-process owner input, local effects and remote-player isolation");
             Mod.Logger.Info("MEDICINE_BOX_CHECK ALL PASSED");
         }
         finally
@@ -99,22 +107,7 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
     private static Item CraftDewInWorld(Player actor, int ore, int anvilItem, int material, Item clay, int x)
     {
         WorldGen.SavedOreTiers.Iron = ore;
-        Item anvil = new(anvilItem);
-        const int y = 80;
-        for (int dx = -1; dx <= 2; dx++)
-        {
-            for (int dy = -2; dy <= 1; dy++)
-                Main.tile[x + dx, y + dy].ClearEverything();
-            Tile ground = Main.tile[x + dx, y + 1];
-            ground.HasTile = true;
-            ground.TileType = TileID.Stone;
-        }
-        Require(anvil.createTile == TileID.Anvils && WorldGen.PlaceTile(x, y, anvil.createTile, style: anvil.placeStyle),
-            "engine places the correct metal anvil");
-        actor.Center = new Vector2(x * 16, y * 16);
-        actor.AdjTiles();
-        Require(actor.adjTile[TileID.Anvils], "engine recognizes anvil adjacency");
-
+        PlaceStation(actor, anvilItem, TileID.Anvils, x);
         var recipe = Main.recipe.Take(Recipe.numRecipes).Single(r => r.HasResult<DewMedicineBox>() && r.HasIngredient(material));
         actor.inventory[0] = clay;
         actor.inventory[1] = new Item(ItemID.LifeCrystal);
@@ -127,6 +120,77 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
         Require(!Available(recipe), "upgrade requires an anvil");
         actor.adjTile[TileID.Anvils] = true;
         return Craft(actor, recipe, 4, 4);
+    }
+
+    private static void PlaceStation(Player actor, int stationItem, int tileType, int x)
+    {
+        Item station = new(stationItem);
+        const int y = 80;
+        var data = TileObjectData.GetTileData(tileType, station.placeStyle);
+        int floor = y + data.Height - data.Origin.Y;
+        for (int dx = -2; dx <= 3; dx++)
+        {
+            for (int row = y - 4; row <= floor; row++)
+                Main.tile[x + dx, row].ClearEverything();
+            Tile ground = Main.tile[x + dx, floor];
+            ground.HasTile = true;
+            ground.TileType = TileID.Stone;
+        }
+        Require(station.createTile == tileType
+            && TileObject.CanPlace(x, y, tileType, station.placeStyle, 1, out var placement)
+            && TileObject.Place(placement),
+            $"engine places crafting station {stationItem}");
+        actor.Center = new Vector2(x * 16, y * 16);
+        actor.AdjTiles();
+        Require(actor.adjTile[tileType], $"engine recognizes adjacency for {stationItem}");
+    }
+
+    private static (Item Danxia, Item Biluo, Item Golden) CraftUpgrades(Player actor, Item dew)
+    {
+        var recipes = Main.recipe.Take(Recipe.numRecipes).ToArray();
+        var danxiaRecipe = recipes.Single(r => r.HasResult<DanxiaMedicineBox>());
+        var biluoRecipe = recipes.Single(r => r.HasResult<BiluoMedicineBox>());
+        Item danxia = null;
+        Item biluo = null;
+        int x = 108;
+        foreach (int anvil in new[] { ItemID.MythrilAnvil, ItemID.OrichalcumAnvil })
+        {
+            PlaceStation(actor, anvil, TileID.MythrilAnvil, x);
+            x += 16;
+            actor.inventory[0] = dew.Clone();
+            actor.inventory[1] = new Item(ItemID.SoulofLight, 5);
+            actor.inventory[2] = new Item(ItemID.SoulofNight, 5);
+            actor.inventory[3] = new Item(ItemID.GreaterHealingPotion, 3);
+            actor.adjTile[TileID.MythrilAnvil] = false;
+            Require(!Available(danxiaRecipe), "ordinary anvil cannot craft Danxia");
+            actor.adjTile[TileID.MythrilAnvil] = true;
+            danxia = Craft(actor, danxiaRecipe, 4, 5);
+            actor.inventory[0] = danxia.Clone();
+            actor.inventory[1] = new Item(ItemID.LifeFruit);
+            actor.inventory[2] = new Item(ItemID.Ectoplasm, 8);
+            actor.inventory[3] = new Item(ItemID.JungleSpores, 6);
+            biluo = Craft(actor, biluoRecipe, 4, 6);
+        }
+
+        PlaceStation(actor, ItemID.LunarCraftingStation, TileID.LunarCraftingStation, 92);
+        int[] fragments = { ItemID.FragmentSolar, ItemID.FragmentVortex, ItemID.FragmentNebula, ItemID.FragmentStardust };
+        Item golden = null;
+        foreach (int fragment in fragments)
+        {
+            var recipe = recipes.Single(r => r.HasResult<GoldenMedicineBox>() && r.HasIngredient(fragment));
+            actor.inventory[0] = biluo.Clone();
+            actor.inventory[1] = new Item(ItemID.LunarBar, 6);
+            actor.inventory[2] = new Item(fragment, 7);
+            actor.inventory[3] = new Item(fragment == ItemID.FragmentSolar ? ItemID.FragmentVortex : ItemID.FragmentSolar);
+            Require(!Available(recipe), "different pillars do not combine toward one recipe");
+            actor.inventory[2].stack++;
+            actor.inventory[3].TurnToAir();
+            actor.adjTile[TileID.LunarCraftingStation] = false;
+            Require(!Available(recipe), "golden box requires the Ancient Manipulator");
+            actor.adjTile[TileID.LunarCraftingStation] = true;
+            golden = Craft(actor, recipe, 3, 7);
+        }
+        return (danxia, biluo, golden);
     }
 
     private static bool Available(Recipe recipe)
@@ -206,6 +270,148 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
             Metadata = FileMetadata.FromCurrentSettings(FileType.Player),
             Player = player
         } });
+    }
+
+    private static void VerifyUpgrades(Player actor, BoundaryStoneReference source, Item danxiaItem, Item biluoItem, Item goldenItem)
+    {
+        var danxia = (MedicineBox)danxiaItem.ModItem;
+        var biluo = (MedicineBox)biluoItem.ModItem;
+        var golden = (MedicineBox)goldenItem.ModItem;
+        var state = actor.GetModPlayer<MedicineBoxPlayer>();
+        var jingyuan = actor.GetModPlayer<JingyuanPlayer>();
+        actor.inventory[2] = danxiaItem;
+        actor.inventory[3] = biluoItem;
+        actor.inventory[4] = goldenItem;
+        actor.inventory[12] = goldenItem.Clone();
+        FinishCooldown(state);
+
+        actor.statLife = actor.statLifeMax2;
+        actor.AddBuff(BuffID.Bleeding, 300);
+        actor.AddBuff(BuffID.OnFire, 300);
+        actor.AddBuff(BuffID.Poisoned, 300);
+        Press(actor, 2);
+        Require(danxia.Charges == 5 && state.CooldownTicks == 0 && actor.HasBuff(BuffID.Bleeding),
+            "full health does not consume a dose or trigger a dispel");
+        actor.statLife = 100;
+        Require(golden.UseItem(actor) == false && ((MedicineBox)actor.inventory[12].ModItem).UseItem(actor) == false,
+            "unselected and backpack-only boxes cannot heal");
+
+        var boss = new NPC { whoAmI = 0, active = true, boss = true, type = NPCID.EyeofCthulhu, life = 1000 };
+        Main.npc[0] = boss;
+        Press(actor, 2);
+        Require(actor.statLife == 210 && danxia.Charges == 4 && !actor.HasBuff(BuffID.Bleeding)
+            && !actor.HasBuff(BuffID.OnFire) && actor.HasBuff(BuffID.Poisoned), "Danxia heals and dispels only the specified ailments during a boss");
+        Require(BoundaryStoneTravelSystem.TryRest(actor, source) == BoundaryStoneResult.BossActive && danxia.Charges == 4,
+            "the boss blocks rest while a dose can still be used in combat");
+        Press(actor, 3);
+        Require(biluo.Charges == 6 && actor.statLife == 210 && !actor.HasBuff<BiluoGuardBuff>(), "shared cooldown blocks the next tier");
+        FinishCooldown(state);
+        Press(actor, 3);
+        int guard = ModContent.BuffType<BiluoGuardBuff>();
+        int guardIndex = actor.FindBuffIndex(guard);
+        Require(actor.statLife == 360 && biluo.Charges == 5 && guardIndex >= 0 && actor.buffTime[guardIndex] == 180,
+            "Biluo heals and grants exactly 180 ticks of guard");
+        Require(DamageAfterModifiers(actor, 1f) == 85 && DamageAfterModifiers(actor, 0.8f) == 68,
+            "Biluo applies 15 percent after a pre-existing damage reduction");
+        actor.ClearBuff(guard);
+        Require(DamageAfterModifiers(actor, 0.8f) == 80, "removing the guard restores the original mitigation");
+
+        FinishCooldown(state);
+        Require(jingyuan.TrySpend(60), "prepare Jingyuan recovery");
+        actor.statLife = 101;
+        Press(actor, 4);
+        Require(actor.statLife == 301 && golden.Charges == 6 && jingyuan.Current == 73,
+            "Golden Casket adds 25 Jingyuan to the existing effective-heal reward of 8");
+        Press(actor, 4);
+        Require(actor.statLife == 301 && golden.Charges == 6 && jingyuan.Current == 73, "repeat input cannot spend or restore again");
+        FinishCooldown(state);
+        actor.statLife = 399;
+        Press(actor, 4);
+        Require(actor.statLife == 400 && golden.Charges == 5 && jingyuan.Current == jingyuan.Capacity,
+            "partial healing and the Jingyuan bonus cap at their respective maxima");
+
+        actor.name = "Upgraded Boxes";
+        string path = Path.Combine(Environment.GetEnvironmentVariable("PHOB28_PLAYERS")!, "Upgrades.plr");
+        SavePlayerFile(path, actor);
+        Player restored = Player.LoadPlayer(path, false).Player;
+        Require(restored.inventory[2].ModItem is DanxiaMedicineBox red && red.Charges == 4
+            && restored.inventory[3].ModItem is BiluoMedicineBox jade && jade.Charges == 5
+            && restored.inventory[4].ModItem is GoldenMedicineBox gold && gold.Charges == 5
+            && restored.inventory[12].ModItem is GoldenMedicineBox spare && spare.Charges == 7
+            && restored.GetModPlayer<MedicineBoxPlayer>().CooldownTicks == state.CooldownTicks
+            && restored.GetModPlayer<JingyuanPlayer>().Current == jingyuan.Current, "character file preserves all doses, Jingyuan and cooldown");
+
+        boss.active = false;
+        int cooldown = state.CooldownTicks;
+        for (int rest = 0; rest < 2; rest++)
+            Require(BoundaryStoneTravelSystem.TryRest(actor, source) == BoundaryStoneResult.Rested && golden.Charges == 7
+                && danxia.Charges == 4 && biluo.Charges == 5 && state.CooldownTicks == cooldown,
+                "repeated rest fills only the held Golden Casket and leaves the cooldown and the other boxes alone");
+        Require(golden.UseItem(actor) == false, "full life after rest does not spend a dose");
+        VerifyServerReward(actor, jingyuan);
+    }
+
+    private static void VerifyServerReward(Player actor, JingyuanPlayer jingyuan)
+    {
+        const BindingFlags method = BindingFlags.NonPublic | BindingFlags.Static;
+        var bonus = typeof(GoldenMedicineBox).GetMethod("RewardConfirmedDose", method)!;
+        object[] transaction = { actor, 101, false };
+        Main.netMode = NetmodeID.MultiplayerClient;
+        Require((int)bonus.Invoke(null, transaction)! == 0 && !(bool)transaction[2], "an owning client cannot award Jingyuan");
+        Main.netMode = NetmodeID.Server;
+        Require((int)bonus.Invoke(null, transaction)! == 0 && !(bool)transaction[2], "uninitialized server profile cannot award Jingyuan");
+        typeof(JingyuanPlayer).GetMethod("AcceptProfile", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(jingyuan, new object[] { 0, 40 });
+        object[] ineffective = { actor, actor.statLife, false };
+        Require((int)bonus.Invoke(null, ineffective)! == 0 && !(bool)ineffective[2], "no effective server heal yields no bonus");
+        Require((int)bonus.Invoke(null, transaction)! == 25 && (bool)transaction[2] && jingyuan.Current == 65
+            && (int)bonus.Invoke(null, transaction)! == 0, "initialized authority credits each effective dose once");
+        jingyuan.PlayerDisconnect();
+        Main.netMode = NetmodeID.SinglePlayer;
+    }
+
+    private static void VerifyOwningClient(Player actor)
+    {
+        var state = actor.GetModPlayer<MedicineBoxPlayer>();
+        var danxia = (MedicineBox)actor.inventory[2].ModItem;
+        var biluo = (MedicineBox)actor.inventory[3].ModItem;
+        Main.netMode = NetmodeID.MultiplayerClient;
+        actor.statLife = 100;
+        actor.AddBuff(BuffID.Bleeding, 60, quiet: true);
+        actor.AddBuff(BuffID.OnFire, 60, quiet: true);
+        FinishCooldown(state);
+        Press(actor, 2);
+        Require(actor.statLife == 210 && danxia.Charges == 3 && !actor.HasBuff(BuffID.Bleeding) && !actor.HasBuff(BuffID.OnFire),
+            "native owner input applies Danxia's treatment in multiplayer client mode");
+        FinishCooldown(state);
+        Press(actor, 3);
+        Require(actor.statLife == 360 && biluo.Charges == 4 && actor.HasBuff<BiluoGuardBuff>() && DamageAfterModifiers(actor, 1f) == 85,
+            "owning client applies the guard to its incoming damage");
+        FinishCooldown(state);
+        Main.myPlayer = 1;
+        Require(biluo.UseItem(actor) == null && actor.statLife == 360 && biluo.Charges == 4,
+            "a remote client cannot run another owner's dose");
+        Main.myPlayer = actor.whoAmI;
+        Main.netMode = NetmodeID.SinglePlayer;
+    }
+
+    private static int DamageAfterModifiers(Player player, float existingMultiplier)
+    {
+        var modifiers = new Player.HurtModifiers
+        {
+            DamageSource = PlayerDeathReason.ByOther(0),
+            FinalDamage = StatModifier.Default * existingMultiplier,
+            Knockback = StatModifier.Default
+        };
+        PlayerLoader.ModifyHurt(player, ref modifiers);
+        return (int)MathF.Round(modifiers.FinalDamage.ApplyTo(100f));
+    }
+
+    private static void FinishCooldown(MedicineBoxPlayer state)
+    {
+        int ticks = state.CooldownTicks;
+        for (int tick = 0; tick < ticks; tick++)
+            state.PostUpdate();
     }
 
     private static void Press(Player actor, int slot)

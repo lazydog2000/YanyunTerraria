@@ -1,5 +1,23 @@
 # 验证记录
 
+## PHOB-37 江湖药匣五阶合成
+
+本轮从 PHOB-31 核准的 `3f387a20cf1095c08f458a4613f7a37381e8b7b5` 开发。远端 main 和 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`。已核对前置药匣提交 `69c18666e5100bc91cc19dfa94f1b73f2f0c3dcd` 与精元提交 `c2d15c2a88bb2f8b8b420ed6ffd982b00a55e4f6` 均为起始提交的祖先。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-37/review
+./validation/MedicineBoxVerification/Run-MedicineBoxVerification.ps1 -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-37/review-probe -VerifiedPackage .local/multica/PHOB-37/review/Mods/DrunkenTwinForms.tmod
+```
+
+- 实际引擎为 Terraria `1.4.4.9`、tModLoader `2026.09.3.1`。开发验证包 `DrunkenTwinForms` `0.10.6` 的 SHA-256 为 `4d0d08812dc3eb817504715c330747bc0d3bec69e075406e4b4faa2ca4a0a367`，源码清单 SHA-256 为 `e981f2bc4d431e9eb5148ba1a463c263dcda8b6cf7bf8089ca4f540c18260696`。测试世界为 `validation/fixtures/TestArena.wld` 的副本，SHA-256 为 `7977e4674a7a166e7ab50b4ac9edc44bfb5a47f9a3a540917115616efbb10a6b`。
+- 主模组、共用验证模组与药匣探针均为 0 错误、0 警告。五组基础专服回归、`POSTURE_CHECK`、`SHARED_ENTRY_CHECK`、`JINGYUAN_CHECK` 和 `SWALLOW_STEP_CHECK` 通过。专项 `MEDICINE_BOX_CHECK ALL PASSED` 覆盖五阶原生配方和替代砧、满血与非手持、Boss 战用药与调息禁用、重复输入、共享药匣冷却、碧落 180 tick 与减伤乘算、乾坤精元上限及回执去重、角色文件读回和界碑只补给指定实例。
+- 专服内探针使用原版物品输入模拟所属客户端，检查丹霞驱散、碧落减伤和远端角色隔离。重连覆盖为角色文件读回、服务端精元初始化与断开清理。素材在深浅背景下按 1× 比例离屏检查。验收包内核对了三张 28×24 纹理和八份简中、英文资源。三份 OpenRaster 源图的合成图与游戏 PNG 一致。
+- Steam 登记中没有同哈希且适用于药匣的测试项。真实图形客户端与双端重连仍待验收。
+
+### 乾坤金匣多人接线
+
+正式共享路由当前尚未启用 PHOB-36 的精元档案和快照。PHOB-53 先按既有连接、世界会话与序号规则接线，在服务端核实选中栏、药匣实例、实际消耗、冷却以及真实生命增量后，调用现有的 `JingyuanPlayer.RewardHealing` 结算一次基础治疗回复。确认物品为乾坤金匣时用同一笔治疗的独立记账标志调用 `GoldenMedicineBox.RewardConfirmedDose(player, lifeBefore, ref bonusCredited)`，再由现有精元快照同步。此入口在本轮专服内单独验证。当前开发包的乾坤额外精元提示限定单人。
+
 ## PHOB-33 听风辨位
 
 从 PHOB-31 已审核的集成提交 `e3a2b28fafe0f4022f5a4808e563f14937439953` 开始。远端 main 与 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，起始提交包含本轮所需的界碑、真气原型和共享入口。

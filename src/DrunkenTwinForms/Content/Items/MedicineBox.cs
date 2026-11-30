@@ -50,11 +50,15 @@ public abstract class MedicineBox : ModItem
 
         Charges--;
         player.GetModPlayer<MedicineBoxPlayer>().StartCooldown();
+        int lifeBefore = player.statLife;
         player.Heal(Math.Min(HealAmount, player.statLifeMax2 - player.statLife));
+        OnDoseTaken(player, lifeBefore);
         EnsureInstanceId();
         MedicineBoxPlayer.SyncSlot(player, player.selectedItem);
         return true;
     }
+
+    protected virtual void OnDoseTaken(Player player, int lifeBefore) { }
 
     public override void UpdateInventory(Player player)
     {
