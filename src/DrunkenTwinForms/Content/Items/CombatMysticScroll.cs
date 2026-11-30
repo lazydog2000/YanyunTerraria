@@ -65,7 +65,7 @@ public sealed class WineFlameScroll : CombatMysticScroll
 {
     internal override CombatMystic Art => CombatMystic.WineFlame;
 
-    public override void AddRecipes() => ScrollRecipe(TileID.Bookcases).AddIngredient(ItemID.HellstoneBar, 4)
+    public override void AddRecipes() => ScrollRecipe(TileID.Bookcases).AddRecipeGroup(RampartForgedIronRecipes.FlameMetals, 4)
         .AddIngredient(ItemID.Fireblossom, 3).AddIngredient(ItemID.Ale, 2).Register();
 }
 

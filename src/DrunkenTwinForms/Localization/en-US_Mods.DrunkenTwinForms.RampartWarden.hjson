@@ -1,0 +1,15 @@
+Challenge: Challenge Warden
+Retry: Retry Warden
+Execute: Execute Warden
+ExecutionReady: The Warden is exhausted. Strike from close range.
+StageRequired: Reach the Dungeon stage before challenging the Rampart Warden.
+StoneRequired: Use a lit surface boundary stone outside the Dungeon or in a sandy wasteland.
+BossActive: Finish the current boss fight before starting another challenge.
+FirstChallenge: Challenge Shaleblade at this boundary stone.
+RematchReady: Free rematches are available at this boundary stone.
+ClearSpace: Clear a stretch of ground on either side of the boundary stone.
+Started: Shaleblade takes the field. Parry each red sweep with V, leave the charge lane, and clear the gold landing area.
+RetryRequired: Return to the same lit boundary stone after a failed challenge to use Retry Warden.
+RetryReady: Shaleblade withdrew. Return to this boundary stone and select Retry Warden.
+FirstVictory: Shaleblade fell. The first clear drops {0} and unlocks free rematches.
+FlameMetals: Hellstone Bar or Rampart-Forged Iron

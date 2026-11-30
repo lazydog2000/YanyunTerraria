@@ -1,0 +1,15 @@
+Challenge: 挑战断垣守
+Retry: 重试断垣守
+Execute: 处决断垣守
+ExecutionReady: 断垣守气竭，可在近身时处决。
+StageRequired: 推进到地牢档后才能挑战断垣守。
+StoneRequired: 请靠近地牢外或沙质荒原中已点亮的地表界碑。
+BossActive: 当前仍有首领在场，战斗结束后方可开战。
+FirstChallenge: 可在此界碑挑战断垣守·砾钺。
+RematchReady: 可在此界碑免费再战。
+ClearSpace: 请在界碑一侧清出一段平整地面。
+Started: 砾钺已入场。按 V 分别卸开三段红光，避开箭头走廊并离开金光落区。
+RetryRequired: 战败后请返回原先点亮的界碑，再选择「重试断垣守」。
+RetryReady: 砾钺已退场。返回开战的界碑可选择「重试断垣守」。
+FirstVictory: 砾钺已败。首胜掉落《{0}》，并解锁免费再战。
+FlameMetals: 狱石锭或垒铸玄铁
