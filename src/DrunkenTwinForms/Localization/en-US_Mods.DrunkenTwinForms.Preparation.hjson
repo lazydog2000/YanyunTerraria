@@ -1,0 +1,33 @@
+Title: Preparation
+Weapons: Weapons
+Stone: Boundary stone and guardian
+Rest: Rest
+Return: Quick return
+Challenge: Rematch
+Retry: Retry fight
+BossActive: A boss is active. Finish the fight before using boundary stone actions.
+AtStone: A lit boundary stone is within reach. Rest to restore life and mana, clear common debuffs and refill the held medicine box.
+AwayFromStone: Move beside a lit boundary stone to rest. The map offers free travel between lit stones.
+FirstChallenge: First challenge uses a Thread Seal at a forest stone.
+RematchReady: Curtainfall rematches are free at forest stones.
+SelectBox: Select a medicine box on your hotbar to display and refill it.
+Box: "{0} · {1}/{2} doses · cooldown {3}s"
+InnerWays: Inner ways
+Breakthrough: Breakthrough
+ReadWay: Read the book to learn this inner way.
+RankLimit: This inner way has reached the current world's rank limit.
+Choice: "{0} · {1} · choose a slot to equip or clear"
+Combat: Combat mystics
+MysticChoice:
+	'''
+	{0} · {1} · choose a slot beside a lit stone
+	[{2}] Cast · [{3}] Switch · [Shift+{3}] Replace
+	'''
+Exploration: Exploration techniques
+Wind: Wind Sense rank {0} · [{1}] Wind Sense · Hold [{2}] for the wheel · [{3}] Cast
+Rank: Rank {0}
+Slot: "{0} · {1}"
+Locked: Locked
+Unlearned: Unlearned
+Empty: Empty
+Syncing: Synchronizing inner ways.

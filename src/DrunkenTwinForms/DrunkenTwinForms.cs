@@ -23,16 +23,22 @@ public sealed class DrunkenTwinForms : Mod
         TestItemsKey = KeybindLoader.RegisterKeybind(this, "TestItems", "F6");
         Terraria.On_MessageBuffer.GetData += SharedEntryProtocol.WithPacketBounds;
         JingyuanProtocol.RoutingEnabled = true;
+        InnerWayProtocol.RoutingEnabled = CombatMysticProtocol.RoutingEnabled = true;
         WindSensePlayer.RequestToServer += WindSenseProtocol.SendRequest;
         WindSensePlayer.SnapshotToOwner += WindSenseProtocol.SendSnapshot;
+        ExplorationPlayer.RequestToServer += ExplorationProtocol.SendRequest;
+        ExplorationPlayer.SnapshotToOwner += ExplorationProtocol.SendSnapshot;
     }
 
     public override void Unload()
     {
         Terraria.On_MessageBuffer.GetData -= SharedEntryProtocol.WithPacketBounds;
         JingyuanProtocol.RoutingEnabled = false;
+        InnerWayProtocol.RoutingEnabled = CombatMysticProtocol.RoutingEnabled = false;
         WindSensePlayer.RequestToServer -= WindSenseProtocol.SendRequest;
         WindSensePlayer.SnapshotToOwner -= WindSenseProtocol.SendSnapshot;
+        ExplorationPlayer.RequestToServer -= ExplorationProtocol.SendRequest;
+        ExplorationPlayer.SnapshotToOwner -= ExplorationProtocol.SendSnapshot;
         MartialKey = null;
         SpecialKey = null;
         ParryKey = null;

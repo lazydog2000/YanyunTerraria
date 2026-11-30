@@ -20,7 +20,7 @@ namespace YanyunVerification;
 
 public sealed class CombatMysticVerificationSystem : ModSystem
 {
-    private const byte Profile = 130, Action = 131;
+    private const byte Profile = CombatMysticProtocol.Profile, Action = CombatMysticProtocol.Action;
     private const byte Learn = 0, Switch = 1, Equip = 3, Cast = 4;
     private const ushort TwoRanks = 0xAAA;
     private const BindingFlags InternalStatic = BindingFlags.NonPublic | BindingFlags.Static;
@@ -73,7 +73,7 @@ public sealed class CombatMysticVerificationSystem : ModSystem
         SetProfile(player, 0, CombatMystic.None);
         SetJingyuan(player, 100);
         PutScroll<ToadLeapScroll>(player, 3);
-        Send(player, new[] { Learn, (byte)0 });
+        Send(player, new[] { Learn, (byte)0, (byte)CombatMystic.ToadLeap });
         Require(player.HeldItem.stack == 3, "gated first use preserves the stack");
         arena.Tick(6);
         CombatArena.SetStage(1);
@@ -81,18 +81,18 @@ public sealed class CombatMysticVerificationSystem : ModSystem
         Require(player.HeldItem.stack == 2 && state.LearnedRank(CombatMystic.ToadLeap) == 1
             && state.Equipped(0) == CombatMystic.ToadLeap, "native item input learns and equips one scroll");
         arena.Tick(6);
-        Send(player, new[] { Learn, (byte)0 });
+        Send(player, new[] { Learn, (byte)0, (byte)CombatMystic.ToadLeap });
         Require(player.HeldItem.stack == 2, "refining early keeps the scroll");
         arena.Tick(6);
         CombatArena.SetStage(2);
-        Send(player, new[] { Learn, (byte)0 });
-        Send(player, new[] { Learn, (byte)0 });
+        Send(player, new[] { Learn, (byte)0, (byte)CombatMystic.ToadLeap });
+        Send(player, new[] { Learn, (byte)0, (byte)CombatMystic.ToadLeap });
         Require(state.EffectiveRank(CombatMystic.ToadLeap) == 2 && player.HeldItem.stack == 1,
             "one scroll for rank two, rapid repeat cannot consume another");
         arena.Tick(6);
         CombatArena.SetStage(3);
         PutScroll<WineFlameScroll>(player);
-        Send(player, new[] { Learn, (byte)0 });
+        Send(player, new[] { Learn, (byte)0, (byte)CombatMystic.WineFlame });
         arena.Tick(6);
         Send(player, new[] { Switch });
         Require(CombatMysticPlayer.SlotCount == 2 && state.SelectedSlot == 1 && state.Equipped(1) == CombatMystic.WineFlame,

@@ -1,0 +1,33 @@
+Title: 整备
+Weapons: 武学与锻造
+Stone: 界碑与镇守
+Rest: 调息
+Return: 快捷归途
+Challenge: 免费再战
+Retry: 战败重试
+BossActive: 首领存活期间无法使用界碑操作，请先结束战斗。
+AtStone: 已靠近点亮的界碑。调息可回满生命与魔力，清除常见负面状态，并补满手持药匣。
+AwayFromStone: 请靠近点亮的界碑调息。全屏地图可在点亮的界碑间免费传送。
+FirstChallenge: 首次挑战需在森林界碑旁使用提线符。
+RematchReady: 可在森林界碑旁免费再战皮影·幕落。
+SelectBox: 选中快捷栏中的药匣，即可查看并在调息时补满。
+Box: "{0} · {1}/{2} 次 · 冷却 {3} 秒"
+InnerWays: 心法
+Breakthrough: 突破
+ReadWay: 使用对应秘笈领悟这门心法。
+RankLimit: 已达到当前世界允许的重数。
+Choice: "{0} · {1} · 点击槽位装配或卸下"
+Combat: 战斗奇术
+MysticChoice:
+	'''
+	{0} · {1} · 靠近点亮的界碑后点击槽位
+	[{2}] 施展 · [{3}] 切槽 · [Shift+{3}] 更换
+	'''
+Exploration: 探索奇术
+Wind: 听风 {0} 重 · [{1}] 听风 · 长按 [{2}] 开轮盘 · [{3}] 施展
+Rank: "{0} 重"
+Slot: "{0} · {1}"
+Locked: 未开放
+Unlearned: 未领悟
+Empty: 空槽
+Syncing: 正在同步心法。

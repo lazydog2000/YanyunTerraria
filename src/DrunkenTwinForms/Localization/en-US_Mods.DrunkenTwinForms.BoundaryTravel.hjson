@@ -10,4 +10,5 @@ UnsafeArrival: There is no safe landing spot beside that boundary stone.
 SameStone: Choose a different boundary stone.
 Lit: This stone is lit. Open the fullscreen map to travel or rest.
 Travelled: You travelled to a boundary stone.
-Rested: You rested at the boundary stone.
+Rested: You rested. Quick Return now leads to this boundary stone.
+NoReturnStone: Rest at a lit boundary stone in this session before using Quick Return.

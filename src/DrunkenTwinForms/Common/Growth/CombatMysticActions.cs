@@ -54,6 +54,7 @@ public sealed partial class CombatMysticPlayer
         var rules = MysticRules.For(art);
         if (!Player.GetModPlayer<JingyuanPlayer>().TrySpend(rules.Cost))
             return MysticResult.NeedJingyuan;
+        Player.GetModPlayer<InnerWayPlayer>().RefundMysticCast(rules.Cost);
 
         int direction = aim.X == 0 ? (Player.direction < 0 ? -1 : 1) : Math.Sign(aim.X);
         int basePower = art switch

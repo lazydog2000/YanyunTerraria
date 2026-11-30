@@ -68,7 +68,36 @@ public sealed class ShadowPuppetEncounter : ModSystem
             return;
         }
 
-        Vector2 anchor = stone.Position.ToWorldCoordinates(24, 60);
+        Spawn(player, new(stone.Position, stone.ID));
+    }
+
+    internal static void RequestChallenge(Player player, bool retry)
+    {
+        if (!MartialCombatMath.Authority || !MartialCombatMath.Available(player) || player.CCed || player.noItems)
+            return;
+        if (BoundaryStoneTravelSystem.HasActiveBoss())
+        {
+            Tell(player, "BossActive");
+            return;
+        }
+        if (FindForestStone(player) is not { } stone)
+        {
+            Tell(player, "ForestStoneRequired");
+            return;
+        }
+        var source = new BoundaryStoneReference(stone.Position, stone.ID);
+        if (retry ? player.GetModPlayer<SharedEntryPlayer>().FailedChallenge != source
+            : !ModContent.GetInstance<ShadowPuppetEncounter>().FirstVictory)
+        {
+            Tell(player, retry ? "NoRetry" : "SealRequired");
+            return;
+        }
+        Spawn(player, source);
+    }
+
+    private static void Spawn(Player player, BoundaryStoneReference source)
+    {
+        Vector2 anchor = source.Tile.ToWorldCoordinates(24, 60);
         Vector2 spawn = anchor + new Vector2(player.Center.X < anchor.X ? 140 : -140, -74);
         if (!FindSpawn(ref spawn, anchor))
         {
@@ -78,10 +107,17 @@ public sealed class ShadowPuppetEncounter : ModSystem
 
         int slot = NPC.NewNPC(player.GetSource_ItemUse(player.HeldItem), (int)spawn.X, (int)spawn.Y,
             ModContent.NPCType<ShadowPuppetBoss>(), Target: player.whoAmI, ai0: anchor.X, ai1: anchor.Y);
-        if ((uint)slot >= Main.maxNPCs)
+        if ((uint)slot >= Main.maxNPCs || Main.npc[slot].ModNPC is not ShadowPuppetBoss boss)
         {
             Tell(player, "ClearSpace");
             return;
+        }
+        boss.SetChallengeSource(source, player.GetModPlayer<SharedEntryPlayer>());
+        foreach (Player participant in Main.ActivePlayers)
+        {
+            var session = participant.GetModPlayer<SharedEntryPlayer>();
+            if (session.FailedChallenge == source)
+                session.FailedChallenge = null;
         }
         if (Main.netMode == NetmodeID.Server)
             NetMessage.SendData(MessageID.SyncNPC, number: slot);
@@ -101,12 +137,8 @@ public sealed class ShadowPuppetEncounter : ModSystem
             Point16 top = stone.Position;
             if (Math.Abs(tile.X - top.X) > 16 || Math.Abs(tile.Y - top.Y) > 16)
                 continue;
-            bool reachable = false;
-            for (int x = top.X; x < top.X + BoundaryStoneTile.Width && !reachable; x++)
-            for (int y = top.Y; y < top.Y + BoundaryStoneTile.Height && !reachable; y++)
-                reachable = player.IsInTileInteractionRange(x, y, TileReachCheckSettings.Simple);
-
-            if (!reachable || !stone.IsTileValidForEntity(top.X, top.Y) || !IsForest(top.X + 1, top.Y + 2))
+            if (!BoundaryStoneTravelSystem.WithinReach(player, top)
+                || !stone.IsTileValidForEntity(top.X, top.Y) || !IsForest(top.X + 1, top.Y + 2))
                 continue;
             float candidate = Vector2.DistanceSquared(player.Center, top.ToWorldCoordinates(24, 40));
             if (candidate < distance)

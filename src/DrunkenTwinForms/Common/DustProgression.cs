@@ -66,7 +66,7 @@ internal static class DustProgression
     internal static string ListCost(MaterialCost[] costs) => string.Join(" + ", (IEnumerable<MaterialCost>)costs);
 
     // Recipes use disjoint ingredient groups. Check every group before changing any stack.
-    internal static bool Pay(Player player, MaterialCost[] cost)
+    internal static bool Pay(Player player, MaterialCost[] cost, bool sendGrowthReceipt = false)
     {
         foreach (MaterialCost ingredient in cost)
         {
@@ -92,11 +92,16 @@ internal static class DustProgression
                     continue;
 
                 int used = Math.Min(item.stack, remaining);
-                item.stack -= used;
                 remaining -= used;
-                if (item.stack == 0)
-                    item.TurnToAir();
-                SyncSlot(player, slot);
+                if (sendGrowthReceipt)
+                    Growth.GrowthItemReceipt.Consume(player, slot, used);
+                else
+                {
+                    item.stack -= used;
+                    if (item.stack == 0)
+                        item.TurnToAir();
+                    SyncSlot(player, slot);
+                }
             }
         }
 

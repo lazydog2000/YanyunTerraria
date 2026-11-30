@@ -13,7 +13,7 @@ internal enum MysticAction : byte { Learn, Switch, Cycle, Equip, Cast }
 /// <summary>Payloads for the shared world-scoped router. Enable together with Jingyuan.</summary>
 public sealed class CombatMysticProtocol : ModSystem
 {
-    internal const byte Profile = 130, Action = 131, Snapshot = 132;
+    internal const byte Profile = 133, Action = 134, Snapshot = 135;
     internal static bool RoutingEnabled { get; set; }
     internal static ModKeybind CastKey { get; private set; }
     internal static ModKeybind SwitchKey { get; private set; }
@@ -59,7 +59,11 @@ public sealed class CombatMysticProtocol : ModSystem
         switch (action)
         {
             case MysticAction.Learn:
+                if (player.inventory[slot].ModItem is not Content.Items.CombatMysticScroll scroll)
+                    return false;
+                player.GetModPlayer<SharedEntryPlayer>().TrackPendingItem(slot);
                 packet.Write((byte)slot);
+                packet.Write((byte)scroll.Art);
                 break;
             case MysticAction.Equip:
                 packet.Write((byte)slot);
@@ -106,9 +110,10 @@ public sealed class CombatMysticProtocol : ModSystem
         {
             case MysticAction.Switch or MysticAction.Cycle when SharedEntryProtocol.ExactLength(reader, 0):
                 break;
-            case MysticAction.Learn when SharedEntryProtocol.ExactLength(reader, 1):
+            case MysticAction.Learn when SharedEntryProtocol.ExactLength(reader, 2):
                 slot = reader.ReadByte();
-                if (slot >= 10)
+                art = (CombatMystic)reader.ReadByte();
+                if (slot >= 10 || !MysticRules.Known(art))
                     return null;
                 break;
             case MysticAction.Equip when SharedEntryProtocol.ExactLength(reader, 2):
@@ -125,7 +130,12 @@ public sealed class CombatMysticProtocol : ModSystem
             default:
                 return null;
         }
-        return player => player.GetModPlayer<CombatMysticPlayer>().ReceiveAction(action, slot, art, aim);
+        return player =>
+        {
+            if (action != MysticAction.Learn || player.inventory[slot].ModItem is Content.Items.CombatMysticScroll scroll
+                && scroll.Art == art)
+                player.GetModPlayer<CombatMysticPlayer>().ReceiveAction(action, slot, art, aim);
+        };
     }
 
     internal static Action ReadSnapshot(BinaryReader reader)

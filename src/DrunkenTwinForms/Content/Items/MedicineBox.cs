@@ -20,6 +20,7 @@ public abstract class MedicineBox : ModItem
     protected abstract int HealAmount { get; }
     protected abstract int Capacity { get; }
     public int Charges { get; private set; }
+    internal int MaxCharges => Capacity;
     internal Guid InstanceId { get; private set; }
 
     public override void SetDefaults()

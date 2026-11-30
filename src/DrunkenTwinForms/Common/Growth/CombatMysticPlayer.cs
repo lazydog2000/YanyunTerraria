@@ -176,11 +176,7 @@ public sealed partial class CombatMysticPlayer : ModPlayer
             return MysticResult.Busy;
 
         loadout = loadout.Learn(art);
-        if (item.stack == 1)
-            Player.inventory[slot] = new Item();
-        else
-            item.stack--;
-        DustProgression.SyncSlot(Player, slot);
+        GrowthItemReceipt.Consume(Player, slot);
         return rank == 0 ? MysticResult.Learned : MysticResult.Refined;
     }
 

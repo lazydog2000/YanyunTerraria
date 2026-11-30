@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DrunkenTwinForms.Content.NPCs.Bosses;
 using DrunkenTwinForms.Content.Tiles;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -33,8 +34,11 @@ public enum BoundaryStoneResult : byte
     SameStone,
     Lit,
     Travelled,
-    Rested
+    Rested,
+    NoReturnStone
 }
+
+internal enum BoundaryAction : byte { Return, Challenge, Retry }
 
 public sealed class BoundaryStoneTravelSystem : ModSystem
 {
@@ -138,7 +142,7 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
         return nearest;
     }
 
-    private static bool WithinReach(Player player, Point16 tile)
+    internal static bool WithinReach(Player player, Point16 tile)
     {
         for (int x = tile.X; x < tile.X + BoundaryStoneTile.Width; x++)
         for (int y = tile.Y; y < tile.Y + BoundaryStoneTile.Height; y++)
@@ -149,7 +153,7 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
         return false;
     }
 
-    private static bool ValidStone(BoundaryStoneReference reference) =>
+    internal static bool ValidStone(BoundaryStoneReference reference) =>
         BoundaryStoneEntity.TryGetAt(reference.Tile.X, reference.Tile.Y, out var stone)
         && stone.Position == reference.Tile && stone.ID == reference.Id && stone.IsLit
         && stone.IsTileValidForEntity(reference.Tile.X, reference.Tile.Y);
@@ -179,8 +183,48 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
     {
         if (RestOrTravelDenied(player, source) is { } rejected)
             return rejected;
+        player.GetModPlayer<SharedEntryPlayer>().LastRest = source;
+        ApplyRestVitals(player, player.statLifeMax2, player.statManaMax2);
+        if (Main.netMode == NetmodeID.Server)
+        {
+            NetMessage.SendData(MessageID.PlayerLifeMana, -1, player.whoAmI, number: player.whoAmI);
+            NetMessage.SendData(MessageID.PlayerMana, -1, player.whoAmI, number: player.whoAmI);
+            NetMessage.SendData(MessageID.PlayerBuffs, -1, player.whoAmI, number: player.whoAmI);
+            using var packet = SharedEntryProtocol.BeginOwnerResponse(SharedEntryProtocol.RestVitals, player);
+            if (packet != null)
+            {
+                packet.Write(player.statLife);
+                packet.Write(player.statMana);
+                packet.Send(player.whoAmI);
+            }
+        }
         RestCompleted?.Invoke(player);
         return BoundaryStoneResult.Rested;
+    }
+
+    private static readonly int[] RestDebuffs =
+    {
+        BuffID.Poisoned, BuffID.Venom, BuffID.OnFire, BuffID.OnFire3, BuffID.Frostburn, BuffID.Frostburn2,
+        BuffID.Bleeding, BuffID.Darkness, BuffID.Blackout, BuffID.Confused, BuffID.Slow, BuffID.Weak,
+        BuffID.BrokenArmor, BuffID.CursedInferno, BuffID.Ichor, BuffID.Chilled, BuffID.Burning
+    };
+
+    private static void ApplyRestVitals(Player player, int life, int mana)
+    {
+        if (!MartialCombatMath.Available(player))
+            return;
+        player.statLife = Math.Max(player.statLife, life);
+        player.statMana = Math.Max(player.statMana, mana);
+        foreach (int debuff in RestDebuffs)
+            player.ClearBuff(debuff);
+    }
+
+    internal static Action ReadRestVitals(BinaryReader reader)
+    {
+        if (!SharedEntryProtocol.ExactLength(reader, 8))
+            return null;
+        int life = reader.ReadInt32(), mana = reader.ReadInt32();
+        return life > 0 && mana >= 0 ? () => ApplyRestVitals(Main.LocalPlayer, life, mana) : null;
     }
 
     public static BoundaryStoneResult TryTravel(Player player, BoundaryStoneReference source, BoundaryStoneReference target)
@@ -191,6 +235,22 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
             return BoundaryStoneResult.InvalidStone;
         if (target == source)
             return BoundaryStoneResult.SameStone;
+        return Arrive(player, target);
+    }
+
+    internal static BoundaryStoneResult TryReturn(Player player)
+    {
+        if (Main.netMode == NetmodeID.MultiplayerClient || player is not { active: true, dead: false, ghost: false })
+            return BoundaryStoneResult.InvalidStone;
+        if (HasActiveBoss())
+            return BoundaryStoneResult.BossActive;
+        if (player.GetModPlayer<SharedEntryPlayer>().LastRest is not { } target || !ValidStone(target))
+            return BoundaryStoneResult.NoReturnStone;
+        return WithinReach(player, target.Tile) ? BoundaryStoneResult.SameStone : Arrive(player, target);
+    }
+
+    private static BoundaryStoneResult Arrive(Player player, BoundaryStoneReference target)
+    {
         if (!TryFindArrival(player, target.Tile, out Vector2 arrival))
             return BoundaryStoneResult.UnsafeArrival;
         if (Main.netMode == NetmodeID.Server && Netplay.Clients[player.whoAmI] is { IsActive: true })
@@ -255,10 +315,48 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
         using var packet = SharedEntryProtocol.BeginRequest(target.HasValue ? SharedEntryProtocol.Travel : SharedEntryProtocol.Rest);
         if (packet == null)
             return;
+        if (!target.HasValue)
+            NetMessage.SendData(MessageID.PlayerControls, number: player.whoAmI);
         source.Write(packet);
         if (target is { } destination)
             destination.Write(packet);
         packet.Send();
+    }
+
+    internal static void RequestAction(Player player, BoundaryAction action)
+    {
+        if (Main.netMode == NetmodeID.SinglePlayer)
+        {
+            ExecuteAction(player, action);
+            return;
+        }
+        using var packet = SharedEntryProtocol.BeginRequest(SharedEntryProtocol.BoundaryAction);
+        if (packet == null)
+            return;
+        packet.Write((byte)action);
+        packet.Send();
+    }
+
+    internal static Action<Player> ReadAction(BinaryReader reader)
+    {
+        if (!SharedEntryProtocol.ExactLength(reader, 1))
+            return null;
+        var action = (BoundaryAction)reader.ReadByte();
+        return Enum.IsDefined(action) ? player => ExecuteAction(player, action) : null;
+    }
+
+    private static void ExecuteAction(Player player, BoundaryAction action)
+    {
+        if (action == BoundaryAction.Return)
+        {
+            BoundaryStoneResult result = TryReturn(player);
+            if (Main.netMode == NetmodeID.Server)
+                SendResult(player, result);
+            else
+                Show(result);
+        }
+        else
+            ShadowPuppetEncounter.RequestChallenge(player, retry: action == BoundaryAction.Retry);
     }
 
     private static void SendActivation(Point16 tile)
@@ -289,7 +387,9 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
 
     internal static void SendResult(Player player, BoundaryStoneResult result)
     {
-        using var packet = SharedEntryProtocol.Create(SharedEntryProtocol.StoneResult);
+        using var packet = SharedEntryProtocol.BeginOwnerResponse(SharedEntryProtocol.StoneResult, player);
+        if (packet == null)
+            return;
         packet.Write((byte)result);
         packet.Send(player.whoAmI);
     }

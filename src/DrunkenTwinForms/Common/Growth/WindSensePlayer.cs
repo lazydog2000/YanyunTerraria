@@ -46,6 +46,7 @@ public sealed class WindSensePlayer : ModPlayer
     internal sbyte Bearing { get; private set; } = NoBearing;
     internal byte ActiveRank => Main.GameUpdateCount < pulseEnd && MartialCombatMath.Available(Player) ? pulseRank : (byte)0;
     internal int PulseAge => (int)(Main.GameUpdateCount - pulseStart);
+    internal byte AvailableRank => learnedSecondRank && SecondRankAvailable ? (byte)2 : (byte)1;
     internal static bool SecondRankAvailable => DustProgression.Stage >= 1;
 
     // The shared transport binds requests to the sender, checks the world and sequence, and queues them on the game thread.
@@ -245,7 +246,7 @@ public sealed class WindSensePlayer : ModPlayer
         ulong now = Main.GameUpdateCount;
         if (!MartialCombatMath.Authority || !CanAct || now < cooldownEnd)
             return false;
-        pulseRank = learnedSecondRank && SecondRankAvailable ? (byte)2 : (byte)1;
+        pulseRank = AvailableRank;
         PulseOrigin = Player.Center;
         pulseStart = now;
         pulseEnd = now + (uint)Duration(pulseRank);
