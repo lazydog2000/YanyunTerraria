@@ -71,7 +71,7 @@ public sealed class ShadowPuppetEncounter : ModSystem
         Spawn(player, new(stone.Position, stone.ID));
     }
 
-    internal static void RequestChallenge(Player player, bool retry)
+    internal static void RequestChallenge(Player player, bool retry, bool trial = false)
     {
         if (!MartialCombatMath.Authority || !MartialCombatMath.Available(player) || player.CCed || player.noItems)
             return;
@@ -92,10 +92,10 @@ public sealed class ShadowPuppetEncounter : ModSystem
             Tell(player, retry ? "NoRetry" : "SealRequired");
             return;
         }
-        Spawn(player, source);
+        Spawn(player, source, trial);
     }
 
-    private static void Spawn(Player player, BoundaryStoneReference source)
+    private static void Spawn(Player player, BoundaryStoneReference source, bool trial = false)
     {
         Vector2 anchor = source.Tile.ToWorldCoordinates(24, 60);
         Vector2 spawn = anchor + new Vector2(player.Center.X < anchor.X ? 140 : -140, -74);
@@ -113,6 +113,8 @@ public sealed class ShadowPuppetEncounter : ModSystem
             return;
         }
         boss.SetChallengeSource(source, player.GetModPlayer<SharedEntryPlayer>());
+        if (trial)
+            WardenTrials.Begin(TrialWarden.ShadowPuppet, boss.NPC, player, boss.Participates, boss.Withdraw);
         foreach (Player participant in Main.ActivePlayers)
         {
             var session = participant.GetModPlayer<SharedEntryPlayer>();

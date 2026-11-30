@@ -139,7 +139,7 @@ public sealed partial class RampartWardenBoss : ModNPC
         Remember(challenger);
     }
 
-    private bool Participates(Player player) => MartialCombatMath.Available(player)
+    internal bool Participates(Player player) => MartialCombatMath.Available(player)
         && Vector2.DistanceSquared(player.Center, Arena) <= ArenaRadius * ArenaRadius;
 
     private static object Connection(Player player) => player.GetModPlayer<SharedEntryPlayer>().ConnectionToken;
@@ -429,7 +429,7 @@ public sealed partial class RampartWardenBoss : ModNPC
 
     private bool Hurt(Player player, Vector2 source, int damage)
     {
-        int scaled = Main.masterMode ? damage * 3 / 2 : Main.expertMode ? damage * 5 / 4 : damage;
+        int scaled = WardenTrials.ScaleDamage(NPC, Main.masterMode ? damage * 3 / 2 : Main.expertMode ? damage * 5 / 4 : damage);
         double dealt = player.Hurt(PlayerDeathReason.ByNPC(NPC.whoAmI), scaled,
             player.Center.X < source.X ? -1 : 1, out Player.HurtInfo hit, quiet: true, cooldownCounter: ImmunityCooldownID.Bosses);
         if (dealt <= 0)
@@ -506,10 +506,11 @@ public sealed partial class RampartWardenBoss : ModNPC
         if (!MartialCombatMath.Authority)
             return;
         BossPostureSystem.Unregister(NPC, encounter);
-        ModContent.GetInstance<RampartWardenEncounter>().RewardFirstVictory(NPC);
+        if (WardenTrials.For(NPC) == null)
+            ModContent.GetInstance<RampartWardenEncounter>().RewardFirstVictory(NPC);
     }
 
-    private void Withdraw()
+    internal void Withdraw()
     {
         BossPostureSystem.Unregister(NPC, encounter);
         NPC.active = false;

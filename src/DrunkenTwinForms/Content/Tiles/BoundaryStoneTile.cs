@@ -5,6 +5,7 @@ using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent.ObjectInteractions;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
 
@@ -40,11 +41,23 @@ public sealed class BoundaryStoneTile : ModTile
 
     public override bool RightClick(int i, int j)
     {
+        if (Main.netMode != NetmodeID.Server && BoundaryStoneEntity.TryGetAt(i, j, out var stone) && stone.IsLit)
+            WardenTrialPresentation.Toggle(stone);
         if (Main.netMode == NetmodeID.MultiplayerClient)
             return BoundaryStoneSystem.RequestActivation(i, j);
 
         return Main.netMode == NetmodeID.SinglePlayer
             && BoundaryStoneSystem.TryActivate(Main.LocalPlayer, i, j) != BoundaryStoneActivation.Rejected;
+    }
+
+    public override void MouseOver(int i, int j)
+    {
+        if (!BoundaryStoneEntity.TryGetAt(i, j, out var stone) || !stone.IsLit)
+            return;
+        Player player = Main.LocalPlayer;
+        player.cursorItemIconEnabled = true;
+        player.cursorItemIconID = -1;
+        player.cursorItemIconText = Language.GetTextValue(WardenTrials.Text + "StoneHint");
     }
 
     public override void KillMultiTile(int i, int j, int frameX, int frameY) =>

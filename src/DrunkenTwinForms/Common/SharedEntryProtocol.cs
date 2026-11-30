@@ -21,7 +21,7 @@ internal static class SharedEntryProtocol
     internal const byte Activate = 110, CatalogRequest = 111, Travel = 112, Rest = 113, Parry = 114;
     internal const byte StoneCatalog = 115, StoneResult = 116, PostureState = 117;
     internal const byte BoundaryAction = 140, RestVitals = 141;
-    internal const byte LastOpcode = TuningProtocol.Identity;
+    internal const byte LastOpcode = WardenTrials.ResultOpcode;
     [ThreadStatic]
     private static int frameEnd;
 
@@ -230,6 +230,9 @@ internal static class SharedEntryProtocol
                 break;
             case RestVitals:
                 apply = BoundaryStoneTravelSystem.ReadRestVitals(reader);
+                break;
+            case WardenTrials.ResultOpcode:
+                apply = WardenTrials.ReadResult(reader);
                 break;
             case TuningProtocol.Realm or TuningProtocol.Result or TuningProtocol.Identity:
                 apply = TuningProtocol.ReadResponse(opcode, reader);

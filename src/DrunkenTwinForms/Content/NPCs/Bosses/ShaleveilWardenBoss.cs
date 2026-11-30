@@ -395,7 +395,7 @@ public sealed partial class ShaleveilWardenBoss : ModNPC, IWindSenseRevealTarget
             fallSpeed = 0;
     }
 
-    private bool InArena(Player player) => MartialCombatMath.Available(player)
+    internal bool InArena(Player player) => MartialCombatMath.Available(player)
         && Vector2.DistanceSquared(player.Center, ArenaCenter) <= ArenaRadius * ArenaRadius;
 
     private Player FindTarget()
@@ -477,7 +477,7 @@ public sealed partial class ShaleveilWardenBoss : ModNPC, IWindSenseRevealTarget
             if (!InArena(player) || !InStrike(player))
                 continue;
 
-            if (player.Hurt(PlayerDeathReason.ByNPC(NPC.whoAmI), damage, player.Center.X < source.X ? -1 : 1,
+            if (player.Hurt(PlayerDeathReason.ByNPC(NPC.whoAmI), WardenTrials.ScaleDamage(NPC, damage), player.Center.X < source.X ? -1 : 1,
                 out Player.HurtInfo hit, quiet: true, cooldownCounter: ImmunityCooldownID.Bosses) <= 0)
                 continue;
 
@@ -492,11 +492,11 @@ public sealed partial class ShaleveilWardenBoss : ModNPC, IWindSenseRevealTarget
         if (!MartialCombatMath.Authority)
             return;
         BossPostureSystem.Unregister(NPC, postureId);
-        if (challengeSource.HasValue)
+        if (challengeSource.HasValue && WardenTrials.For(NPC) == null)
             ModContent.GetInstance<ShaleveilWardenEncounter>().RewardVictory(NPC);
     }
 
-    private void Withdraw()
+    internal void Withdraw()
     {
         BossPostureSystem.Unregister(NPC, postureId);
         NPC.active = false;

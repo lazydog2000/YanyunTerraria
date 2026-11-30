@@ -1,0 +1,40 @@
+StoneHint: Right-click: Blood Trial
+Title: Blood Trial
+Conditions: Warden life +25%, strike damage +20%. Honors only.
+Locked: Defeat this warden in this world to unlock its Blood Trial.
+BossActive: Finish the active boss encounter first.
+Started: "{0} Blood Trial started. Time limit for the Speed honor: {1}s."
+Failed: Blood Trial ended. Start a fresh trial from a suitable lit boundary stone.
+Result: "{0} · {1} · {2} · hits taken {3}"
+Record: "{0} · Best {1} · Fewest hits {2}"
+LastRecord: Last {0} · Hits {1} · Limit {2}s
+NoRecord: No clear yet · Speed limit {0}s
+StartButton: Start trial
+LockedButton: First win
+BusyButton: Boss active
+WearButton: Show honor
+HideButton: Hide honor
+
+Boss: {
+	ShadowPuppet: Shadow Puppet
+	RampartWarden: Shaleblade, Rampart Warden
+	RimeArbiter: Cenbai, Rime Arbiter
+	ShaleveilWarden: Shaleveil Warden
+	BreakwaterHelmsmith: Breakwater Helmsmith
+}
+
+Grade: {
+	Clear: Cleared
+	Timed: Speed
+	NoHit: Untouched
+	Both: Speed + Untouched
+	Perfect: Flawless
+}
+
+Honor: {
+	ShadowPuppet: Silk Lantern · {0}
+	RampartWarden: Iron Gate · {0}
+	RimeArbiter: Frost Oath · {0}
+	ShaleveilWarden: Sun of Shale · {0}
+	BreakwaterHelmsmith: Tidewheel · {0}
+}
