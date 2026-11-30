@@ -1,5 +1,20 @@
 # 验证记录
 
+## PHOB-46 霜衡使·岑白
+
+起始检出为 PHOB-31 核准的 `2b4a0f089a1ece1f1753c5217ab964fd438c0802`。本机 `origin/main` 与实时远端 main 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，PHOB-54 原稿提交 `be09482ea25ac1d9157f3f0656a0ccccd408f929` 在该检出的祖先链上。PHOB-44 组合验收使用同一基线。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-46/review
+$candidate = '.local/multica/PHOB-46/review/Mods/DrunkenTwinForms.tmod'
+./validation/RimeArbiterVerification/Run-RimeArbiterVerification.ps1 -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-46/review-probe -VerifiedPackage $candidate
+```
+
+- 同包为 DrunkenTwinForms `0.10.6`，SHA-256 `41f32edb4e2156cd61a7da3fa3d875febd4edd47fdc3190592334bec1028ccfb`，源码清单 SHA-256 `6c417bba8c4063f9eeb3234b001993160384d79e3aaa255f42d00a8e8e38695f`。实际独立引擎为 Terraria `1.4.4.9`、tModLoader `2026.09.3.1 stable`。
+- 共用专服回归及专项 `entry`、`veil-and-gold`、`phase-and-frost`、`retry-and-loot`、`fight`、`reload` 通过。覆盖四档准入、雪原／夜间森林、既有界碑动作编号、双玩家轮次、左右判定、霰相三段卸势、金光走位、原地寒蚀及冰冷、退场清理、同碑重试、首胜两本心法各一、复刷只掉材料、完整世界重载。调律交接使用 `DrunkenTwinForms/RimewovenRemnant`。
+- 同包另跑 `Run-ShadowPuppetVerification.ps1`，皮影战斗与重载通过，覆盖既有 V 卸势、处决、世界掉落、角色修为和界碑交互。
+- 两张双相图集、首领头像与掉落图标的包内纹素均与 PNG 一致，两种语言的新增及整备文本逐字节通过。原生 1× 离屏对照比较深浅雪地和左右方向。专服回读 ExtraAI 状态验证了独立落点。Steam 登记查询在本机缺少服务客户端目录，真实图形、双客户端时序和玩家体感待宿主覆盖。
+
 ## PHOB-37 江湖药匣五阶合成
 
 本轮从 PHOB-31 核准的 `3f387a20cf1095c08f458a4613f7a37381e8b7b5` 开发。远端 main 和 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`。已核对前置药匣提交 `69c18666e5100bc91cc19dfa94f1b73f2f0c3dcd` 与精元提交 `c2d15c2a88bb2f8b8b420ed6ffd982b00a55e4f6` 均为起始提交的祖先。

@@ -45,6 +45,7 @@ public sealed partial class DustJournalSystem
             Button(stoneRow, P("Return"), .76f, 126, 114, 132, () => Request(BoundaryAction.Return));
             challenge = Button(stoneRow, P("Challenge"), .76f, 266, 114, 134, () => Request(BoundaryAction.Challenge));
             Button(stoneRow, P("Retry"), .76f, 408, 114, 120, () => Request(BoundaryAction.Retry));
+            InitializeRimeArbiter(list);
 
             var innerRow = Section(list, "InnerWays", 139);
             Button(innerRow, "‹", .85f, 0, 24, 30, () => MoveWay(-1));
@@ -135,6 +136,7 @@ public sealed partial class DustJournalSystem
                 + "  " + P(firstVictory ? "RematchReady" : "FirstChallenge"));
             rest.BackgroundColor = near && !boss ? Ink : Muted;
             challenge.BackgroundColor = near && !boss && firstVictory ? Ink : Muted;
+            RefreshRimeArbiter(player, boss);
 
             var box = MedicineBoxPlayer.ActiveBox(player);
             var medicinePlayer = player.GetModPlayer<MedicineBoxPlayer>();

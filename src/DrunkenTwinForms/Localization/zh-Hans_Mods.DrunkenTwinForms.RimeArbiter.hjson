@@ -1,0 +1,12 @@
+ChallengeButton: 挑战岑白
+RetryButton: 重试岑白
+StageRequired: 击败任一机械首领后可挑战岑白。
+BossActive: 请先结束正在进行的首领战。
+Venue: 靠近已点亮的雪原界碑，或在夜间靠近已点亮的森林界碑。
+Rematch: 可在符合条件的界碑复战。每个世界仅首胜掉落两本心法。
+ClearSpace: 请清理界碑一侧，留出空地和稳固地面。
+NoRetry: 本次进入世界后没有可重试的霜衡使挑战。
+RetryVenue: 返回原来的已点亮界碑，并满足开战条件。
+RetryReady: 岑白已撤离。回到原界碑，在手札中选择「重试岑白」。
+Started: 岑白提起缺月钩。用 V 卸开红钩，走出闭合金框躲开扫击。
+RimeAspect: 岑白展开霰翼。离开标记的寒蚀地面。

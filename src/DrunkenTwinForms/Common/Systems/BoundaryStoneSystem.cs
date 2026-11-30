@@ -247,7 +247,7 @@ public sealed class BoundaryStoneSystem : ModSystem
         TileID.Plants or TileID.Plants2 or TileID.JunglePlants or TileID.JunglePlants2 or TileID.CorruptPlants
         or TileID.CrimsonPlants or TileID.HallowedPlants or TileID.HallowedPlants2;
 
-    private static BoundaryStoneBiome ClassifyBiome(int x, int y)
+    internal static BoundaryStoneBiome ClassifyBiome(int x, int y)
     {
         if (y >= Main.UnderworldLayer)
             return BoundaryStoneBiome.Underworld;
