@@ -53,6 +53,8 @@ public sealed partial class ShaleveilWardenBoss
                     Color.White * ((ticks - VeilDuration + 46) / 46f));
             if (revealed)
             {
+                DrawCell(batch, TextureAssets.Npc[Type].Value, 4, 96, 96, feet, FootPivot, facing < 0,
+                    Color.White * .72f, Vector2.One);
                 int remaining = NPC.GetGlobalNPC<WindSenseExposure>().RevealVisualTicks;
                 DrawCue(batch, remaining > 140 ? 5 : 6, feet, new(55.5f, 75.5f), false, Color.White);
             }
