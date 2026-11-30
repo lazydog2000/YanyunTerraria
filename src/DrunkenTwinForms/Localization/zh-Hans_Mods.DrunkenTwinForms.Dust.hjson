@@ -25,7 +25,7 @@ HardAnvilPrice:
 NeedOwnedWeapon: 把这件武器放在背包后即可锻造。
 SyncingItem: 正在同步这件武器的信息，请稍候。
 ForgeAtCap: 这件武器已达到当前世界可锻档位。
-LegacyBookHint: 这是旧版武学书，可继续留在背包或箱子收藏。手持“江湖手札”查看全部十二件武器并进行锻造；可在工作台用任意木材×8和蛛网×2制作。
+LegacyBookHint: 这是旧版武学书，可继续留在背包或箱子收藏。手持“江湖手札”查看全部二十三件武器并进行锻造；可在工作台用任意木材×8和蛛网×2制作。
 WeaponTier: 锻造档 · {0}
 CappedWeaponTier: 锻造档 · {0}（当前世界生效 · {1}）
 ResultForged: 已升级选中的武器。

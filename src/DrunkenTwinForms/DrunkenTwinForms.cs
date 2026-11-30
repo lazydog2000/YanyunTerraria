@@ -1,6 +1,9 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using DrunkenTwinForms.Common;
 using Terraria.ModLoader;
+
+[assembly: InternalsVisibleTo("YanyunVerification")]
 
 namespace DrunkenTwinForms;
 

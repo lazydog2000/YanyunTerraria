@@ -1,4 +1,59 @@
 Items: {
+	YingSword: {
+		DisplayName: 积矩九剑
+		Tooltip: 近斩给敌人叠一层流血。
+	}
+
+	YingSpear: {
+		DisplayName: 九曲惊神枪
+		Tooltip: 长刺延长已有流血。
+	}
+
+	TingSpear: {
+		DisplayName: 悬锋取月枪
+		Tooltip: 轻架快刺，重架宽扫。命中攒枪势，上限四格。
+	}
+
+	WeiGreatblade: {
+		DisplayName: 嗟夫陌刀
+		Tooltip: 挥刀命中攒战意，上限四格。
+	}
+
+	WeiSpear: {
+		DisplayName: 八方风雷枪
+		Tooltip: 刺击命中攒战意。
+	}
+
+	JunSabre: {
+		DisplayName: 斩雪横刀
+		Tooltip: 快速横切。V 朝准星一侧滑步卸势。
+	}
+
+	JunGreatblade: {
+		DisplayName: 十方陌刀
+		Tooltip: 较慢的宽刃普攻。
+	}
+
+	FengBlades: {
+		DisplayName: 泥犁双刀
+		Tooltip: 交错双斩，命中粟子游尘点名目标得嗔焰值。
+	}
+
+	FengDart: {
+		DisplayName: 粟子游尘镖
+		Tooltip: 沿准星掷镖再回收。
+	}
+
+	YuanGauntlets: {
+		DisplayName: 天志手甲
+		Tooltip: 拳击命中得一格天志，上限四格。
+	}
+
+	YuanDart: {
+		DisplayName: 千机索天镖
+		Tooltip: 掷镖给目标留鹰索标记并攒天志。
+	}
+
 	KilnKnuckles: {
 		DisplayName: 樽拳
 		Tooltip: 肩撞命中后接酒，打出虎头四连击，末击射出虎头。
@@ -71,7 +126,7 @@ Items: {
 
 	DustCodex: {
 		DisplayName: 江湖手札
-		Tooltip: 手持并使用，查看十二件武器的招式、强化效果和锻造材料。
+		Tooltip: 手持并使用，查看二十三件武器的招式、强化效果和锻造材料。
 	}
 
 	Eonpour: {
@@ -128,6 +183,8 @@ Projectiles: {
 	YiEffect.DisplayName: 牵丝翊招式特效
 	YiField.DisplayName: 牵丝翊法阵
 	YiGust.DisplayName: 翊扇扇风
+	// PairedTechnique.DisplayName: Paired Technique
+	// PairedImpact.DisplayName: Paired Impact
 }
 
 Buffs: {
@@ -200,6 +257,95 @@ Buffs: {
 DamageClasses.YuBallisticDamage.DisplayName: 弹道伤害
 
 WeaponSkills: {
+	YingSword: {
+		Basic: 近斩给敌人叠一层流血。
+		Martial: 两次横斩，逐次叠流血。
+		Special: 前刺并结算命中目标的流血层数。
+		Dungeon: 第一斩叠两层。
+		Plantera: 流血上限由四层升到六层，结算更强。
+	}
+
+	YingSpear: {
+		Basic: 长刺延长已有流血。
+		Martial: 旋枪三击，维持积矩九剑所留的流血。
+		Special: 前方长扫并续上已有流血。
+		Dungeon: 枪势触及更远。
+		Plantera: 枪势进一步拓宽，可续接积矩九剑六层流血。
+	}
+
+	TingSpear: {
+		Basic: 轻架快刺，重架宽扫。命中攒枪势，上限四格。
+		Martial: 轻架掷枪命中后追身；重架英布列甲格挡一击后反刺。
+		Special: 轻架连续两扫；重架蓄力后龙胆巡坡。
+		FollowUp: 右键切轻重架。消耗两格枪势，令下一次 X 或 C 带锋锐。
+		Dungeon: 右键换架时只需一格枪势即可取得锋锐。
+		Plantera: 锋锐加成和枪势范围进一步提升。
+	}
+
+	WeiGreatblade: {
+		Basic: 挥刀命中攒战意，上限四格。
+		Martial: 起盾抵挡一次敌击并得两格战意，随后挥刀反击。
+		Special: 蓄力重斩，命中时可消耗两格战意增强。
+		Dungeon: 护盾窗口延长至 2.5 秒。
+		Plantera: 护盾抵去 60% 敌击，强化重斩更强。
+	}
+
+	WeiSpear: {
+		Basic: 刺击命中攒战意。
+		Martial: 吼震命中得两格战意，并提高原版仇恨权重。
+		Special: 震击周围，能消耗两格战意加强范围和伤害。
+		Dungeon: 吼震和枪锋触及更远。
+		Plantera: 仇恨权重持续六秒，战意震击更强。
+	}
+
+	JunSabre: {
+		Basic: 快速横切。V 朝准星一侧滑步卸势。
+		Martial: 滑步横切，命中积攒一格刀势。
+		Special: 前刺，有两格刀势时以之强化追斩。
+		Dungeon: V 卸下敌击获得三格刀势。
+		Plantera: 刀势追斩更强。
+	}
+
+	JunGreatblade: {
+		Basic: 较慢的宽刃普攻。
+		Martial: 宽幅扫击，命中积攒一格刀势。
+		Special: 蓄力后向脚边重劈；有刀势时消耗并强化，移动过远会中断。
+		Dungeon: V 卸下敌击获得三格刀势。
+		Plantera: 消耗三格刀势换取更强、更广的重劈。
+	}
+
+	FengBlades: {
+		Basic: 交错双斩，命中粟子游尘点名目标得嗔焰值。
+		Martial: 短突两击，点名目标也给嗔焰值。
+		Special: 嗔焰值达三格时开启嗔焰，加快普攻并将连斩增至三击。
+		Dungeon: 嗔焰期间对点名目标的伤害增加。
+		Plantera: 嗔焰由 4.5 秒延至 6 秒。
+	}
+
+	FengDart: {
+		Basic: 沿准星掷镖再回收。
+		Martial: 长掷点名，为双刀留六秒追击窗口。
+		Special: 鼠影扑向点名目标，命中给两格嗔焰值；无目标时近身扫击。
+		Dungeon: 镖和鼠影触及更远。
+		Plantera: 点名后可从更远处发动鼠影追击。
+	}
+
+	YuanGauntlets: {
+		Basic: 拳击命中得一格天志，上限四格。
+		Martial: 鹰隼追击千机索天锁定的目标，命中后借鹰靠近。无锁定时近处出拳。
+		Special: 蓄力砸拳，四格天志用于扩大范围和提高伤害；位移过远会中断。
+		Dungeon: 协击和重拳范围提升。
+		Plantera: 满天志砸拳进一步加强。
+	}
+
+	YuanDart: {
+		Basic: 掷镖给目标留鹰索标记并攒天志。
+		Martial: 命中拉近普通怪；无法拉动时沿镖向靠近目标。
+		Special: 鹰从已标记的敌人处砸出一击并聚拢附近小怪；无锁定时近处出击。
+		Dungeon: 绳镖及协击触及更远。
+		Plantera: 鹰隼协击可从更远处起招。
+	}
+
 	KilnKnuckles: {
 		Basic: 向前打出近身拳击。
 		Martial: 点按后向前肩撞。命中时准备下一次接酒。
@@ -311,10 +457,28 @@ Keybinds: {
 	Special.DisplayName: 特殊技
 	SwallowStep.DisplayName: 燕朝梁
 	Parry.DisplayName: 卸势
-	TestItems.DisplayName: 发放十二件武器、手札和千斤坠挂坠（单人测试）
+	TestItems.DisplayName: 发放二十三件武器、手札和千斤坠挂坠（单人测试）
 }
 
 Hud: {
+	PairedResource: "{0} {1}/{2}"
+	YingResource: 流血
+	TingResource: 枪势
+	WeiResource: 战意
+	JunResource: 刀势
+	FengResource: 嗔焰值
+	YuanResource: 天志
+	TingStanceControl: "[{0}] 切换轻重枪架"
+	TingLight: 决狱悬锋枪 · 轻架
+	TingHeavy: 拨山取月枪 · 重架
+	TingHeavyX: 英布列甲
+	TingHeavyC: 龙胆巡坡
+	TingEdge: 锋锐 · {0}秒
+	WeiGuardStatus: 护盾 · {0}秒
+	WeiChallengeStatus: 引敌 · {0}秒
+	FengFervor: 嗔焰 · {0}秒
+	PairedMarked: 点名 · {0}秒
+	HawkMarked: 鹰索 · {0}秒
 	Controls: "[{0}] 武学技    [{1}] 特殊技    [{2}] 卸势"
 	Unbound: 未绑定
 	Parry: 卸势
@@ -354,6 +518,61 @@ Hud: {
 	Empowerment: "{0} · 接酒剩 {1}秒"
 
 	Skills: {
+		YingSword: {
+			Martial: 内一衡径数
+			Special: 次三衡径数
+		}
+
+		YingSpear: {
+			Martial: 愁无酒
+			Special: 扫千军
+		}
+
+		TingSpear: {
+			Martial: 金科尽诏
+			Special: 玉京崩腾
+		}
+
+		WeiGreatblade: {
+			Martial: 鹰扬虎视
+			Special: 逐日追风
+		}
+
+		WeiSpear: {
+			Martial: 风雷啸
+			Special: 惊雷震
+		}
+
+		JunSabre: {
+			Martial: 白刃杀将
+			Special: 飞鸿踏雪
+		}
+
+		JunGreatblade: {
+			Martial: 燃此魂
+			Special: 唤千军
+		}
+
+		FengBlades: {
+			Martial: 痴障
+			Special: 贪祸
+		}
+
+		FengDart: {
+			Martial: 牵绳引刃
+			Special: 鼠鼠生威
+		}
+
+		YuanGauntlets: {
+			Martial: 我有天志
+			Special: 天下归义
+		}
+
+		YuanDart: {
+			Martial: 飞来势
+			Special: 索天势
+		}
+
 		KilnKnuckles: {
 			Martial: 肩撞
 			Special: 喝酒连拳

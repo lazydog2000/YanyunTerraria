@@ -21,7 +21,7 @@ public sealed class TestItemsVerificationSystem : ModSystem
         var expected = CombatArena.WeaponTypes.Select(type => game.Find<ModItem>(type.Name).Type).ToHashSet();
         expected.Add(ModContent.ItemType<DustCodex>());
         expected.Add(ModContent.ItemType<ThousandJinCharm>());
-        Require(expected.Count == 14, "twelve distinct weapons, one journal, and one Thousand Jin charm");
+        Require(expected.Count == 25, "twenty-three distinct weapons, one journal, and one Thousand Jin charm");
 
         var before = Main.item.Select(item => item.active).ToArray();
         var pressed = PlayerInput.Triggers.JustPressed.KeyStatus;
@@ -61,7 +61,7 @@ public sealed class TestItemsVerificationSystem : ModSystem
             handler.ProcessTriggers(PlayerInput.Triggers.Current);
             Item[] drops = NewDrops(before);
             Require(drops.Length == expected.Count && expected.SetEquals(drops.Select(item => item.type))
-                && drops.All(item => item.stack == 1), "one copy of each of the twelve weapons, one journal, and one Thousand Jin charm");
+                && drops.All(item => item.stack == 1), "one copy of each of the twenty-three weapons, one journal, and one Thousand Jin charm");
             Require(tester.inventory[0].type == ItemID.Wood && tester.inventory[0].stack == 17,
                 "the existing inventory was preserved");
 

@@ -30,7 +30,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             Require(Main.recipe.Take(Recipe.numRecipes).Any(recipe => recipe.createItem.type == type
                 && recipe.requiredItem.Count != 0 && recipe.requiredTile.Count != 0), "normal crafting recipe for item " + type);
         Require(Language.Exists("Mods.DrunkenTwinForms.Dust.Title"), "journal localization is loaded");
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK all twelve native crafting recipes and the journal recipe");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK all 23 native crafting recipes and the journal recipe");
     }
 
     public override void OnWorldLoad()

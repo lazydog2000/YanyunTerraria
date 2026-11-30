@@ -1,4 +1,59 @@
 Items: {
+	YingSword: {
+		DisplayName: Ninefold Measure
+		Tooltip: Close slash adds one Bleed stack.
+	}
+
+	YingSpear: {
+		DisplayName: Nine-Bend Spear
+		Tooltip: Long thrust refreshes existing Bleed.
+	}
+
+	TingSpear: {
+		DisplayName: Mooncleaver Spear
+		Tooltip: Fast jab in light stance, wide sweep in heavy stance. Hits build up to four Spear Momentum.
+	}
+
+	WeiGreatblade: {
+		DisplayName: Warcry Greatblade
+		Tooltip: Slashes build up to four Resolve.
+	}
+
+	WeiSpear: {
+		DisplayName: Eight-Winds Spear
+		Tooltip: Thrusts build Resolve on contact.
+	}
+
+	JunSabre: {
+		DisplayName: Snowcleaver Sabre
+		Tooltip: Fast slash. V sidesteps toward the cursor and parries.
+	}
+
+	JunGreatblade: {
+		DisplayName: Ten Directions Cleaver
+		Tooltip: Slow and broad basic swing.
+	}
+
+	FengBlades: {
+		DisplayName: Three-Poisons Twin Blades
+		Tooltip: Alternating twin cuts build Fury from Chestnut Dart's marked target.
+	}
+
+	FengDart: {
+		DisplayName: Chestnut Dart
+		Tooltip: Throw and retract the dart along the cursor direction.
+	}
+
+	YuanGauntlets: {
+		DisplayName: Mandate Gauntlets
+		Tooltip: Punches build up to four Mandate.
+	}
+
+	YuanDart: {
+		DisplayName: Skyhook Dart
+		Tooltip: A dart hit marks the target for the hawk and builds Mandate.
+	}
+
 	KilnKnuckles: {
 		DisplayName: Zun Knuckles
 		Tooltip: Land a shoulder charge to prime a four-hit tiger flurry with a flying finisher.
@@ -71,7 +126,7 @@ Items: {
 
 	DustCodex: {
 		DisplayName: Jianghu Journal
-		Tooltip: Hold and use to see the moves, upgrades, and forging materials for twelve weapons.
+		Tooltip: Hold and use to see the moves, upgrades, and forging materials for twenty-three weapons.
 	}
 
 	Eonpour: {
@@ -128,6 +183,8 @@ Projectiles: {
 	YiEffect.DisplayName: Yi Technique Effect
 	YiField.DisplayName: Yi Field
 	YiGust.DisplayName: Yi Fan Gust
+	PairedTechnique.DisplayName: Paired Technique
+	PairedImpact.DisplayName: Paired Impact
 }
 
 Buffs: {
@@ -200,6 +257,95 @@ Buffs: {
 DamageClasses.YuBallisticDamage.DisplayName: projectile damage
 
 WeaponSkills: {
+	YingSword: {
+		Basic: Close slash adds one Bleed stack.
+		Martial: Two slashes build Bleed on contact.
+		Special: Thrust to cash out each struck target's Bleed.
+		Dungeon: First slash applies two stacks.
+		Plantera: Bleed cap increases from four to six and the cash-out is stronger.
+	}
+
+	YingSpear: {
+		Basic: Long thrust refreshes existing Bleed.
+		Martial: Three spinning spear hits refresh Bleed from Ninefold Measure.
+		Special: Long forward sweep refreshes existing Bleed.
+		Dungeon: Spear attacks reach farther.
+		Plantera: Reach extends again and can maintain six Bleed stacks from Ninefold Measure.
+	}
+
+	TingSpear: {
+		Basic: Fast jab in light stance, wide sweep in heavy stance. Hits build up to four Spear Momentum.
+		Martial: Light stance pursues a connected thrust. Heavy stance braces for one hit before countering.
+		Special: Light stance sweeps twice. Heavy stance winds up for a radial sweep.
+		FollowUp: Right-click to swap stances. Two Momentum grant Edge for the next X or C.
+		Dungeon: A stance change costs one Momentum to grant Edge.
+		Plantera: Edge hits harder and spear reach extends again.
+	}
+
+	WeiGreatblade: {
+		Basic: Slashes build up to four Resolve.
+		Martial: Guard blocks part of one enemy attack and builds two Resolve, then releases a strike.
+		Special: Wind up a heavy slash. Spend two Resolve at impact to empower it.
+		Dungeon: Guard window extends to 2.5 seconds.
+		Plantera: Guard absorbs 60% of the hit and the empowered slash hits harder.
+	}
+
+	WeiSpear: {
+		Basic: Thrusts build Resolve on contact.
+		Martial: Roar hits build two Resolve and increase vanilla aggro.
+		Special: Strike around you. Two Resolve empower damage and area.
+		Dungeon: Roar and speartip reach farther.
+		Plantera: Aggro lasts six seconds and empowered quakes hit harder.
+	}
+
+	JunSabre: {
+		Basic: Fast slash. V sidesteps toward the cursor and parries.
+		Martial: Slide and slash. Build one Blade Momentum on hit.
+		Special: Thrust. Two Blade Momentum empower the riposte.
+		Dungeon: Parrying an enemy attack grants three Blade Momentum.
+		Plantera: Empowered riposte hits harder.
+	}
+
+	JunGreatblade: {
+		Basic: Slow and broad basic swing.
+		Martial: Wide sweep grants one Blade Momentum on hit.
+		Special: Charge and cleave near your feet. Momentum empowers the cleave. Moving far interrupts the charge.
+		Dungeon: Parrying an enemy attack grants three Blade Momentum.
+		Plantera: Spend three Blade Momentum for a stronger, wider cleave.
+	}
+
+	FengBlades: {
+		Basic: Alternating twin cuts build Fury from Chestnut Dart's marked target.
+		Martial: Short two-hit rush also builds Fury from the marked target.
+		Special: At three Fury, enter Fervor for faster basic cuts and a third flurry hit.
+		Dungeon: Fervor deals extra damage to the marked target.
+		Plantera: Fervor lasts six seconds instead of 4.5.
+	}
+
+	FengDart: {
+		Basic: Throw and retract the dart along the cursor direction.
+		Martial: Long throw marks an enemy for six seconds so the twin blades can follow up.
+		Special: Rat spirit pounces on the marked target and grants two Fury. Strikes nearby without a mark.
+		Dungeon: Dart and rat spirit reach farther.
+		Plantera: The rat spirit can pursue your mark from farther away.
+	}
+
+	YuanGauntlets: {
+		Basic: Punches build up to four Mandate.
+		Martial: The hawk hits the Skyhook target and carries you closer. Punch nearby without a lock.
+		Special: Charge a ground punch. Four Mandate empower its area and damage. Moving far interrupts it.
+		Dungeon: Hawk assist and heavy punch reach farther.
+		Plantera: The full-Mandate punch hits harder and reaches farther.
+	}
+
+	YuanDart: {
+		Basic: A dart hit marks the target for the hawk and builds Mandate.
+		Martial: Pull a movable target in. Approach along the dart if the target cannot be pulled.
+		Special: The hawk strikes your mark and gathers nearby enemies. Strikes nearby without a lock.
+		Dungeon: Dart and hawk assist reach farther.
+		Plantera: The hawk can follow up from farther away.
+	}
+
 	KilnKnuckles: {
 		Basic: Punch nearby enemies.
 		Martial: Tap to shoulder-charge forward. A hit primes the next drink attack.
@@ -311,10 +457,28 @@ Keybinds: {
 	Special.DisplayName: Special Skill
 	SwallowStep.DisplayName: Swallow Step
 	Parry.DisplayName: Parry
-	TestItems.DisplayName: Spawn twelve weapons, the journal, and the Thousand Jin Charm (single-player test)
+	TestItems.DisplayName: Spawn twenty-three weapons, the journal, and the Thousand Jin Charm (single-player test)
 }
 
 Hud: {
+	PairedResource: "{0} {1}/{2}"
+	YingResource: Bleed
+	TingResource: Spear Momentum
+	WeiResource: Resolve
+	JunResource: Blade Momentum
+	FengResource: Fury
+	YuanResource: Mandate
+	TingStanceControl: "[{0}] Switch spear stance"
+	TingLight: Judgment Spear · Light
+	TingHeavy: Mooncleaver · Heavy
+	TingHeavyX: Iron Counterguard
+	TingHeavyC: Dragon Sweep
+	TingEdge: Edge · {0}s
+	WeiGuardStatus: Guard · {0}s
+	WeiChallengeStatus: Challenge · {0}s
+	FengFervor: Fervor · {0}s
+	PairedMarked: Marked · {0}s
+	HawkMarked: Hawk lock · {0}s
 	Controls: "[{0}] Martial Skill    [{1}] Special Skill    [{2}] Parry"
 	Unbound: Unbound
 	Parry: Parry
@@ -354,6 +518,61 @@ Hud: {
 	Empowerment: "{0} · {1}s to follow up"
 
 	Skills: {
+		YingSword: {
+			Martial: First Measure
+			Special: Third Measure
+		}
+
+		YingSpear: {
+			Martial: Wine Without Solace
+			Special: Sweep the Ranks
+		}
+
+		TingSpear: {
+			Martial: Edict Thrust
+			Special: Jade Capital Wheel
+		}
+
+		WeiGreatblade: {
+			Martial: Hawk and Tiger Guard
+			Special: Chase the Sun
+		}
+
+		WeiSpear: {
+			Martial: Thunder Roar
+			Special: Thunder Quake
+		}
+
+		JunSabre: {
+			Martial: White Blade Slide
+			Special: Snowstep Riposte
+		}
+
+		JunGreatblade: {
+			Martial: Kindled Soul
+			Special: Muster the Host
+		}
+
+		FengBlades: {
+			Martial: Delusion Rush
+			Special: Greed Flurry
+		}
+
+		FengDart: {
+			Martial: Tethered Edge
+			Special: Chestnut Pounce
+		}
+
+		YuanGauntlets: {
+			Martial: Mandate Approach
+			Special: Earthbound Justice
+		}
+
+		YuanDart: {
+			Martial: Skyhook Approach
+			Special: Skyhook Convergence
+		}
+
 		KilnKnuckles: {
 			Martial: Shoulder Charge
 			Special: Drink and Flurry
