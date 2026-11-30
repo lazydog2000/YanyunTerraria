@@ -67,7 +67,26 @@ public sealed class CombatMysticVerificationSystem : ModSystem
     private void CheckRimeRecipes(Recipe[] recipes)
     {
         bool Has(Recipe recipe, int type, int stack) => recipe.requiredItem.Any(item => item.type == type && item.stack == stack);
+        bool UsesGroup(Recipe recipe, string groupName, int material)
+        {
+            if (!RecipeGroup.recipeGroupIDs.TryGetValue(groupName, out int group))
+                return false;
+            return recipe.acceptedGroups.Contains(group) && RecipeGroup.recipeGroups[group].ValidItems.Contains(material);
+        }
+
         int remnant = ModContent.ItemType<RimewovenRemnant>();
+        int shadowThread = ModContent.ItemType<ShadowPuppetThread>();
+        int gildedShale = ModContent.ItemType<GildedShale>();
+        const string tuningGroupName = "DrunkenTwinForms:ShaleveilTuningMaterial";
+        const string roarGroupName = "DrunkenTwinForms:ShaleveilRoarMaterial";
+        const string bodyGroupName = "DrunkenTwinForms:ShaleveilBodyMaterial";
+        Require(RecipeGroup.recipeGroups[RecipeGroup.recipeGroupIDs[tuningGroupName]].ValidItems
+                .SetEquals(new[] { remnant, gildedShale }), "tuning material group preserves Rimewoven and adds Gilded Shale");
+        Require(RecipeGroup.recipeGroups[RecipeGroup.recipeGroupIDs[roarGroupName]].ValidItems
+                .SetEquals(new[] { ItemID.Ectoplasm, gildedShale }), "Lion Roar group preserves Ectoplasm and adds Gilded Shale");
+        Require(RecipeGroup.recipeGroups[RecipeGroup.recipeGroupIDs[bodyGroupName]].ValidItems
+                .SetEquals(new[] { ItemID.TurtleShell, gildedShale }), "Golden Body group preserves Turtle Shell and adds Gilded Shale");
+
         var stones = new (int Type, int Soul, string Name)[]
         {
             (ModContent.ItemType<PressureTuningStone>(), ItemID.SoulofNight, "pressure"),
@@ -78,16 +97,35 @@ public sealed class CombatMysticVerificationSystem : ModSystem
         foreach (var (type, soul, name) in stones)
         {
             var stoneRecipes = recipes.Where(recipe => recipe.createItem.type == type).ToArray();
-            Require(stoneRecipes.Length == 4, $"{name} keeps two thread recipes and adds two guardian recipes");
-            foreach (int material in new[] { ModContent.ItemType<ShadowPuppetThread>(), remnant })
+            var originalRoutes = stoneRecipes.Where(recipe => Has(recipe, shadowThread, 1)).ToArray();
+            var guardianRoutes = stoneRecipes.Where(recipe => recipe.acceptedGroups.Contains(RecipeGroup.recipeGroupIDs[tuningGroupName])).ToArray();
+            Require(stoneRecipes.Length == 4 && originalRoutes.Length == 2 && guardianRoutes.Length == 2,
+                $"{name} keeps both shadow-thread routes and two guardian-group routes");
             foreach (int bar in new[] { ItemID.CobaltBar, ItemID.PalladiumBar })
             {
-                var matches = stoneRecipes.Where(recipe => Has(recipe, material, 1) && Has(recipe, bar, 3)
+                var original = originalRoutes.Where(recipe => Has(recipe, bar, 3)
                     && Has(recipe, soul, 2) && recipe.requiredTile.Contains(TileID.Anvils)
                     && recipe.Conditions.Count > 0).ToArray();
-                Require(matches.Length == 1, $"{name} has one anvil recipe for material {material} and bar {bar}");
+                var guardian = guardianRoutes.Where(recipe => Has(recipe, bar, 3) && Has(recipe, soul, 2)
+                    && recipe.requiredTile.Contains(TileID.Anvils) && recipe.Conditions.Count > 0
+                    && UsesGroup(recipe, tuningGroupName, remnant) && UsesGroup(recipe, tuningGroupName, gildedShale)).ToArray();
+                Require(original.Length == 1 && guardian.Length == 1,
+                    $"{name} retains the shadow-thread recipe and adds one Rimewoven/Gilded recipe for bar {bar}");
             }
         }
+
+        var roarRecipes = recipes.Where(recipe => recipe.createItem.type == ModContent.ItemType<LionRoarScroll>()).ToArray();
+        Require(roarRecipes.Length == 2 && roarRecipes.All(recipe => recipe.acceptedGroups.Contains(RecipeGroup.recipeGroupIDs[roarGroupName])
+            && Has(recipe, ItemID.HallowedBar, 6) && new[] { ItemID.GoldBar, ItemID.PlatinumBar }.Any(bar => Has(recipe, bar, 4))
+            && Has(recipe, ItemID.Book, 1) && recipe.requiredTile.Contains(TileID.Bookcases) && recipe.Conditions.Count > 0),
+            "Lion Roar retains its gated Ectoplasm route and adds Gilded Shale");
+        var bodyRecipes = recipes.Where(recipe => recipe.createItem.type == ModContent.ItemType<GoldenBodyScroll>()).ToArray();
+        Require(bodyRecipes.Length == 2 && bodyRecipes.Count(recipe => recipe.acceptedGroups.Contains(RecipeGroup.recipeGroupIDs[bodyGroupName])
+                && UsesGroup(recipe, bodyGroupName, ItemID.TurtleShell) && UsesGroup(recipe, bodyGroupName, gildedShale)) == 1
+            && bodyRecipes.Count(recipe => Has(recipe, ItemID.BeetleHusk, 1)) == 1
+            && bodyRecipes.All(recipe => Has(recipe, ItemID.ChlorophyteBar, 6) && Has(recipe, ItemID.Book, 1)
+                && recipe.requiredTile.Contains(TileID.Bookcases) && recipe.Conditions.Count > 0),
+            "Golden Body adds Gilded Shale while preserving Turtle Shell and Beetle Husk routes");
 
         var moonRecipes = recipes.Where(recipe => recipe.createItem.type == ModContent.ItemType<DrunkenMoonScroll>()).ToArray();
         foreach (int ingredient in new[] { ItemID.CursedFlame, ItemID.Ichor, remnant })
@@ -98,7 +136,7 @@ public sealed class CombatMysticVerificationSystem : ModSystem
             Require(matches.Length == 1, "Drunken Moon retains each five-unit Crimson, Corruption, and Rimewoven recipe route");
         }
 
-        Mod.Logger.Info("RIME_RECIPE_CHECK ALL PASSED: eight guardian tuning recipes, original shadow-thread routes, and three equal-cost Drunken Moon routes");
+        Mod.Logger.Info("RIME_RECIPE_CHECK ALL PASSED: tuning, mystic scroll and Drunken Moon guardian recipe groups preserve original materials");
     }
 
     private void CheckLearning(CombatArena arena)
