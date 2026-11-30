@@ -3,7 +3,6 @@ using System.IO;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Combat;
-using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -15,7 +14,7 @@ using Terraria.ModLoader;
 namespace DrunkenTwinForms.Content.NPCs.Bosses;
 
 [AutoloadBossHead]
-public sealed partial class ShadowPuppetBoss : ModNPC
+public sealed partial class ShadowPuppetBoss : ModNPC, IWindSenseRevealTarget
 {
     private const float ArenaRadius = 780f;
     private const float ExecutionReach = 112f;
@@ -301,6 +300,9 @@ public sealed partial class ShadowPuppetBoss : ModNPC
     private bool Participates(Player player) => MartialCombatMath.Available(player)
         && (!arenaInitialized || Vector2.DistanceSquared(player.Center, Arena) <= ArenaRadius * ArenaRadius);
 
+    bool IWindSenseRevealTarget.CanRevealWithWindSense(Player caster) => shape == Shape.Echoes
+        && beat is Beat.Warning or Beat.Impact && Participates(caster);
+
     private Player FindTarget()
     {
         Player nearest = null;
@@ -448,6 +450,7 @@ public sealed partial class ShadowPuppetBoss : ModNPC
         }
         SetBeat(Beat.Exhausted, now, (int)(executionRecoveryAt.Value - now));
         int damage = Math.Max(1, (int)(NPC.lifeMax * (long)ExecutionDamagePercent / 100));
+        damage = WindSenseExposure.ScaleExecutionDamage(NPC, player, damage);
         var hit = new NPC.HitInfo
         {
             Damage = damage,

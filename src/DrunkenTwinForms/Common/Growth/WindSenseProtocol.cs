@@ -25,12 +25,21 @@ internal static class WindSenseProtocol
         using var packet = SharedEntryProtocol.BeginOwnerResponse(Snapshot, player);
         if (packet == null)
             return;
-        packet.Write(snapshot.LearnedSecondRank);
+        packet.Write(snapshot.LearnedRank);
         packet.Write(snapshot.PulseRank);
         packet.Write(snapshot.PulseTicks);
         packet.Write(snapshot.CooldownTicks);
         packet.Write(snapshot.Bearing);
+        WriteTreasure(packet, snapshot.First);
+        WriteTreasure(packet, snapshot.Second);
         packet.Send(player.whoAmI);
+    }
+
+    private static void WriteTreasure(BinaryWriter writer, WindSenseTreasure treasure)
+    {
+        writer.Write(treasure.X);
+        writer.Write(treasure.Y);
+        writer.Write((byte)treasure.Kind);
     }
 
     internal static Action<Player> ReadRequest(BinaryReader reader)
@@ -41,7 +50,7 @@ internal static class WindSenseProtocol
         byte argument = reader.ReadByte();
         bool valid = request switch
         {
-            WindSenseRequest.Join => argument is 1 or 2,
+            WindSenseRequest.Join => argument is >= 1 and <= 4,
             WindSenseRequest.Pulse => argument == 0,
             WindSenseRequest.Upgrade => argument < DustProgression.BackpackSlots,
             _ => false
@@ -51,13 +60,20 @@ internal static class WindSenseProtocol
 
     internal static Action ReadSnapshot(BinaryReader reader)
     {
-        if (!SharedEntryProtocol.ExactLength(reader, 7))
+        if (!SharedEntryProtocol.ExactLength(reader, 17))
             return null;
         byte learned = reader.ReadByte();
-        if (learned > 1)
+        if (learned is < 1 or > 4)
             return null;
-        var snapshot = new WindSenseSnapshot(learned == 1, reader.ReadByte(), reader.ReadUInt16(),
-            reader.ReadUInt16(), reader.ReadSByte());
+        var snapshot = new WindSenseSnapshot(learned, reader.ReadByte(), reader.ReadUInt16(),
+            reader.ReadUInt16(), reader.ReadSByte(), ReadTreasure(reader), ReadTreasure(reader));
+        if (!snapshot.First.IsValid || !snapshot.Second.IsValid
+            || snapshot.Second != default && (snapshot.First == default || snapshot.First == snapshot.Second)
+            || snapshot.PulseRank != 3 && (snapshot.First != default || snapshot.Second != default))
+            return null;
         return () => Main.LocalPlayer.GetModPlayer<WindSensePlayer>().ApplyServerSnapshot(snapshot);
     }
+
+    private static WindSenseTreasure ReadTreasure(BinaryReader reader) =>
+        new(reader.ReadInt16(), reader.ReadInt16(), (WindSenseTreasureKind)reader.ReadByte());
 }

@@ -9,7 +9,7 @@
 - 当前安装包为 **v0.10.6**，开发源码沿用同一构建版本号。内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，构建基线为 Terraria 1.4.4.9、tModLoader v2026.09.3.1。 [当前安装包](releases/DrunkenTwinForms.tmod)
 - PHOB-19 开发源码补齐影、霆、威、钧、风、鸢六派，共十二门武学、十一件武器。霆的一杆枪以右键切轻重架。开发版现有十二派、二十三件武器。 [新增武学操作与配方](docs/weapon-player-guide.md#phob-19-新增武学)
 - v0.10.6 补齐 tModLoader 工坊发布需要的作者元数据，并按 Steam 当前稳定版 tModLoader 重新构建验证，玩法和像素内容沿用 v0.10.5。
-- v0.11 开发线已加入听风辨位的一、二重。默认按 **G** 寻找未点亮的界碑，通过听风玉哨晋升二重。 [玩家指南](docs/weapon-player-guide.md#听风辨位v011-开发版)
+- v0.12 开发线的听风辨位共有四重。默认按 **G** 寻找未点亮的界碑。三重可局部寻珍和识破，四重可短暂获得原版洞穴探险视野并标记首领破绽。 [玩家指南](docs/weapon-player-guide.md#听风辨位v012-开发版)
 - v0.12 开发线补齐江湖药匣五阶合成，加入丹霞驱散、碧落护体与服务端确认的乾坤金匣精元回复。 [玩家指南](docs/weapon-player-guide.md#江湖药匣开发版)
 
 - v0.12 开发线的 PHOB-40 提供 13 本心法、独立心法栏和材料突破模块。 [心法规则与当前覆盖](docs/weapon-player-guide.md#心法v012-开发模块)

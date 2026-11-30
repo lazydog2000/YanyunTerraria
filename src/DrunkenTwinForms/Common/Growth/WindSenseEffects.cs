@@ -16,6 +16,13 @@ public sealed class WindSenseEffects : ModSystem
     internal static readonly Rectangle ThreatFrame = new(32, 0, 8, 24);
     private static readonly Rectangle CornerFrame = new(0, 32, 64, 64);
     private static readonly Color Gold = new(243, 215, 153);
+    private static readonly Rectangle TreasureWind = new(0, 0, 24, 16);
+    private static readonly Rectangle Ore = new(24, 0, 16, 16);
+    private static readonly Rectangle Crystal = new(40, 0, 16, 16);
+    private static readonly Rectangle Chest = new(56, 0, 16, 16);
+    private static readonly Rectangle Revealed = new(0, 16, 24, 24);
+    private static readonly Rectangle Breach = new(24, 16, 24, 24);
+    private static Asset<Texture2D> ranksArt;
     internal static ModKeybind PulseKey { get; private set; }
     internal static Asset<Texture2D> Art { get; private set; }
 
@@ -25,12 +32,14 @@ public sealed class WindSenseEffects : ModSystem
             return;
         PulseKey = KeybindLoader.RegisterKeybind(Mod, "WindSense", "G");
         Art = ModContent.Request<Texture2D>(Mod.Name + "/Assets/WindSenseFx");
+        ranksArt = ModContent.Request<Texture2D>(Mod.Name + "/Assets/WindSenseRanksFx");
     }
 
     public override void Unload()
     {
         PulseKey = null;
         Art = null;
+        ranksArt = null;
         WindSensePlayer.UnloadRoutes();
     }
 
@@ -38,15 +47,16 @@ public sealed class WindSenseEffects : ModSystem
     {
         var wind = Main.LocalPlayer.GetModPlayer<WindSensePlayer>();
         byte rank = wind.ActiveRank;
-        if (rank == 0 || Main.mapFullscreen || Art?.IsLoaded != true)
+        if (Main.mapFullscreen || Art?.IsLoaded != true || ranksArt?.IsLoaded != true)
             return;
 
         var batch = Main.spriteBatch;
-        batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
-            DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
-        if (wind.PulseAge < WindSensePlayer.SweepTicks)
+        bool drawing = rank != 0;
+        if (drawing)
+            BeginWorldBatch(batch);
+        if (rank != 0 && wind.PulseAge < WindSensePlayer.SweepTicks)
             DrawWave(batch, wind, rank);
-        if (wind.Bearing != WindSensePlayer.NoBearing)
+        if (rank != 0 && wind.Bearing != WindSensePlayer.NoBearing)
         {
             float angle = wind.Bearing * MathHelper.TwoPi / WindSensePlayer.BearingCount;
             Vector2 direction = angle.ToRotationVector2();
@@ -58,14 +68,72 @@ public sealed class WindSenseEffects : ModSystem
             batch.Draw(Art.Value, anchor + direction * (44f + travel * 18f), WindFrame,
                 Color.White * ((.38f - travel * .23f) * endFade), angle, new Vector2(10, 8), .72f, SpriteEffects.None, 0f);
         }
-        batch.End();
+        if (rank == 3 && wind.PulseAge < WindSensePlayer.TreasureTicks)
+        {
+            DrawTreasure(batch, wind, wind.FirstTreasure, 38f);
+            DrawTreasure(batch, wind, wind.SecondTreasure, 64f);
+        }
+
+        foreach (NPC npc in Main.ActiveNPCs)
+        {
+            var exposure = npc.GetGlobalNPC<WindSenseExposure>();
+            int breach = exposure.BreachVisualTicks;
+            int reveal = exposure.RevealVisualTicks;
+            if (breach == 0 && reveal == 0)
+                continue;
+            if (!drawing)
+            {
+                BeginWorldBatch(batch);
+                drawing = true;
+            }
+            var anchor = npc.Top - Main.screenPosition;
+            if (reveal > 0)
+                DrawCue(batch, Revealed, anchor + new Vector2(0f, -10f), reveal);
+            if (breach > 0)
+                DrawCue(batch, Breach, anchor + new Vector2(reveal > 0 ? 22f : 0f, -10f), breach);
+        }
+        if (drawing)
+            batch.End();
+    }
+
+    private static void BeginWorldBatch(SpriteBatch batch) => batch.Begin(SpriteSortMode.Deferred,
+        BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone,
+        null, Main.GameViewMatrix.TransformationMatrix);
+
+    private static void DrawCue(SpriteBatch batch, Rectangle frame, Vector2 position, int ticks) =>
+        batch.Draw(ranksArt.Value, position, frame, Color.White * Math.Min(ticks / 18f, 1f),
+            0f, new Vector2(frame.Width, frame.Height) * .5f, 1f, SpriteEffects.None, 0f);
+
+    private static void DrawTreasure(SpriteBatch batch, WindSensePlayer wind, WindSenseTreasure treasure, float offset)
+    {
+        if (treasure.Kind == WindSenseTreasureKind.None)
+            return;
+        int remaining = WindSensePlayer.TreasureTicks - wind.PulseAge;
+        float alpha = Math.Min(remaining / 24f, 1f);
+        Vector2 delta = treasure.Position - wind.Player.Center;
+        Vector2 direction = delta.SafeNormalize(Vector2.UnitY);
+        if (delta.LengthSquared() > offset * offset)
+            batch.Draw(ranksArt.Value, wind.Player.Center - Main.screenPosition + direction * offset, TreasureWind,
+                Color.White * alpha, direction.ToRotation(), new Vector2(12f, 8f), 1f, SpriteEffects.None, 0f);
+
+        if (!treasure.StillPresent)
+            return;
+        Rectangle frame = treasure.Kind switch
+        {
+            WindSenseTreasureKind.Chest => Chest,
+            WindSenseTreasureKind.Crystal => Crystal,
+            _ => Ore
+        };
+        DrawCue(batch, frame, treasure.Position - Main.screenPosition, remaining);
+        Vector3 light = treasure.Kind == WindSenseTreasureKind.Chest ? new(.32f, .24f, .10f) : new(.09f, .30f, .23f);
+        Lighting.AddLight(treasure.Position, light * alpha);
     }
 
     private static void DrawWave(SpriteBatch batch, WindSensePlayer wind, byte rank)
     {
         const int arcs = 48;
         float progress = wind.PulseAge / (float)WindSensePlayer.SweepTicks;
-        float radius = progress * (rank == 2 ? WindSensePlayer.SecondRange : WindSensePlayer.FirstRange);
+        float radius = progress * WindSensePlayer.Range(rank);
         Vector2 center = wind.PulseOrigin - Main.screenPosition;
         for (int index = 0; index < arcs; index++)
         {

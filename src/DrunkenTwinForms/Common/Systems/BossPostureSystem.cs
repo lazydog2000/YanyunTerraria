@@ -81,7 +81,8 @@ public sealed class BossPostureSystem : ModSystem
         return MartialCombatMath.Authority && MartialCombatMath.Available(player)
             && Instance.encounters.TryGetValue(boss.whoAmI, out var encounter)
             && ReferenceEquals(encounter.Boss, boss) && encounter.IsLive && encounter.Participates(player)
-            && encounter.Posture.AdvanceTo(Main.GameUpdateCount) && encounter.Posture.TryApplyPressure(amount);
+            && encounter.Posture.AdvanceTo(Main.GameUpdateCount)
+            && encounter.Posture.TryApplyPressure(WindSenseExposure.ScalePostureDamage(boss, player, amount));
     }
 
     internal void ForgetPlayer(int player) => sentDisplays[player] = default;
