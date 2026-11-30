@@ -92,14 +92,20 @@ def weapon(school, form):
     elif "dart" in form:
         draw.ellipse((2, y - 3, 10, y + 3), fill=colors[0], outline=colors[1])
         draw.rectangle((4, y - 1, 7, y + 1), fill=colors[5])
-        p([(8, -2), (14, -3), (17, -6), (length - 2, 0),
-           (17, 6), (13, 3), (8, 2)], 4 if school == "Feng" else 2)
-        p([(13, 0), (17, -4), (length - 4, 0), (17, 3)], 3, None)
         if school == "Yuan":
-            l([(14, -5), (17, -8), (21, -6)], 4)
-            l([(14, 5), (17, 8), (21, 6)], 1)
+            p([(7, -2), (11, -3), (14, -7), (19, -7), (18, -4), (22, -4),
+               (24, 0), (20, 3), (17, 3), (16, 6), (12, 5), (13, 2), (7, 2)], 2)
+            l([(14, -5), (17, -6), (16, -3), (20, -3)], 4)
+            l([(19, -1), (23, 0), (20, 1)], 3)
+            l([(11, 2), (14, 3), (13, 5)], 1)
         else:
+            p([(7, -2), (12, -2), (14, -5), (17, -4), (22, 0),
+               (17, 4), (14, 5), (12, 2), (7, 2)], 4)
+            p([(13, -1), (16, -3), (21, 0), (16, 3), (14, 1)], 2, None)
+            l([(17, -1), (21, 0), (18, 1)], 3)
             l([(8, 2), (6, 5), (9, 7)], 4)
+        draw.rectangle((4, y - 1, 6, y + 1), fill=colors[0])
+        draw.point((5, y - 2), fill=colors[4])
     elif form == "gauntlet":
         p([(2, -5), (7, -6), (12, -5), (15, -8), (21, -8), (23, -4),
            (23, 4), (19, 8), (12, 8), (9, 6), (3, 6)], 1)
@@ -108,7 +114,10 @@ def weapon(school, form):
         l([(14, -5), (19, -6), (21, -4)])
         l([(3, -4), (4, 4)], 4, 2)
         p([(9, -2), (12, -3), (15, 0), (12, 3), (9, 2)], 4)
-        l([(19, 1), (19, 4)], 5)
+        l([(18, 1), (19, 1), (19, 4)], 1)
+        l([(21, -3), (20, -1)], 0)
+        l([(21, 1), (20, 3)], 3)
+        l([(6, -4), (8, -3), (8, 3)], 2)
     else:
         p([(1, -1), (4, -3), (14, -2), (16, 2), (4, 3), (1, 2)], 5)
         for x in [4, 7, 10]:
@@ -191,8 +200,12 @@ def ribbon(draw, ink, center, radius, begin, end, width, squash=1):
 def effects(school):
     colors = palette(school)
     _, dark, mid, pale, accent, wrap, spark = colors
-    atlas = Image.new("RGBA", (4 * CELL, len(SHAPES) * CELL))
-    for row, shape in enumerate(SHAPES):
+    shapes = SHAPES + {
+        "Feng": ("rope signal", "dart contact"),
+        "Ting": ("light spear", "heavy spear"),
+    }.get(school, ())
+    atlas = Image.new("RGBA", (4 * CELL, len(shapes) * CELL))
+    for row, shape in enumerate(shapes):
         for frame in range(4):
             sprite = Image.new("RGBA", (CELL, CELL))
             d = ImageDraw.Draw(sprite)
@@ -254,6 +267,10 @@ def effects(school):
                     for x in range(0, 16, 4):
                         d.line((x, 63, x + 3, 60), fill=accent, width=1)
                         d.point((x + 1, 60), fill=pale)
+            elif shape in ("rope signal", "dart contact"):
+                feng_dart_effect(d, colors, frame, shape, strength)
+            elif shape in ("light spear", "heavy spear"):
+                ting_spear_effect(d, colors, frame, shape, strength)
             elif school == "Feng":
                 dy = [3, 0, -3, 1][frame]
                 d.line([(7, 39), (14, 35), (23, 39), (30, 35 + dy)], fill=glow, width=3)
@@ -274,6 +291,64 @@ def effects(school):
                 d.rectangle((49, 28, 50, 29), fill=(*dark, 255))
             atlas.alpha_composite(sprite, (frame * CELL, row * CELL))
     return atlas
+
+
+def feng_dart_effect(d, colors, frame, shape, strength):
+    _, _, _, _, accent, wrap, spark = colors
+    start_color = (*wrap, strength)
+    glow = (*accent, strength)
+    core = (*spark, min(255, strength + 11))
+    # The moving patch has transparent gaps between its three layers.
+    if shape == "rope signal":
+        lean = (0, 1, 2, 1)[frame]
+        d.polygon([(23, 32), (33, 27 - lean), (39, 28), (35, 30),
+                   (39, 33), (34, 36 + lean), (27, 34)], fill=start_color)
+        d.polygon([(26, 32), (34, 28 - lean), (37, 29), (33, 32),
+                   (37, 33), (34, 35 + lean), (30, 33)], fill=glow)
+        d.line([(31, 32), (35, 30), (37, 30)], fill=core)
+        d.point((25, 29), fill=glow)
+        d.point((28, 36), fill=glow)
+    else:
+        span = (4, 7, 12, 14)[frame]
+        for side in (-1, 1):
+            d.polygon([(29, 32), (33, 32 - side * 2), (32 + span, 32 - side * span),
+                       (35, 32 - side * span), (35, 32 - side * 6)], fill=glow)
+            d.line([(33, 32), (36, 32 - side * span * 2 // 3)], fill=core, width=2)
+            d.point((32 + span, 32 - side * (span + 1)), fill=core)
+            d.point((34, 32 - side * (span + 3)), fill=glow)
+        d.polygon([(28, 32), (33, 29), (39, 32), (33, 35)], fill=core)
+
+
+def ting_spear_effect(d, colors, frame, shape, strength):
+    _, dark, mid, pale, accent, _, spark = colors
+    # Light stance carries a thin edge from the physical point into its longer reach.
+    if shape == "light spear":
+        far = (38, 48, 60, 57)[frame]
+        flare = (2, 4, 6, 3)[frame]
+        d.polygon([(6, 34), (21, 30 - flare), (36, 31 - flare // 2), (far, 32),
+                   (37, 34 + flare), (22, 34 + flare // 2)], fill=(*dark, strength - 20))
+        d.polygon([(13, 33), (22, 31 - flare), (33, 31), (far, 32),
+                   (32, 34), (21, 36)], fill=(*accent, strength))
+        d.line([(20, 32), (31, 32), (far, 32)], fill=(*spark, strength), width=2 if frame == 2 else 1)
+        d.line([(23, 37), (35, 36), (far - 9, 34)], fill=(*pale, strength - 17))
+        d.point((18, 28 - flare), fill=(*accent, strength))
+    else:
+        # A compact face with broken vertical plates, followed by separated fragments.
+        seam = (10, 14, 20, 21)[frame]
+        for side in (-1, 1):
+            def xy(x, span):
+                return x, 32 + span * side
+
+            d.polygon([xy(29, 2), xy(37, seam - 3), xy(47, seam), xy(56, seam - 6),
+                       xy(56, 3), xy(49, 1), xy(39, 4)], fill=(*dark, strength))
+            d.polygon([xy(36, 3), xy(43, seam - 2), xy(52, seam - 5), xy(55, 4),
+                       xy(50, 3), xy(44, 7)], fill=(*mid, strength))
+            d.line([xy(43, seam - 4), xy(50, seam - 4), xy(54, 6)], fill=(*pale, strength), width=2)
+            d.line([xy(47, 7), xy(52, 5), xy(55, 3)], fill=(*accent, strength), width=2)
+            if frame >= 2:
+                d.polygon([xy(32, seam), xy(37, seam + 4), xy(41, seam + 2), xy(36, seam - 1)],
+                          fill=(*mid, strength - 18))
+        d.polygon([(44, 32), (51, 29), (56, 32), (51, 35)], fill=(*spark, strength))
 
 
 SHAPES = ("sweep", "thrust", "burst", "guard", "rope", "companion")

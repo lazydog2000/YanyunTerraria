@@ -438,7 +438,7 @@ public sealed class PairedTechnique : ModProjectile
         PairedMotion motion = Motion;
         int facing = Facing(owner);
         Vector2 hand = Hand(owner);
-        PairedTechniqueArt.Draw(weapon, motion, age, facing, WeaponAngle(facing, age), aim, hand,
+        PairedTechniqueArt.Draw(owner, weapon, Move, motion, age, facing, WeaponAngle(facing, age), aim, hand,
             ImpactCenter(owner), Path(owner, motion, facing), hasCompanionTarget, Empowered || Counter, lightColor);
         return false;
     }
