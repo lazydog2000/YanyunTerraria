@@ -4,6 +4,8 @@ PHOB-54 为 PHOB-46 准备的原创雪原／暗夜界碑镇守。帷相是兜帽
 
 [分层 OpenRaster 原稿](rime-arbiter.ora) · [1× 深浅雪原对照](rime-arbiter-1x.png) · [逐格锚点](anchors.json)
 
+PHOB-46 实装沿用双相图集。帷相首领头像从角色图集第一格的 `(37, 8)` 裁出 `30×30`，包内路径为 `Assets/Bosses/RimeArbiterHead.png`。霜绫残片的 [24×24 分层源图](rimewoven-remnant.ora) 有深色外缘、冷蓝织面、霜晶与金线四层，合成图为 `Content/Items/RimewovenRemnant.png`。
+
 ## 图集与分镜 / Atlases and storyboard
 
 | 格区（从上到下） | 从左到右的关键画面 | 用途 |

@@ -38,7 +38,12 @@ public enum BoundaryStoneResult : byte
     NoReturnStone
 }
 
-internal enum BoundaryAction : byte { Return = 0, Challenge = 1, Retry = 2, RampartChallenge = 3, RampartRetry = 4 }
+internal enum BoundaryAction : byte
+{
+    Return = 0, Challenge = 1, Retry = 2,
+    RampartChallenge = 3, RampartRetry = 4,
+    RimeChallenge = 5, RimeRetry = 6
+}
 
 public sealed class BoundaryStoneTravelSystem : ModSystem
 {
@@ -357,7 +362,9 @@ public sealed class BoundaryStoneTravelSystem : ModSystem
         }
         else if (action is BoundaryAction.RampartChallenge or BoundaryAction.RampartRetry)
             RampartWardenEncounter.RequestChallenge(player, retry: action == BoundaryAction.RampartRetry);
-        else
+        else if (action is BoundaryAction.RimeChallenge or BoundaryAction.RimeRetry)
+            RimeArbiterEncounter.RequestChallenge(player, retry: action == BoundaryAction.RimeRetry);
+        else if (action is BoundaryAction.Challenge or BoundaryAction.Retry)
             ShadowPuppetEncounter.RequestChallenge(player, retry: action == BoundaryAction.Retry);
     }
 

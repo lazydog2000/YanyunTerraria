@@ -22,7 +22,7 @@ public enum PosturePressResult
 public sealed class BossPostureSystem : ModSystem
 {
     private sealed record Encounter(ulong Id, NPC Boss, ModNPC Owner, BossPosture Posture,
-        Func<Player, bool> Participates, Func<Player, PostureAttack> SelectStrike)
+        Func<Player, bool> Participates, Func<Player, PostureAttack> SelectStrike, bool AllowsExecution)
     {
         internal bool IsLive => Boss.active && Boss.life > 0 && ReferenceEquals(Main.npc[Boss.whoAmI], Boss)
             && ReferenceEquals(Boss.ModNPC, Owner);
@@ -50,7 +50,10 @@ public sealed class BossPostureSystem : ModSystem
     /// and validating / committing execution through BossPosture.TryExecute.
     /// </summary>
     public static ulong Register(NPC boss, BossPosture posture, Func<Player, bool> participates,
-        Func<Player, PostureAttack> selectStrike)
+        Func<Player, PostureAttack> selectStrike) => Register(boss, posture, participates, selectStrike, true);
+
+    internal static ulong Register(NPC boss, BossPosture posture, Func<Player, bool> participates,
+        Func<Player, PostureAttack> selectStrike, bool allowsExecution)
     {
         if (!MartialCombatMath.Authority || boss is not { active: true } || posture == null || participates == null
             || selectStrike == null || (uint)boss.whoAmI >= Main.maxNPCs || !ReferenceEquals(Main.npc[boss.whoAmI], boss))
@@ -60,7 +63,7 @@ public sealed class BossPostureSystem : ModSystem
             && previous.IsLive && ReferenceEquals(previous.Posture, posture))
             return previous.Id;
         ulong id = ++system.nextEncounter;
-        system.encounters[boss.whoAmI] = new Encounter(id, boss, boss.ModNPC, posture, participates, selectStrike);
+        system.encounters[boss.whoAmI] = new Encounter(id, boss, boss.ModNPC, posture, participates, selectStrike, allowsExecution);
         return id;
     }
 
@@ -130,7 +133,7 @@ public sealed class BossPostureSystem : ModSystem
             return display;
         var encounter = FindEncounter(player, out var strike);
         return encounter == null ? default : new(encounter.Id, strike?.Id ?? 0,
-            encounter.Posture.Qi, strike?.Cue ?? default, encounter.Posture.ExecutionWindow.HasValue);
+            encounter.Posture.Qi, strike?.Cue ?? default, encounter.AllowsExecution && encounter.Posture.ExecutionWindow.HasValue);
     }
 
     private Encounter FindEncounter(Player player, out PostureAttack selectedStrike)
