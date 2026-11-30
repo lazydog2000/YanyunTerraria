@@ -1,5 +1,6 @@
 using System;
 using DrunkenTwinForms.Common.Systems;
+using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
 using Terraria;
@@ -34,6 +35,12 @@ public sealed class MedicineBoxPlayer : ModPlayer
     }
 
     public override void UpdateDead() => PostUpdate();
+
+    public override void ModifyHurt(ref Player.HurtModifiers modifiers)
+    {
+        if (Player.HasBuff<BiluoGuardBuff>())
+            modifiers.FinalDamage *= BiluoGuardBuff.DamageMultiplier;
+    }
 
     public override void SaveData(TagCompound tag)
     {
