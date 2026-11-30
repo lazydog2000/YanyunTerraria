@@ -195,8 +195,6 @@ public sealed class ShadowPuppetEncounter : ModSystem
 
 public sealed class ShadowPuppetThreadSeal : ModItem
 {
-    public override string Texture => "DrunkenTwinForms/Content/NPCs/Bosses/ShadowPuppetBoss_Head_Boss";
-
     public override void SetDefaults()
     {
         Item.width = 34;
