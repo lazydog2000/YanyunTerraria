@@ -82,6 +82,7 @@ public sealed class MedicineBoxPlayer : ModPlayer
             return;
         DustProgression.SyncSlot(Player, slot);
         NetMessage.SendData(MessageID.PlayerLifeMana, -1, Player.whoAmI, number: Player.whoAmI);
+        NetMessage.SendData(MessageID.PlayerBuffs, number: Player.whoAmI);
         MedicineBoxProtocol.SendResult(this, instanceId, box.Charges, healed);
     }
 

@@ -69,9 +69,11 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
             VerifyRest(actor, source, clay, dew);
             Mod.Logger.Info("MEDICINE_BOX_CHECK PASS dedicated vanilla and registered boss gates, post-fight recovery, repeat rest, exact-item native sync and local rest");
             VerifyUpgrades(actor, source, danxia, biluo, golden);
-            Mod.Logger.Info("MEDICINE_BOX_CHECK PASS higher-tier healing, dispels, guard stacking, Jingyuan, rejection gates and reconnect readback");
+            Mod.Logger.Info("MEDICINE_BOX_CHECK PASS single-player higher-tier healing, dispels, guard stacking, Jingyuan, rejection gates and reconnect readback");
+            VerifyServerConfirmedEffects(actor, danxia, biluo, golden);
+            Mod.Logger.Info("MEDICINE_BOX_CHECK PASS authoritative Danxia dispel, Biluo guard, Golden +8/+25, and repeated-request rejection");
             VerifyOwningClient(actor);
-            Mod.Logger.Info("MEDICINE_BOX_CHECK PASS in-process owner input, local effects and remote-player isolation");
+            Mod.Logger.Info("MEDICINE_BOX_CHECK PASS owner waits for server confirmation, applies the returned dose, and rejects remote-player input");
             Mod.Logger.Info("MEDICINE_BOX_CHECK ALL PASSED");
         }
         finally
@@ -377,23 +379,109 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
         var biluo = (MedicineBox)actor.inventory[3].ModItem;
         Main.netMode = NetmodeID.MultiplayerClient;
         actor.statLife = 100;
+        ApplyCharges(danxia, 5);
+        ApplyCharges(biluo, 6);
         actor.AddBuff(BuffID.Bleeding, 60, quiet: true);
         actor.AddBuff(BuffID.OnFire, 60, quiet: true);
         FinishCooldown(state);
         Press(actor, 2);
-        Require(actor.statLife == 210 && danxia.Charges == 3 && !actor.HasBuff(BuffID.Bleeding) && !actor.HasBuff(BuffID.OnFire),
-            "native owner input applies Danxia's treatment in multiplayer client mode");
+        Require(actor.statLife == 100 && danxia.Charges == 5 && actor.HasBuff(BuffID.Bleeding)
+            && actor.HasBuff(BuffID.OnFire) && state.CooldownTicks == 0,
+            "owner input waits for the server without predicting healing, charges, cooldown or dispels");
+        ApplyServerUseReceipt(state, danxia, 4, 110);
+        Require(actor.statLife == 210 && danxia.Charges == 4 && state.CooldownTicks == FullCooldownTicks
+            && actor.HasBuff(BuffID.Bleeding) && actor.HasBuff(BuffID.OnFire),
+            "server confirmation applies one heal and dose while buff state awaits Terraria synchronization");
         FinishCooldown(state);
         Press(actor, 3);
-        Require(actor.statLife == 360 && biluo.Charges == 4 && actor.HasBuff<BiluoGuardBuff>() && DamageAfterModifiers(actor, 1f) == 85,
-            "owning client applies the guard to its incoming damage");
+        Require(actor.statLife == 210 && biluo.Charges == 6 && !actor.HasBuff<BiluoGuardBuff>(),
+            "owner does not predict Biluo's healing, dose or guard before server confirmation");
+        ApplyServerUseReceipt(state, biluo, 5, 150);
+        Require(actor.statLife == 360 && biluo.Charges == 5 && state.CooldownTicks == FullCooldownTicks
+            && !actor.HasBuff<BiluoGuardBuff>(),
+            "server confirmation applies Biluo's heal while the authoritative buff packet carries its guard");
         FinishCooldown(state);
+        int life = actor.statLife;
+        int doses = biluo.Charges;
         Main.myPlayer = 1;
-        Require(biluo.UseItem(actor) == null && actor.statLife == 360 && biluo.Charges == 4,
+        Require(biluo.UseItem(actor) == null && actor.statLife == life && biluo.Charges == doses,
             "a remote client cannot run another owner's dose");
         Main.myPlayer = actor.whoAmI;
         Main.netMode = NetmodeID.SinglePlayer;
     }
+
+    private static void VerifyServerConfirmedEffects(Player actor, Item danxiaItem, Item biluoItem, Item goldenItem)
+    {
+        var state = actor.GetModPlayer<MedicineBoxPlayer>();
+        var jingyuan = actor.GetModPlayer<JingyuanPlayer>();
+        var danxia = (MedicineBox)danxiaItem.ModItem;
+        var biluo = (MedicineBox)biluoItem.ModItem;
+        var golden = (MedicineBox)goldenItem.ModItem;
+        int oldOwner = Main.myPlayer;
+        Main.netMode = NetmodeID.Server;
+        Main.myPlayer = Main.maxPlayers;
+        InvokeInternal(state, "AcceptProfile", 0);
+        InvokeInternal(jingyuan, "AcceptProfile", 0, 40);
+
+        actor.inventory[2] = danxiaItem;
+        actor.inventory[3] = biluoItem;
+        actor.inventory[4] = goldenItem;
+        actor.selectedItem = 2;
+        actor.statLife = 100;
+        ApplyCharges(danxia, 5);
+        actor.AddBuff(BuffID.Bleeding, 300, quiet: true);
+        actor.AddBuff(BuffID.OnFire, 300, quiet: true);
+        actor.AddBuff(BuffID.Poisoned, 300, quiet: true);
+        UseOnServer(state, 2, danxia);
+        Require(actor.statLife == 210 && danxia.Charges == 4 && !actor.HasBuff(BuffID.Bleeding)
+            && !actor.HasBuff(BuffID.OnFire) && actor.HasBuff(BuffID.Poisoned) && jingyuan.Current == 48,
+            "authority confirms Danxia heal, exact dispels, and one 8-point recovery");
+        UseOnServer(state, 2, danxia);
+        Require(actor.statLife == 210 && danxia.Charges == 4 && jingyuan.Current == 48,
+            "replayed Danxia request cannot heal, spend or recover twice during cooldown");
+
+        FinishCooldown(state);
+        actor.selectedItem = 3;
+        actor.statLife = 100;
+        ApplyCharges(biluo, 6);
+        UseOnServer(state, 3, biluo);
+        Require(actor.statLife == 250 && biluo.Charges == 5 && actor.HasBuff<BiluoGuardBuff>()
+            && jingyuan.Current == 56 && DamageAfterModifiers(actor, 1f) == 85,
+            "authority confirms Biluo guard and one 8-point recovery");
+
+        FinishCooldown(state);
+        actor.selectedItem = 4;
+        actor.statLife = 100;
+        ApplyCharges(golden, 7);
+        UseOnServer(state, 4, golden);
+        Require(actor.statLife == 300 && golden.Charges == 6 && jingyuan.Current == 89,
+            "authority confirms Golden base 8 and separate 25-point recovery once");
+        UseOnServer(state, 4, golden);
+        Require(actor.statLife == 300 && golden.Charges == 6 && jingyuan.Current == 89,
+            "replayed Golden request cannot duplicate its dose or either Jingyuan award");
+
+        actor.ClearBuff(ModContent.BuffType<BiluoGuardBuff>());
+        Main.myPlayer = oldOwner;
+        Main.netMode = NetmodeID.SinglePlayer;
+    }
+
+    private static int FullCooldownTicks => (int)typeof(MedicineBoxPlayer)
+        .GetField("FullCooldownTicks", BindingFlags.Static | BindingFlags.NonPublic)!.GetRawConstantValue()!;
+
+    private static Guid InstanceId(MedicineBox box) => (Guid)typeof(MedicineBox)
+        .GetProperty("InstanceId", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(box)!;
+
+    private static void ApplyCharges(MedicineBox box, int charges) => InvokeInternal(box, "ApplyCharges", charges);
+
+    private static void ApplyServerUseReceipt(MedicineBoxPlayer state, MedicineBox box, int charges, int healed) =>
+        InvokeInternal(state, "ApplyUse", FullCooldownTicks, InstanceId(box), charges, healed);
+
+    private static void UseOnServer(MedicineBoxPlayer state, int slot, MedicineBox box) =>
+        InvokeInternal(state, "TryUse", slot, InstanceId(box));
+
+    private static object InvokeInternal(object instance, string method, params object[] arguments) =>
+        instance.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(instance, arguments);
 
     private static int DamageAfterModifiers(Player player, float existingMultiplier)
     {

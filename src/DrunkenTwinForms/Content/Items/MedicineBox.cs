@@ -70,7 +70,6 @@ public abstract class MedicineBox : ModItem
         if (Main.netMode == NetmodeID.SinglePlayer)
         {
             player.Heal(healed);
-            OnDoseTaken(player, lifeBefore);
         }
         else
         {
@@ -78,6 +77,8 @@ public abstract class MedicineBox : ModItem
             bool credited = false;
             player.GetModPlayer<JingyuanPlayer>().RewardHealing(lifeBefore, ref credited);
         }
+
+        OnDoseTaken(player, lifeBefore);
         return true;
     }
 
