@@ -82,7 +82,8 @@ public sealed class JingyuanPlayer : ModPlayer
         PostUpdate();
     }
 
-    internal JingyuanPrimaryCredit BeginPrimary() => new(this, RecoverySession);
+    internal JingyuanPrimaryCredit BeginPrimary() =>
+        new(this, RecoverySession, WeaponTuning.Has(Player.HeldItem, Tuning.Recovery) ? 2 : 0);
 
     public override bool PreItemCheck()
     {
@@ -132,13 +133,16 @@ public sealed class JingyuanPlayer : ModPlayer
     }
 
     /// <summary>Keep one credit flag on the authoritative basic attack and share it across all of its hits.</summary>
-    public int RewardPrimaryHit(NPC target, int damageDone, ref bool credited)
+    public int RewardPrimaryHit(NPC target, int damageDone, ref bool credited) =>
+        RewardPrimaryHit(target, damageDone, ref credited, 0);
+
+    internal int RewardPrimaryHit(NPC target, int damageDone, ref bool credited, int tuningBonus)
     {
         if (!CanMutate || credited || damageDone <= 0 || target == null || target.friendly || target.immortal
             || target.dontTakeDamage || target.type == NPCID.TargetDummy)
             return 0;
         credited = true;
-        return Restore(PrimaryRecovery);
+        return Restore(PrimaryRecovery + tuningBonus);
     }
 
     /// <summary>Call after the authoritative red strike has a successful parry mark for this player.</summary>
@@ -227,13 +231,13 @@ public sealed class JingyuanPlayer : ModPlayer
         tier is >= 0 and <= LastDraught && current >= 0 && current <= CapacityFor(tier);
 }
 
-internal sealed class JingyuanPrimaryCredit(JingyuanPlayer state, object session)
+internal sealed class JingyuanPrimaryCredit(JingyuanPlayer state, object session, int tuningBonus)
 {
     private bool credited;
 
     internal void Reward(Player owner, NPC target, int damageDone)
     {
         if (state.Player == owner && state.RecoverySession == session)
-            state.RewardPrimaryHit(target, damageDone, ref credited);
+            state.RewardPrimaryHit(target, damageDone, ref credited, tuningBonus);
     }
 }

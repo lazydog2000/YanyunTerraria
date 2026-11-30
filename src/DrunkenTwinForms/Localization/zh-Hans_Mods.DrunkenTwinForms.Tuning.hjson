@@ -1,0 +1,26 @@
+Title: 兵器调律
+Choice: "{0} · {1}"
+Slot: 第 {0} 槽 · {1}
+Locked: "{0}（锁定）"
+None: 空
+Pressure: 破势
+Recovery: 回元
+Edge: 蓄锋
+Focus: 聚气
+PressureEffect: 完美卸势多造成 10% 真气伤害，至少额外 1 点。
+RecoveryEffect: 武学有效普攻额外回复 2 精元，每招只结算一次。
+EdgeEffect: 无名剑与无名枪的左键蓄力帧数缩短 10%。
+FocusEffect: 武器伤害提高 5%。
+Active: 调律：{0}
+Dormant: 停用调律：{0}
+Realm: 九重境界
+Advance: 突破
+RealmRank: 已达 {0}/9 重 · 当前生效 {1}/9 重
+RealmCost: 突破至第 {0} 重需要 {1}。
+ResultApplied: 铭刻完成。
+ResultAdvanced: 境界突破完成。
+ResultUnavailable: 请在无首领战时手持已开启的手札，或站在已点亮的界碑旁。
+ResultStageLimit: 当前世界尚未达到所需阶段。
+ResultChanged: 武器或境界已变化，请核对当前选择。
+ResultAlreadySet: 这件兵器已铭刻该词条。
+ResultNeedMaterials: 背包中缺少所需材料。

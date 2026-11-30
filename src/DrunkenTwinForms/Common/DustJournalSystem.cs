@@ -77,7 +77,8 @@ public sealed partial class DustJournalSystem : ModSystem
 
         if (Main.LocalPlayer.dead || Main.mapFullscreen
             || !Main.LocalPlayer.HasItem(ModContent.ItemType<DustCodex>())
-            || (!page.ShowingPreparation && Main.LocalPlayer.HeldItem.ModItem is not DustCodex) ||
+            || (!page.ShowingPreparation && Main.LocalPlayer.HeldItem.ModItem is not DustCodex
+                && BoundaryStoneTravelSystem.Instance.NearbyStone(Main.LocalPlayer) == null) ||
             Main.keyState.IsKeyDown(Keys.Escape) && Main.oldKeyState.IsKeyUp(Keys.Escape))
         {
             ui.SetState(null);
@@ -208,6 +209,7 @@ public sealed partial class DustJournalSystem : ModSystem
             dungeon = SkillRow(44);
             hardmode = SkillRow(44);
             plantera = SkillRow(50);
+            InitializeTuning();
 
             price = Label(details, "", .78f, 0, -100, bottom: true, wrap: true);
             price.TextColor = Gold;
@@ -227,6 +229,7 @@ public sealed partial class DustJournalSystem : ModSystem
             selectedSlot = -1;
             signature = null;
             preparationStatus.SetText("");
+            tuningFeedback.SetText("");
             SetPreparation(false);
             int owned = -1;
             for (int slot = 0; slot < BackpackSlots && owned < 0; slot++)
@@ -300,6 +303,10 @@ public sealed partial class DustJournalSystem : ModSystem
             if (temper != null && Main.netMode != NetmodeID.MultiplayerClient)
                 temper.EnsureJournalInstanceId();
             Guid instanceId = temper?.JournalInstanceId ?? Guid.Empty;
+            if (Main.netMode == NetmodeID.MultiplayerClient && !ShowingPreparation && item != null
+                && instanceId == Guid.Empty && TuningRules.CanManage(player))
+                player.GetModPlayer<RealmPlayer>().RequestIdentity(selectedSlot, item);
+            RefreshTuning(player, item, instanceId);
             int stage = Stage;
             int prefix = item?.prefix ?? 0;
             string culture = Language.ActiveCulture.Name;
@@ -377,6 +384,7 @@ public sealed partial class DustJournalSystem : ModSystem
             if (hasHardmode)
                 skills.Add(hardmode.Parent);
             skills.Add(plantera.Parent);
+            skills.Add(tuningRow);
         }
 
         private static UIList ScrollList(UIElement parent, int y, int bottom, int spacing)

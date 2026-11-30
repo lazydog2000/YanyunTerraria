@@ -32,6 +32,7 @@ public sealed partial class SharedEntryVerificationSystem : ModSystem
         VerifyPreparationAndReturn(arena);
         VerifyGrowthRoutes(arena);
         VerifyChallengeRoutes(arena);
+        VerifyTuning(arena);
         Mod.Logger.Info("PREPARATION_CHECK ALL PASSED");
     }
 

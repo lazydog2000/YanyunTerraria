@@ -20,6 +20,12 @@ public sealed class DustTempering : GlobalItem
     public int Tier { get; internal set; }
     public Guid JournalInstanceId { get; private set; }
 
+    internal void ApplyJournalInstanceId(Guid instanceId)
+    {
+        if (Main.netMode == NetmodeID.MultiplayerClient && JournalInstanceId == Guid.Empty)
+            JournalInstanceId = instanceId;
+    }
+
     internal bool EnsureJournalInstanceId()
     {
         if (JournalInstanceId != Guid.Empty)

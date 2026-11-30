@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Common;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -63,6 +64,7 @@ public sealed partial class MartialTechnique : ModProjectile
 
     private readonly HashSet<int> struck = new();
     private MartialAttack attack;
+    private bool tunedCharge;
     private Vector2 target;
     private int hitPhase = -1;
     private int lastTarget = -1;
@@ -213,6 +215,8 @@ public sealed partial class MartialTechnique : ModProjectile
             return null;
 
         technique.attack = attack;
+        if (kind is HongSwordBasic or HongSpearBasic)
+            technique.tunedCharge = WeaponTuning.Has(owner.HeldItem, Tuning.Edge);
         if (kind is HongSwordBasic or HongSwordSpecial or HongSwordMartial or HongSwordMartialFollowup)
             technique.swordSlot = owner.selectedItem;
         if (kind == ZunBladesEmpowered)
@@ -257,6 +261,8 @@ public sealed partial class MartialTechnique : ModProjectile
             writer.Write(swordTapStart);
             writer.Write(swordVolleySize);
         }
+        if (Kind is HongSpearBasic or HongSwordBasic)
+            writer.Write(tunedCharge);
     }
 
     public override void ReceiveExtraAI(BinaryReader reader)
@@ -266,6 +272,7 @@ public sealed partial class MartialTechnique : ModProjectile
         int shield = Kind == HongSpearBasic ? reader.ReadUInt16() : 0;
         sbyte tapStart = Kind == HongSwordBasic ? reader.ReadSByte() : (sbyte)-1;
         byte volleySize = Kind == HongSwordBasic ? reader.ReadByte() : (byte)0;
+        bool edge = Kind is (HongSpearBasic or HongSwordBasic) && reader.ReadBoolean();
         if (!MartialCombatMath.Authority)
         {
             Age = age;
@@ -273,6 +280,7 @@ public sealed partial class MartialTechnique : ModProjectile
             spearSpinShield = shield;
             swordTapStart = tapStart;
             swordVolleySize = volleySize;
+            tunedCharge = edge;
         }
     }
 
@@ -459,7 +467,7 @@ public sealed partial class MartialTechnique : ModProjectile
             NamelessFlameRing.Spawn(Projectile.GetSource_FromThis(), owner, Pivot, attack);
     }
 
-    private int SpearChargeTicks => flowSpinBoost ? Dungeon ? 30 : 60 : 120;
+    private int SpearChargeTicks => TuningRules.ChargeTicks(flowSpinBoost ? Dungeon ? 30 : 60 : 120, tunedCharge);
     private int SpearSpinAge => Math.Max(0, Age - SpearChargeTicks + 1);
     private float SpearSpinGrowth => MathHelper.Clamp(SpearSpinAge / (180f + Math.Min(600, spearSpinShield)), 0f, 1f);
     private float SpearSpinRadius => Hardmode ? 94f + 48f * SpearSpinGrowth + Math.Min(24f, spearSpinShield / 20f) : 91f;

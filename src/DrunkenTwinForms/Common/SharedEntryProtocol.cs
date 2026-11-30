@@ -21,7 +21,7 @@ internal static class SharedEntryProtocol
     internal const byte Activate = 110, CatalogRequest = 111, Travel = 112, Rest = 113, Parry = 114;
     internal const byte StoneCatalog = 115, StoneResult = 116, PostureState = 117;
     internal const byte BoundaryAction = 140, RestVitals = 141;
-    internal const byte LastOpcode = RestVitals;
+    internal const byte LastOpcode = TuningProtocol.Identity;
     [ThreadStatic]
     private static int frameEnd;
 
@@ -96,7 +96,8 @@ internal static class SharedEntryProtocol
         int mode = Main.netMode;
         bool request = opcode is <= Parry or JingyuanProtocol.Profile or JingyuanProtocol.Drink
             or WindSenseProtocol.Request or MedicineBoxProtocol.Request or InnerWayProtocol.Profile or InnerWayProtocol.Action
-            or CombatMysticProtocol.Profile or CombatMysticProtocol.Action or ExplorationProtocol.Request or BoundaryAction;
+            or CombatMysticProtocol.Profile or CombatMysticProtocol.Action or ExplorationProtocol.Request or BoundaryAction
+            or TuningProtocol.Profile or TuningProtocol.Action;
         if ((request ? mode != NetmodeID.Server : mode != NetmodeID.MultiplayerClient) || !Remaining(reader, 17)
             || reader.ReadByte() != Version)
             return;
@@ -128,7 +129,7 @@ internal static class SharedEntryProtocol
             var session = player.GetModPlayer<SharedEntryPlayer>();
             if (!session.Accept(sequence) || (opcode == CatalogRequest && !session.CanSendCatalog())
                 || (opcode is not (CatalogRequest or JingyuanProtocol.Profile or MedicineBoxProtocol.Request
-                    or InnerWayProtocol.Profile or CombatMysticProtocol.Profile)
+                    or InnerWayProtocol.Profile or CombatMysticProtocol.Profile or TuningProtocol.Profile)
                     && (player.dead || player.ghost)))
                 return;
             apply(player);
@@ -176,6 +177,8 @@ internal static class SharedEntryProtocol
                 return ExplorationProtocol.ReadRequest(reader);
             case BoundaryAction:
                 return BoundaryStoneTravelSystem.ReadAction(reader);
+            case TuningProtocol.Profile or TuningProtocol.Action:
+                return TuningProtocol.ReadRequest(opcode, reader);
         }
         return null;
     }
@@ -227,6 +230,9 @@ internal static class SharedEntryProtocol
                 break;
             case RestVitals:
                 apply = BoundaryStoneTravelSystem.ReadRestVitals(reader);
+                break;
+            case TuningProtocol.Realm or TuningProtocol.Result or TuningProtocol.Identity:
+                apply = TuningProtocol.ReadResponse(opcode, reader);
                 break;
         }
         if (apply != null)

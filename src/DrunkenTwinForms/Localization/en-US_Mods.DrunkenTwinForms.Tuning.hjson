@@ -1,0 +1,26 @@
+Title: Weapon Tuning
+Choice: "{0} — {1}"
+Slot: Slot {0} · {1}
+Locked: "{0} (locked)"
+None: Empty
+Pressure: Pressure
+Recovery: Recovery
+Edge: Edge
+Focus: Focus
+PressureEffect: +10% posture damage on perfect deflection (minimum +1).
+RecoveryEffect: +2 Jingyuan on a valid martial primary, once per attack.
+EdgeEffect: Nameless Sword and Spear primary charges take 10% fewer frames.
+FocusEffect: +5% weapon damage.
+Active: Tuning: {0}
+Dormant: Dormant tuning: {0}
+Realm: Nine Realms
+Advance: Break through
+RealmRank: Recorded realm {0}/9 · Active realm {1}/9
+RealmCost: Realm {0} requires {1}.
+ResultApplied: Inscription applied.
+ResultAdvanced: Realm breakthrough complete.
+ResultUnavailable: Hold an open journal or stand at a lit boundary stone outside a boss fight.
+ResultStageLimit: This world has not reached the required stage.
+ResultChanged: The weapon or realm has changed. Check the current selection.
+ResultAlreadySet: This weapon already has that inscription.
+ResultNeedMaterials: The backpack is missing the required materials.
