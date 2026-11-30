@@ -22,8 +22,8 @@ public sealed class CombatMysticProtocol : ModSystem
     {
         if (Main.dedServ)
             return;
-        CastKey = KeybindLoader.RegisterKeybind(Mod, "CombatMysticCast", "H");
-        SwitchKey = KeybindLoader.RegisterKeybind(Mod, "CombatMysticSwitch", "J");
+        CastKey = KeybindLoader.RegisterKeybind(Mod, "CombatMysticCast", "U");
+        SwitchKey = KeybindLoader.RegisterKeybind(Mod, "CombatMysticSwitch", "I");
     }
 
     public override void Unload()

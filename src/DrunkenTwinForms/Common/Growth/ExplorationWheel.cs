@@ -28,7 +28,7 @@ public sealed class ExplorationWheel : ModSystem
     {
         if (Main.dedServ)
             return;
-        WheelKey = KeybindLoader.RegisterKeybind(Mod, "ExplorationWheel", "J");
+        WheelKey = KeybindLoader.RegisterKeybind(Mod, "ExplorationWheel", "L");
         CastKey = KeybindLoader.RegisterKeybind(Mod, "ExplorationCast", "K");
         art = ModContent.Request<Texture2D>(Mod.Name + "/Assets/ExplorationWheel");
         manuals = new[]
