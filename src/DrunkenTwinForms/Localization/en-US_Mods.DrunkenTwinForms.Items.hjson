@@ -88,3 +88,30 @@ InnerWayNotes: {
 	DisplayName: Martial Training Notes
 	Tooltip: Each inner-way breakthrough costs two notes. These can be combined with Curtainfall Training Notes.
 }
+
+CloudstepCharm: {
+	DisplayName: Cloudstep Pendant
+	Tooltip:
+		'''
+		Keeps Swallow Step and adds up to two extra jumps with Triple Swallow
+		Double-tap Down in the air for Mighty Landing, cutting posture and granting brief damage reduction
+		'''
+}
+
+WindridingCharm: {
+	DisplayName: Windriding Pendant
+	Tooltip:
+		'''
+		Keeps Swallow Step, Triple Swallow and Mighty Landing
+		A perfect parry or a Mighty Landing hit restores one Swallow Step
+		'''
+}
+
+MoondragonCharm: {
+	DisplayName: Moondragon Pendant
+	Tooltip:
+		'''
+		Keeps every Windriding Pendant move
+		A successful Swallow Step dodge restores 8 Jingyuan and a Mighty Landing hit restores 12 Jingyuan
+		'''
+}

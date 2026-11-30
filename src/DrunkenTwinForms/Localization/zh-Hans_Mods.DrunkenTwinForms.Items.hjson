@@ -88,3 +88,30 @@ InnerWayNotes: {
 	DisplayName: 武学心得
 	Tooltip: 每次心法突破消耗两份心得，可与幕落心得混用。
 }
+
+CloudstepCharm: {
+	DisplayName: 凌虚踏云佩
+	Tooltip:
+		'''
+		保留燕朝梁，空中再按跳跃最多两次可使出燕三叠
+		空中双按向下键施展万钧坠，震击、削减真气并在落地后短暂减伤
+		'''
+}
+
+WindridingCharm: {
+	DisplayName: 御风纵云佩
+	Tooltip:
+		'''
+		继承燕朝梁、燕三叠与万钧坠
+		完美卸势或万钧坠命中敌人后，恢复一次燕朝梁
+		'''
+}
+
+MoondragonCharm: {
+	DisplayName: 踏月游龙佩
+	Tooltip:
+		'''
+		继承御风纵云佩的全部身法
+		燕朝梁成功闪避回复 8 精元，万钧坠命中敌人回复 12 精元
+		'''
+}

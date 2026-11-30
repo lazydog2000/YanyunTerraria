@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using DrunkenTwinForms.Common;
+using DrunkenTwinForms.Common.Systems;
 using DrunkenTwinForms.Content.Items;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -17,6 +19,9 @@ public sealed class HeavyLandingImpact : ModProjectile
     private const float HitRadius = 100f;
     private const float HitPower = 1f;
     private const float HitKnockback = .85f;
+    private const int MightyPostureDamage = 35;
+    private const int WaveFrameWidth = 200;
+    private const int WaveFrameHeight = 48;
 
     private readonly HashSet<int> hitRoots = new();
     private int age;
@@ -26,6 +31,7 @@ public sealed class HeavyLandingImpact : ModProjectile
     internal int Age => age;
     private int OwnerPlayer => (int)Projectile.ai[0];
     private bool FlippedForGravity => Projectile.ai[1] > 0f;
+    private SwallowStepTier Tier => (SwallowStepTier)(int)Projectile.ai[2];
 
     public override string Texture => "Terraria/Images/Projectile_1";
 
@@ -59,7 +65,8 @@ public sealed class HeavyLandingImpact : ModProjectile
         if (age == HitFrame && !Main.dedServ && !impactCuePlayed)
         {
             impactCuePlayed = true;
-            EmitImpactParticles();
+            if (Tier < SwallowStepTier.Cloud)
+                EmitImpactParticles();
             SoundEngine.PlaySound(SoundID.Item14 with { Volume = .42f, Pitch = -.48f }, Projectile.Center);
         }
     }
@@ -78,6 +85,18 @@ public sealed class HeavyLandingImpact : ModProjectile
 
     public override bool PreDraw(ref Color lightColor)
     {
+        if (Tier >= SwallowStepTier.Cloud)
+        {
+            if (age > 20)
+                return false;
+            int frame = Math.Clamp((age - 1) / 5, 0, 3);
+            var source = new Rectangle(0, frame * WaveFrameHeight, WaveFrameWidth, WaveFrameHeight);
+            var flip = FlippedForGravity ? SpriteEffects.FlipVertically : SpriteEffects.None;
+            var texture = ModContent.Request<Texture2D>("DrunkenTwinForms/Content/Projectiles/MightyLandingWave").Value;
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, source, Color.White, 0f,
+                new Vector2(WaveFrameWidth / 2f, WaveFrameHeight / 2f), 1f, flip);
+            return false;
+        }
         float progress = MathHelper.Clamp(age / (float)AnimationTicks, 0f, 1f);
         PixelFxArt.Draw(PixelFxCue.HeavyLanding, Projectile.Center, progress,
             scale: 1f, tint: new Color(220, 179, 104), flipVertical: FlippedForGravity);
@@ -97,14 +116,22 @@ public sealed class HeavyLandingImpact : ModProjectile
         var attack = new MartialAttack(Projectile.damage, Projectile.knockBack, owner.GetWeaponCrit(source), 0);
         Vector2 lineOfSightOrigin = Projectile.Center + new Vector2(0f, FlippedForGravity ? 24f : -24f);
 
+        bool hitEnemy = false;
         foreach (NPC npc in Main.ActiveNPCs)
         {
             if (!MartialCombatMath.CanStrike(npc) || !MartialCombatMath.Near(Projectile.Center, HitRadius, npc.Hitbox)
                 || !MartialCombatMath.Visible(lineOfSightOrigin, npc))
                 continue;
 
-            MartialSupport.StrikeOnce(owner, npc, Projectile.Center, attack, HitPower, HitKnockback, hitRoots);
+            NPC root = MartialCombatMath.Root(npc);
+            if (!MartialSupport.StrikeOnce(owner, npc, Projectile.Center, attack, HitPower, HitKnockback, hitRoots)
+                || Tier < SwallowStepTier.Cloud || root.type == NPCID.TargetDummy)
+                continue;
+            hitEnemy = true;
+            BossPostureSystem.TryApplyMysticPressure(owner, root, MightyPostureDamage);
         }
+        if (hitEnemy)
+            owner.GetModPlayer<SwallowStepPlayer>().RewardLandingHit(Tier);
     }
 
     private void EmitImpactParticles()

@@ -622,3 +622,17 @@ PHOB-37、PHOB-40、PHOB-41、PHOB-42、键位修正与 PHOB-53 进入同一开�
 - 同包药匣专服探针通过五阶配方、剂量与冷却、服务端丹霞驱散、碧落护体、治疗 8 + 金匣 25 精元和重复请求拒绝；所属客户端仅在模拟服务端回执后更新治疗结果。日志：`.local/integration-v0.12-wave1/probe-medicine-final/20261201-015053-476/verify.engine.log`。
 - 同包听风专项通过两种玉哨配方、旧世界界碑选择、升级存档及 8 秒真气标记；日志：`.local/integration-v0.12-wave1/probe-wind-final/20261201-015259-342/verify.engine.log`。同包皮影 `fight` / `reload` 与 `INNER_WAY_CHECK` 通过；日志在 `.local/integration-v0.12-wave1/probe-shadow-final/20261201-015112-152/` 和 `.local/integration-v0.12-wave1/probe-inner-way-final/20261201-015141-840/`。
 - 这些联机结果来自独立专服和进程内客户端状态验证，不代表已完成两台真实客户端之间的现场对战；原版武器与原版主动治疗的精元来源识别仍限单人。该开发包未发行。
+
+## PHOB-38 身法第三至五阶
+
+从 PHOB-31 核准的 `e1857b827f57f6bceccac774111973bb4a2c2e1c` 开发，远端 `main` 和本地 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`。已核对 PHOB-29、PHOB-34、PHOB-36 和 PHOB-53 的批准提交均为祖先。以宿主只读设计书第 IV.3 节实现配方和动作链。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-38/verify-final
+```
+
+`ADVANCED_SWALLOW_STEP_CHECK` 检查三阶配方及替代材料，原版瓶类优先和两次连跃，靴翼资源，平台落地、护身和冷却，首领分段去重和气竭，精元单次入账，完美卸势与坠击的燕朝梁重置，以及模拟客户端按冲刺序号接收重置。保留千斤坠、燕朝梁、共享入口、姿态和精元的原有回归。实测构建、包散列与引擎日志随工单验收附件交付。
+
+本单取万钧坠 35 点真气、1.5 秒 25% 减伤。踏月游龙佩按有效闪避和坠击分别回复 8 和 12 精元，联机闪避以服务端实际处理的 `Hurt` 为准。常规 V 卸势的 15 帧减免已提供为 `SwallowStepPlayer.ParryCooldownReductionTicks`，待共享入口的负责人在提交卸势动作时从 165 帧扣除（本地预测和服务端共用该入口）。正式联机和图形演出有待客户端实测。
+
+原创像素以燕行坠的现有尺寸及侧视动作作为本模组参考。三佩分别用青玉折翼、长翼和盘龙区分。燕三叠以脚底 52×24 的扇展帧标记起跳，万钧坠以落点 200×48 的宽震波标记接触范围，重置和精元分别用青色回旋与金色龙纹标记。离屏 1× 对照包括深浅背景及倒置重力图形，源图位于 `art/swallow-step/`。本轮未能取得可逐帧核对的原作片段或新包 Steam 客户端回执。

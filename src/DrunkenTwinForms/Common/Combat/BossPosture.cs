@@ -118,7 +118,10 @@ public sealed class BossPosture
         attack.ParriedPlayerIndex = playerIndex;
         SpendQi(qiDamage, attack.Id);
         if (Main.player[playerIndex] is { active: true } player)
+        {
             player.GetModPlayer<InnerWayPlayer>().RewardParry();
+            player.GetModPlayer<SwallowStepPlayer>().RewardPerfectParry();
+        }
         return true;
     }
 

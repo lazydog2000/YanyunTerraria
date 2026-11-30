@@ -161,6 +161,7 @@ Items: {
 }
 
 Projectiles: {
+	SwallowJumpFlare.DisplayName: 燕三叠
 	SwallowStepEcho.DisplayName: 燕朝梁
 	MartialTechnique.DisplayName: 武学招式
 	MartialTrail.DisplayName: 武学追击
@@ -188,6 +189,11 @@ Projectiles: {
 }
 
 Buffs: {
+	MightyLandingGuard: {
+		DisplayName: 万钧护身
+		Description: 受伤降低 25%
+	}
+
 	YiRibbonBuff: {
 		DisplayName: 缚带
 		Description: 被翊鼓的飘带定身
@@ -636,4 +642,9 @@ Hud: {
 			Special: 后撤横扫
 		}
 	}
+}
+
+SwallowStepRecipes: {
+	JumpComponent: 任意二段跳瓶或幸运马掌
+	MoonComponent: 独角兽角或海龟壳
 }
