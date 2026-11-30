@@ -1,0 +1,16 @@
+Discovered: Boundary stone lit. First discovery recorded for {0}.
+Lit: Boundary stone lit.
+
+Biomes: {
+	Forest: Forest
+	Snow: Snow
+	Jungle: Jungle
+	Desert: Desert
+	Ocean: Ocean
+	Corruption: Corruption
+	Crimson: Crimson
+	Hallow: Hallow
+	GlowingMushroom: Glowing Mushroom
+	Underground: Underground
+	Underworld: Underworld
+}

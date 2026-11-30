@@ -1,0 +1,16 @@
+Discovered: 界碑已点亮。首次点亮记录已记入世界：{0}。
+Lit: 界碑已点亮。
+
+Biomes: {
+	Forest: 森林
+	Snow: 雪原
+	Jungle: 丛林
+	Desert: 沙漠
+	Ocean: 海岸
+	Corruption: 腐化之地
+	Crimson: 猩红之地
+	Hallow: 神圣之地
+	GlowingMushroom: 发光蘑菇地
+	Underground: 地下
+	Underworld: 地狱
+}
