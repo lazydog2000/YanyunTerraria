@@ -1,5 +1,22 @@
 # 验证记录
 
+## PHOB-33 听风辨位
+
+从 PHOB-31 已审核的集成提交 `e3a2b28fafe0f4022f5a4808e563f14937439953` 开始。远端 main 与 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，起始提交包含本轮所需的界碑、真气原型和共享入口。
+
+- Terraria `1.4.4.9`、tModLoader `2026.09.3.1`、DrunkenTwinForms 开发验证包 `0.10.6`。受测包 SHA-256 为 `99f53002508c83428d722e5a67fb0ab2aa7afa9b339c81ce1a40b06f2a9ad0bb`。源码清单 SHA-256 为 `80e0b84a24deba756704ad24ff762881465e9282b1c9ba1af2242c813e2321d0`。
+- 本工单副本中运行 `./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-33/final-verify`。主模组和验证模组均为 0 错误、0 警告，五组专服回归、`POSTURE_CHECK`、`SHARED_ENTRY_CHECK` 通过。
+- 用同一受测包和旧世界副本运行独立的 `validation/WindSenseVerification`。将该验证模组单独编译并与同哈希主包启用，设置 `PHOB33_WIND_PROBE=1` 后启动固定的 `validation/fixtures/TestArena.wld` 副本。结果为 `WIND_SENSE_CHECK ALL PASSED`，覆盖无碑、最近未点亮碑、点亮和拆除后的筛选、两条原生合成配方、旧档默认、晋升只扣一次、角色数据读写、跨世界进度钳制、脉冲时长和冷却、死亡清理、逐目标且归属施术者的 8 秒破势标记。
+- 专服探针模拟所属客户端和远端角色的检测钩子，验证一重不添加透视，二重仅给所属端启用 `dangerSense` 和 `detectCreature`，并保留已存在的药水标记。默认 G 在模块内单独注册，原 X、C、V 注册沿用基线，专服仍通过 X/C 招式和实际 V 触发用例。
+- 离屏核对 1× 和 3× 玉哨、金色风丝与暗处红色波纹。两份 OpenRaster 源图的合成像素与游戏 PNG 逐像素一致。Steam 登记没有同哈希包和听风场景，实际客户端画面、双端同步及原版药水自然到期的实机组合覆盖待完成。
+
+共享入口的最小接入范围如下。
+
+- 在 `SharedEntryProtocol` 为 `WindSensePlayer.RequestToServer` 和 `SnapshotToOwner` 接入两个方向的消息。请求交给绑定发送者的 `ReceiveRequest`，玩家首次载入时上传角色已学阶位，后续请求仅提交脉冲操作或背包格号。响应交给拥有者的 `ApplyServerSnapshot`，携带已学阶位、脉冲阶位、剩余持续与冷却帧数、16 档方向。沿用共享入口的连接、世界会话、消息边界、序列和主线程检查。界碑指向只需服务器已有的完整实体表。
+- 在权威端实际扣减 NPC 真气处，对已归属攻击者的破势量调用一次 `WindSenseExposure.ScalePostureDamage(npc, player, baseQiDamage)`，将其返回值交给现有真气扣减。当前基线的卸势扣减只有 `BossPosture.TryPerfectParry` 内部的直接扣值，缺少带目标与攻击者的通用入口。专项探针验证了标记和倍率，正式首领扣减待集成。
+
+设计以第 IV.4 节为准。玉哨选铁／铅砧，二重的声波范围取 28 格，24 帧完成扫掠。听风使用独立角色存档布尔值，持续和冷却为当前世界的临时状态。像素造型与分层为项目原创，待实机确认波纹在不同亮度背景和缩放下的可见度。
+
 ## 开发回归与发布构建
 
 开发工单在 PowerShell 7 中使用独立沙箱运行无界面专服。
