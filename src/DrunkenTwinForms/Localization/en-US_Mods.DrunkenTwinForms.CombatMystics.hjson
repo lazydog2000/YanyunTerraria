@@ -1,0 +1,38 @@
+Names: {
+	None: an empty slot
+	ToadLeap: Toad Leap
+	VoidFinger: Void Finger
+	WineFlame: Wine Flame
+	DrunkenMoon: Drunken Moon
+	LionRoar: Lion Roar
+	GoldenBody: Golden Body
+}
+
+RecipeGate: {
+	ToadLeap: Defeat the Eater of Worlds or Brain of Cthulhu
+	VoidFinger: Defeat Skeletron
+	WineFlame: Defeat Skeletron
+	DrunkenMoon: Defeat a mechanical boss
+	LionRoar: Defeat Plantera
+	GoldenBody: Defeat Plantera
+}
+
+Results: {
+	Learned: Learned {0}.
+	Refined: Refined {0} to rank 2.
+	Selected: Selected slot with {0}.
+	Equipped: Equipped {0}.
+	Empty: No available mystic art or scroll.
+	Stage: The current world has not reached the required stage.
+	AlreadyRefined: "{0} is already at rank 2."
+	AtStone: Stand beside a lit boundary stone to change the loadout.
+	BossActive: Finish the boss fight before changing the loadout.
+	Busy: Finish the current action first.
+	Cooldown: "{0} is still recovering."
+	NeedJingyuan: Jingyuan is unavailable or too low for {0}.
+	NoTarget: No reachable target in that direction. Jingyuan was kept.
+	Miss: "{0} found no impact after the cast started."
+	FrontalStrike: The rear landing is blocked. Void Finger used its close strike.
+	OnlyOneSlot: The second mystic slot opens in Hardmode.
+	Joining: Waiting for the server to synchronize combat mystics.
+}

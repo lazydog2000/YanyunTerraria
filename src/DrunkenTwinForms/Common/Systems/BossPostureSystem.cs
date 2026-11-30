@@ -75,6 +75,14 @@ public sealed class BossPostureSystem : ModSystem
     internal static bool IsRegistered(NPC boss) =>
         Instance.encounters.TryGetValue(boss.whoAmI, out var encounter) && encounter.IsLive;
 
+    internal static bool TryApplyMysticPressure(Player player, NPC boss, int amount)
+    {
+        return MartialCombatMath.Authority && MartialCombatMath.Available(player)
+            && Instance.encounters.TryGetValue(boss.whoAmI, out var encounter)
+            && ReferenceEquals(encounter.Boss, boss) && encounter.IsLive && encounter.Participates(player)
+            && encounter.Posture.AdvanceTo(Main.GameUpdateCount) && encounter.Posture.TryApplyPressure(amount);
+    }
+
     internal void ForgetPlayer(int player) => sentDisplays[player] = default;
 
     public override void PostUpdateNPCs()

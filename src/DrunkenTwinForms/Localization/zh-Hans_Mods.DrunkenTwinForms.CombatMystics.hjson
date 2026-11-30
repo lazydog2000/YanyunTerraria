@@ -1,0 +1,38 @@
+Names: {
+	None: 空槽
+	ToadLeap: 金蟾腾跃
+	VoidFinger: 凌虚一指
+	WineFlame: 神龙吐火
+	DrunkenMoon: 太白醉月
+	LionRoar: 狮吼正声
+	GoldenBody: 无相金身
+}
+
+RecipeGate: {
+	ToadLeap: 击败世界吞噬怪或克苏鲁之脑
+	VoidFinger: 击败骷髅王
+	WineFlame: 击败骷髅王
+	DrunkenMoon: 击败任意机械首领
+	LionRoar: 击败世纪之花
+	GoldenBody: 击败世纪之花
+}
+
+Results: {
+	Learned: 已领悟{0}。
+	Refined: 已精炼{0}至二重。
+	Selected: 已切换到{0}。
+	Equipped: 已装配{0}。
+	Empty: 当前没有可用的奇术或卷轴。
+	Stage: 当前世界尚未达到所需阶段。
+	AlreadyRefined: "{0}已精炼至二重。"
+	AtStone: 请靠近点亮的界碑再更换奇术。
+	BossActive: 首领战结束后再更换奇术。
+	Busy: 请等当前动作结束。
+	Cooldown: "{0}尚未回转。"
+	NeedJingyuan: 精元尚未同步或不足以施展{0}。
+	NoTarget: 该方向没有可达目标，已保留精元。
+	Miss: "{0}出手后未能命中。"
+	FrontalStrike: 背后落点不可达，凌虚一指改为近身点刺。
+	OnlyOneSlot: 击败血肉墙后开放第二奇术槽。
+	Joining: 等待服务器同步战斗奇术。
+}
