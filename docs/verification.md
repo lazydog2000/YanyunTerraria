@@ -91,6 +91,28 @@ python -B tools/package_mod.py --sandbox-directory .local/release
 
 正式共享封包、燕云战斗回调、HUD 和手札留待阶段整合。真实图形客户端、网络传输和双客户端重连尚未验收。
 
+## PHOB-41 战斗奇术
+
+起始检出为 PHOB-31 固定的 `3f387a20cf1095c08f458a4613f7a37381e8b7b5`。实时远端 main 与本地 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`。已核对两项祖先提交，皮影为 `c61ad88d66b413b86f6611ab6f87b7c9effee247`，精元为 `c2d15c2a88bb2f8b8b420ed6ffd982b00a55e4f6`。本次受测模组源码树为 `816c48927c7128d00fa3c7da9d787a00ae09ee1c`，验证模组源码树为 `f1d4c299477527a81efac783d2aa6888575cea7e`。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-41/verification
+```
+
+以 Terraria 1.4.4.9、tModLoader 2026.09.3.1 和 `validation/fixtures/TestArena.wld` 运行。主模组和验证模组各以 0 错误、0 警告编译。开发验证包 `DrunkenTwinForms` v0.10.6 的 SHA-256 为 `d869c1c65bc98a125baaef194557cdf8d85a20b22d98107aab67e33b052f70a7`。源码清单 SHA-256 为 `e12f71ba66ab287ec1180eae627958e23bf5875802acce00b2e5e91d8912e069`。测试世界 SHA-256 为 `7977e4674a7a166e7ab50b4ac9edc44bfb5a47f9a3a540917115616efbb10a6b`。
+
+`COMBAT_MYSTIC_CHECK ALL PASSED` 覆盖配方、旧档、原版左键读卷、精炼门槛、槽位解锁、精元不足和连点、普通 V/X/C、落地破势、背袭与墙体回退、火焰视线阻挡、双角色酒火归属、四击只爆一次、狮吼击退与减伤、金身吸收和溢出、保护时限及 PvP 边界、畸形载荷、角色槽复用和客户端快照。尘、樽、六流派、千斤坠、F6、精元、燕朝梁、对招及共享入口回归均通过。多人端点证据来自专服进程内的服务器和客户端模式探针。
+
+两张游戏贴图在受测包内，简中和英文共 20 份本地化与源码逐字节匹配。像素预览在 1× 深浅底上检查六术前摇／命中／收势、左右翻转和爆燃。两份分层 ORA 重组结果与对应 PNG 像素一致。官方公测介绍用于确认落钟与酒火联动的题材，侧视造型和帧序依据本模组玩法重新绘制。 [燕云十六声公测奇术介绍](https://www.yysls.cn/news/official/20241228/37780_1203099.html)
+
+### 阶段整合接口
+
+- 手札读取 `CombatMysticPlayer.SlotCount`、`SelectedSlot`、`Equipped`、`LearnedRank` 和 `EffectiveRank`。设置槽位统一调用 `RequestEquip`，其权威端已校验界碑距离、首领战、有效重数和单术禁止重复装配。
+- 共享路由拟将 130、131 分配给 `CombatMysticProtocol.ReadRequest`，132 分配给 `ReadSnapshot`。130 是 5 字节角色档案，131 按动作带 1–9 字节，132 是 7 字节持有者快照。须复用现有版本、世界会话、连接、精确帧边界、序号和主线程校验，并在精元路由接通后启用 `RoutingEnabled`。卷轴扣除使用现有服务端物品槽同步口。
+- 双客户端验收需覆盖卷轴持有者的物品栏回执、腾跃及闪移的所属端移动同步，以及原版怪物／环境受击的所属端减伤、吸收和抗击退同步。当前奇术防护由权威端 `ModifyHurt` 结算。后续首领掉落可复用相应卷轴类型，当前阶段提供指南列出的可达配方。
+
+Steam 登记查询在验证客户端目录因本任务权限受阻。实际画面和双客户端联机待在上述开发包 SHA 对应的场景复验，覆盖 H/J、左右动作、爆燃归属、卷轴同步和两种护身能力。
+
 ## v0.4.1 构建与验证
 
 2026 年 11 月 23 日在 `D:\Project\YanyunTerraria` 使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0 构建。模组编译结果为 0 错误、0 警告。同一份安装包在 v2025.12.3.0 与本机 Steam 版 v2026.09.3.1 上通过了尘、樽和测试快捷键的引擎验证。游戏包随附樽系虎头和粒子贴图。

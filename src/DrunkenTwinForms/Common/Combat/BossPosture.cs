@@ -29,6 +29,7 @@ public sealed class BossPosture
 
     private ulong lastAttackId;
     private ulong interruptedThroughAttackId;
+    private ulong directBreaks;
 
     public int Qi { get; private set; } = MaxQi;
     public BossPosturePhase Phase { get; private set; }
@@ -111,15 +112,29 @@ public sealed class BossPosture
             return false;
 
         attack.ParriedPlayerIndex = playerIndex;
-        Qi = Math.Max(0, Qi - attack.QiDamage);
+        SpendQi(attack.QiDamage, attack.Id);
+        return true;
+    }
+
+    internal bool TryApplyPressure(int qiDamage)
+    {
+        if (!MartialCombatMath.Authority || qiDamage <= 0 || Phase != BossPosturePhase.Fighting)
+            return false;
+        // Direct breaks use the high end of the ID space, independent of scheduled strikes.
+        ulong windowId = qiDamage >= Qi ? ulong.MaxValue - directBreaks++ : 0;
+        SpendQi(qiDamage, windowId);
+        return true;
+    }
+
+    private void SpendQi(int amount, ulong windowId)
+    {
+        Qi = Math.Max(0, Qi - amount);
         if (Qi == 0)
         {
             interruptedThroughAttackId = lastAttackId;
             Phase = BossPosturePhase.Exhausted;
-            ExecutionWindow = new QiExecutionWindow(attack.Id, CurrentTick);
+            ExecutionWindow = new QiExecutionWindow(windowId, CurrentTick);
         }
-
-        return true;
     }
 
     /// <summary>
