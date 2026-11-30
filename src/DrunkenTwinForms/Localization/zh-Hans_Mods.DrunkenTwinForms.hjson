@@ -24,6 +24,11 @@ Items: {
 		Tooltip: 空中分开点按两次下键，向下坠击并震开附近敌人。
 	}
 
+	SwallowStepCharm: {
+		DisplayName: 燕行坠
+		Tooltip: 空中双按向下键施展千斤坠。按燕朝梁键左右冲刺，短暂避开敌人的攻击。落地后可再次使用。
+	}
+
 	LinFan: {
 		DisplayName: 霖扇
 		Tooltip: 单点急救和沿途治疗。
@@ -101,6 +106,7 @@ Items: {
 }
 
 Projectiles: {
+	SwallowStepEcho.DisplayName: 燕朝梁
 	MartialTechnique.DisplayName: 武学招式
 	MartialTrail.DisplayName: 武学追击
 	MartialUmbrella.DisplayName: 离手伞
@@ -303,6 +309,7 @@ WeaponSkills: {
 Keybinds: {
 	Martial.DisplayName: 武学技
 	Special.DisplayName: 特殊技
+	SwallowStep.DisplayName: 燕朝梁
 	Parry.DisplayName: 卸势
 	TestItems.DisplayName: 发放十二件武器、手札和千斤坠挂坠（单人测试）
 }
