@@ -37,6 +37,7 @@ public sealed class WindSensePlayer : ModPlayer
     private ulong cooldownEnd;
     private ulong nextBearingCheck;
     private ulong nextJoinRequest;
+    private ulong nextJoinReply;
     private Item clickedWhistle;
     private int clickedSlot;
 
@@ -78,7 +79,7 @@ public sealed class WindSensePlayer : ModPlayer
     {
         rankSynced = false;
         pulseRank = 0;
-        pulseStart = pulseEnd = cooldownEnd = nextBearingCheck = nextJoinRequest = 0;
+        pulseStart = pulseEnd = cooldownEnd = nextBearingCheck = nextJoinRequest = nextJoinReply = 0;
         Bearing = NoBearing;
         clickedWhistle = null;
         ExposureOwner = new object();
@@ -187,7 +188,8 @@ public sealed class WindSensePlayer : ModPlayer
             return;
         switch (request)
         {
-            case WindSenseRequest.Join when argument is 1 or 2:
+            case WindSenseRequest.Join when argument is 1 or 2 && Main.GameUpdateCount >= nextJoinReply:
+                nextJoinReply = Main.GameUpdateCount + 120;
                 if (!rankSynced)
                 {
                     learnedSecondRank = argument == 2;
@@ -250,7 +252,7 @@ public sealed class WindSensePlayer : ModPlayer
     private bool TryUpgrade(int slot)
     {
         if (!MartialCombatMath.Authority || !CanAct || (uint)slot >= DustProgression.BackpackSlots
-            || Player.inventory[slot] is not { ModItem: WindSenseWhistle, stack: > 0 } whistle)
+            || Player.inventory[slot] is not { ModItem: WindSenseWhistle, stack: > 0 })
             return false;
         if (learnedSecondRank || !SecondRankAvailable)
         {
@@ -259,9 +261,7 @@ public sealed class WindSensePlayer : ModPlayer
         }
 
         learnedSecondRank = true;
-        if (--whistle.stack == 0)
-            whistle.TurnToAir();
-        DustProgression.SyncSlot(Player, slot);
+        GrowthItemReceipt.Consume(Player, slot);
         if (Main.netMode == NetmodeID.SinglePlayer)
             Show("Learned");
         SendSnapshot();

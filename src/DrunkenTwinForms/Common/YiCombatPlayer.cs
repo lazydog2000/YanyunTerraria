@@ -109,7 +109,7 @@ public sealed partial class YiCombatPlayer : ModPlayer
 
         Vector2 facing = Vector2.UnitX * Player.direction;
         Vector2 heading = Vector2.Clamp(aim, new Vector2(-4000f), new Vector2(4000f)).SafeNormalize(facing);
-        MartialAttack snapshot = MartialAttack.From(Player);
+        MartialAttack snapshot = MartialAttack.From(Player, input == YiInput.Primary);
         bool accepted = HoldingFan ? UseFan(input, heading, view, snapshot) : UseDrum(input, heading, snapshot);
         if (accepted)
             SendState();

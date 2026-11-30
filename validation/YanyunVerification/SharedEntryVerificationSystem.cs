@@ -1,5 +1,8 @@
 using System;
+using System.IO;
+using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Common.Combat;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Tiles;
@@ -22,6 +25,8 @@ public sealed class SharedEntryVerificationSystem : ModSystem
         using var arena = new CombatArena();
         VerifyTravelAndRest(arena);
         VerifyPosture(arena);
+        VerifyWindAndRecovery(arena);
+        VerifyMedicineBox(arena);
         Mod.Logger.Info("SHARED_ENTRY_CHECK ALL PASSED");
     }
 
@@ -127,6 +132,104 @@ public sealed class SharedEntryVerificationSystem : ModSystem
             boss.active = false;
         }
         Mod.Logger.Info("SHARED_ENTRY_CHECK PASS actual V trigger, red hit mark, Qi break, stale or ineligible intent, gold and ordinary guard");
+    }
+
+    private void VerifyWindAndRecovery(CombatArena arena)
+    {
+        arena.Reset(1);
+        Player actor = arena.Player;
+        var jingyuan = actor.GetModPlayer<JingyuanPlayer>();
+        var wind = actor.GetModPlayer<WindSensePlayer>();
+        Require(Decode(WindSenseProtocol.ReadRequest, (byte)WindSenseRequest.Pulse) == null
+            && Decode(WindSenseProtocol.ReadRequest, (byte)WindSenseRequest.Pulse, 0, 0) == null
+            && Decode(WindSenseProtocol.ReadRequest, (byte)WindSenseRequest.Pulse, 1) == null,
+            "wind rejects truncated, extended and invalid request payloads");
+        Decode(WindSenseProtocol.ReadRequest, (byte)WindSenseRequest.Join, 1).Invoke(actor);
+        actor.inventory[0].SetDefaults(ModContent.ItemType<WindSenseWhistle>());
+        actor.inventory[0].stack = 2;
+        var upgrade = Decode(WindSenseProtocol.ReadRequest, (byte)WindSenseRequest.Upgrade, 0);
+        upgrade(actor);
+        upgrade(actor);
+        Require(actor.inventory[0].stack == 1, "server consumes one whistle for a permanent upgrade");
+
+        var pulse = Decode(WindSenseProtocol.ReadRequest, (byte)WindSenseRequest.Pulse, 0);
+        pulse(actor);
+        pulse(actor);
+        var target = arena.Enemy(3, new Vector2(48, 0));
+        for (int tick = 0; tick < 5; tick++)
+        {
+            arena.Tick();
+            wind.PostUpdate();
+        }
+        Require(wind.ActiveRank == 2 && wind.PulseAge == 5
+            && arena.Ally.GetModPlayer<WindSensePlayer>().ActiveRank == 0, "one pulse starts for the sender only");
+
+        var posture = new BossPosture(Main.GameUpdateCount);
+        PostureAttack strike = posture.BeginAttack(1, PostureCue.Red, Main.GameUpdateCount + 11, 40);
+        ulong encounter = BossPostureSystem.Register(target, posture, player => player == actor, _ => strike);
+        jingyuan.AcceptProfile(2, 20);
+        try
+        {
+            Require(BossPostureSystem.ResolvePress(actor, encounter, 1) == PosturePressResult.Parried
+                && posture.Qi == 56 && jingyuan.Current == 45, "actual V removes 44 Qi and restores 25 Jingyuan");
+            Require(BossPostureSystem.ResolvePress(actor, encounter, 1) == PosturePressResult.Stale
+                && jingyuan.Current == 45 && WindSenseExposure.ScalePostureDamage(target, arena.Ally, 40) == 40,
+                "red strike rewards once and exposure is specific to the caster");
+        }
+        finally
+        {
+            BossPostureSystem.Unregister(target, encounter);
+        }
+
+        CombatArena.Equip<CrescentPair>(actor);
+        arena.Enemy(4, new Vector2(32, 0));
+        Require(arena.Combat.TryUsePrimary(Vector2.UnitX), "martial primary accepted");
+        arena.Tick(25);
+        Require(jingyuan.Current == 49, "multi-hit primary grants exactly four Jingyuan");
+
+        wind.PlayerDisconnect();
+        jingyuan.PlayerDisconnect();
+        Require(wind.ActiveRank == 0 && wind.Bearing == WindSensePlayer.NoBearing
+            && WindSenseExposure.ScalePostureDamage(target, actor, 40) == 40 && !jingyuan.IsReady,
+            "disconnect clears pulse, bearing, mark ownership and profile readiness");
+        Decode(WindSenseProtocol.ReadRequest, (byte)WindSenseRequest.Join, 2).Invoke(actor);
+        pulse(actor);
+        Require(wind.ActiveRank == 2 && wind.PulseAge == 0, "rejoined saved rank starts a new pulse");
+        Mod.Logger.Info("SHARED_ENTRY_CHECK PASS wind payload bounds, permanent upgrade, private pulse and Qi reduction, parry and martial primary credit, reconnect reset");
+    }
+
+    private void VerifyMedicineBox(CombatArena arena)
+    {
+        Player actor = arena.Player;
+        var jingyuan = actor.GetModPlayer<JingyuanPlayer>();
+        jingyuan.AcceptProfile(0, 20);
+        var medicine = actor.GetModPlayer<MedicineBoxPlayer>();
+        Require(Decode(MedicineBoxProtocol.ReadRequest, 0) == null
+            && Decode(MedicineBoxProtocol.ReadRequest, 255, 255) == null, "medicine profile frame bounds");
+        Decode(MedicineBoxProtocol.ReadRequest, 0, 0).Invoke(actor);
+        actor.selectedItem = 0;
+        actor.inventory[0].SetDefaults(ModContent.ItemType<ClayMedicineBox>());
+        var box = (MedicineBox)actor.inventory[0].ModItem;
+        box.LoadData(new TagCompound());
+        actor.statLife = actor.statLifeMax2;
+        medicine.TryUse(0, box.InstanceId);
+        Require(box.Charges == 3 && jingyuan.Current == 20, "full-health use has no effect");
+        actor.statLife -= 30;
+        medicine.TryUse(0, Guid.NewGuid());
+        Require(box.Charges == 3 && jingyuan.Current == 20, "stale box ID has no effect");
+        medicine.TryUse(0, box.InstanceId);
+        actor.statLife -= 30;
+        medicine.TryUse(0, box.InstanceId);
+        Require(box.Charges == 2 && jingyuan.Current == 28 && actor.statLife == actor.statLifeMax2 - 30
+            && medicine.CooldownTicks == MedicineBoxPlayer.FullCooldownTicks,
+            "server heals once up to missing life, consumes a dose and rejects cooldown replay");
+        Mod.Logger.Info("SHARED_ENTRY_CHECK PASS server medicine box actual heal, bounded profile, exact instance and once-only credit");
+    }
+
+    private static Action<Player> Decode(Func<BinaryReader, Action<Player>> read, params byte[] payload)
+    {
+        using var reader = new BinaryReader(new MemoryStream(payload));
+        return read(reader);
     }
 
     private static BoundaryStoneReference PlaceStone(Point16 tile, Player player)

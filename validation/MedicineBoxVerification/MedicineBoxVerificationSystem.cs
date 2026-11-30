@@ -280,7 +280,13 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
             BossPostureSystem.Unregister(boss, encounter);
             boss.active = false;
         }
-        Require(BoundaryStoneTravelSystem.TryRest(actor, source) == BoundaryStoneResult.Rested, "server permits rest after last boss leaves");
+        var clientBox = new Item(dew.Type);
+        var clientDew = (MedicineBox)clientBox.ModItem;
+        var beforeRest = new TagCompound();
+        dew.SaveData(beforeRest);
+        clientDew.LoadData(beforeRest);
+        Require(BoundaryStoneTravelSystem.TryRest(actor, source) == BoundaryStoneResult.Rested && dew.Charges == 4
+            && clientDew.Charges == 3, "server refills its own box after the last boss leaves");
         var server = RestCues().Single();
         Require(server.owner == Main.maxPlayers, "rest cue is owned by the server");
         byte[] output = NetMessage.buffer[256].writeBuffer;
@@ -295,12 +301,12 @@ public sealed class MedicineBoxVerificationSystem : ModSystem
         Main.myPlayer = actor.whoAmI;
         actor.selectedItem = 0;
         actor.inventory[1] = new Item();
-        actor.inventory[12] = dew.Item;
+        actor.inventory[12] = clientBox;
         incoming.GetData(2, packetLength - 2, out int packetType);
         Require(packetType == MessageID.SyncProjectile, "Terraria decodes the rest cue on the owner");
         var received = RestCues().Single();
         received.ModProjectile.AI();
-        Require(dew.Charges == 4 && clay.Charges == 2, "receipt refills the rested instance after moving it, leaving other selected box alone");
+        Require(clientDew.Charges == 4 && clay.Charges == 2, "receipt refills the rested instance after moving it, leaving other selected box alone");
         received.ModProjectile.AI();
         Require(actor.GetModPlayer<MedicineBoxPlayer>().CooldownTicks == cooldown, "receipt preserves remaining cooldown");
         received.active = false;

@@ -554,7 +554,7 @@ public sealed class MartialCombatPlayer : ModPlayer
             Action.Special => MartialTechnique.Special(weapon, empowered),
             _ => MartialTechniqueKind.Parry
         };
-        MartialAttack attack = MartialAttack.From(Player);
+        MartialAttack attack = MartialAttack.From(Player, action == Action.Primary);
         MartialTechnique technique = MartialTechnique.Spawn(Player.GetSource_ItemUse(Player.HeldItem), Player,
             Player.MountedCenter, direction, kind, attack, worldTarget, empowered);
         if (technique == null)
@@ -658,7 +658,7 @@ public sealed class MartialCombatPlayer : ModPlayer
             Action.Special => YuMove.Special,
             _ => YuMove.FollowUp
         };
-        MartialAttack attack = MartialAttack.From(Player);
+        MartialAttack attack = MartialAttack.From(Player, action == Action.Primary);
         int lockTicks;
         bool started = weapon == MartialWeaponKind.YuFan
             ? YuFanCombat.TryCast(Player, move, direction, worldTarget, attack, out lockTicks)

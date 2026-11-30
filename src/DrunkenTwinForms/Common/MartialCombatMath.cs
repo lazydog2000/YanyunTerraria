@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DrunkenTwinForms.Common.Growth;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -9,15 +10,19 @@ namespace DrunkenTwinForms.Common;
 
 internal readonly record struct MartialAttack(int Damage, float Knockback, int Crit, int Tier)
 {
+    internal JingyuanPrimaryCredit PrimaryCredit { get; init; }
     internal bool Dungeon => Tier >= DustTempering.DungeonTier;
     internal bool Hardmode => Tier >= DustTempering.HardmodeTier;
     internal bool Plantera => Tier >= DustTempering.PlanteraTier;
 
-    internal static MartialAttack From(Player player)
+    internal static MartialAttack From(Player player, bool primary = false)
     {
         Item item = player.HeldItem;
         return new MartialAttack(player.GetWeaponDamage(item), player.GetWeaponKnockback(item, item.knockBack),
-            player.GetWeaponCrit(item), DustTempering.EffectiveTier(item));
+            player.GetWeaponCrit(item), DustTempering.EffectiveTier(item))
+        {
+            PrimaryCredit = primary ? player.GetModPlayer<JingyuanPlayer>().BeginPrimary() : null
+        };
     }
 }
 
@@ -72,7 +77,9 @@ internal static class MartialCombatMath
             root.PlayerInteraction(owner.whoAmI);
         owner.ApplyDamageToNPC(npc, damage, attack.Knockback * knockback, side, crit,
             ballistic ? ModContent.GetInstance<YuBallisticDamage>() : DamageClass.MeleeNoSpeed, damageVariation: true);
-        return root.life < before || !root.active || npc.type == NPCID.TargetDummy;
+        int damageDone = before - Math.Max(0, root.life);
+        attack.PrimaryCredit?.Reward(owner, npc, damageDone);
+        return damageDone > 0 || !root.active || npc.type == NPCID.TargetDummy;
     }
 
     internal static bool Near(Vector2 center, float radius, Rectangle rectangle)

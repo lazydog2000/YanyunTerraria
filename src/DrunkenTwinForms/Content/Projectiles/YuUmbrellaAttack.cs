@@ -96,8 +96,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
             || Main.projectile[index] is not { active: true, ModProjectile: YuUmbrellaAttack attackProjectile })
             return false;
 
-        attackProjectile.attack = new MartialAttack(damage, weaponAttack.Knockback,
-            weaponAttack.Crit, weaponAttack.Tier);
+        attackProjectile.attack = weaponAttack with { Damage = damage };
         attackProjectile.blastRadius = blastRadius;
         attackProjectile.castId = castId;
         attackProjectile.initialized = true;

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Common.Combat;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
 using DrunkenTwinForms.Content.NPCs.Bosses;
 using DrunkenTwinForms.Content.Tiles;
@@ -193,12 +194,16 @@ public sealed class ShadowPuppetVerificationSystem : ModSystem
         Require(boss.NPC.life == boss.NPC.lifeMax && Field(boss, "beat") == "Exhausted", "first exhaustion begins at full HP");
         actor.Center = boss.NPC.Center + new Vector2(74, 0);
         SetTick(retiredWindow.OpenedAtTick + 37);
+        var jingyuan = actor.GetModPlayer<JingyuanPlayer>();
+        typeof(JingyuanPlayer).GetMethod("AcceptProfile", NonPublicInstance)
+            .Invoke(jingyuan, new object[] { 0, 10 });
         UseSeal(actor);
         Require(boss.NPC.active && boss.NPC.life == boss.NPC.lifeMax - executionDamage
             && boss.NPC.life > boss.NPC.lifeMax / 2 && !Read<bool>(boss, "secondAct"),
             "execution deals exactly 15% max HP and does not skip to phase two");
-        Require(!Execute(boss, actor) && !world.FirstVictory && beforeExecution.ExecutionWindow == null,
-            "spent execution cannot be repeated or grant a victory");
+        Require(jingyuan.Current == 45 && !Execute(boss, actor) && jingyuan.Current == 45
+            && !world.FirstVictory && beforeExecution.ExecutionWindow == null,
+            "first execution restores 35 Jingyuan and the spent window cannot be credited twice");
         SetTick(retiredWindow.OpenedAtTick + 209);
         boss.AI();
         Require(Posture(boss) == beforeExecution && Posture(boss).Qi == 0 && Field(boss, "beat") == "Exhausted",

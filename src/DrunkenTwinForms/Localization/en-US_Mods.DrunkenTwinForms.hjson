@@ -461,6 +461,7 @@ Keybinds: {
 }
 
 Hud: {
+	Jingyuan: Jingyuan {0}/{1}
 	PairedResource: "{0} {1}/{2}"
 	YingResource: Bleed
 	TingResource: Spear Momentum

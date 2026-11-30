@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DrunkenTwinForms.Common.Combat;
+using DrunkenTwinForms.Common.Growth;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -180,7 +181,10 @@ public sealed class BossPostureSystem : ModSystem
             || strike.Id != attackId || !encounter.Posture.AdvanceTo(Main.GameUpdateCount)
             || !encounter.Posture.HasActiveCue(strike))
             return PosturePressResult.Stale;
-        return encounter.Posture.TryPerfectParry(strike, player.whoAmI)
-            ? PosturePressResult.Parried : PosturePressResult.OutsideWindow;
+        int qiDamage = WindSenseExposure.ScalePostureDamage(encounter.Boss, player, strike.QiDamage);
+        if (!encounter.Posture.TryPerfectParry(strike, player.whoAmI, qiDamage))
+            return PosturePressResult.OutsideWindow;
+        player.GetModPlayer<JingyuanPlayer>().RewardPerfectParry(strike);
+        return PosturePressResult.Parried;
     }
 }

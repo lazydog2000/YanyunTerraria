@@ -25,6 +25,7 @@ public sealed class JingyuanPlayer : ModPlayer
     private bool dirty;
     private int joinRetry;
     private ulong nextProfileReply;
+    internal object RecoverySession { get; private set; } = new();
 
     public int Current { get; private set; } = BaseCapacity;
     public int Capacity => CapacityFor(draughts);
@@ -50,8 +51,9 @@ public sealed class JingyuanPlayer : ModPlayer
 
     public override void OnEnterWorld()
     {
-        ready = false;
+        ready = dirty = false;
         joinRetry = 0;
+        nextProfileReply = 0;
         ResetRecovery();
     }
 
@@ -74,7 +76,13 @@ public sealed class JingyuanPlayer : ModPlayer
             dirty = false;
     }
 
-    public override void UpdateDead() => NativeUse = null;
+    public override void UpdateDead()
+    {
+        NativeUse = null;
+        PostUpdate();
+    }
+
+    internal JingyuanPrimaryCredit BeginPrimary() => new(this, RecoverySession);
 
     public override bool PreItemCheck()
     {
@@ -158,18 +166,14 @@ public sealed class JingyuanPlayer : ModPlayer
     internal bool TryDrink(int slot, int tier)
     {
         if (!CanMutate || !CanDrink(tier) || (uint)slot >= 10 || Player.selectedItem != slot
-            || Player.inventory[slot] is not { IsAir: false, ModItem: JingyuanDraught draught } item
+            || Player.inventory[slot] is not { IsAir: false, ModItem: JingyuanDraught draught }
             || draught.Tier != tier)
             return false;
 
-        if (item.stack == 1)
-            Player.inventory[slot] = new Item();
-        else
-            item.stack--;
+        GrowthItemReceipt.Consume(Player, slot);
         draughts = tier;
         Current += CapacityStep;
         dirty = Main.netMode == NetmodeID.Server;
-        DustProgression.SyncSlot(Player, slot);
         return true;
     }
 
@@ -200,6 +204,7 @@ public sealed class JingyuanPlayer : ModPlayer
         NativeUse = null;
         HealingBefore = 0;
         creditedParries.Clear();
+        RecoverySession = new object();
     }
 
     private void ChangeCurrent(int amount)
@@ -220,4 +225,15 @@ public sealed class JingyuanPlayer : ModPlayer
 
     internal static bool ValidProfile(int tier, int current) =>
         tier is >= 0 and <= LastDraught && current >= 0 && current <= CapacityFor(tier);
+}
+
+internal sealed class JingyuanPrimaryCredit(JingyuanPlayer state, object session)
+{
+    private bool credited;
+
+    internal void Reward(Player owner, NPC target, int damageDone)
+    {
+        if (state.Player == owner && state.RecoverySession == session)
+            state.RewardPrimaryHit(target, damageDone, ref credited);
+    }
 }
