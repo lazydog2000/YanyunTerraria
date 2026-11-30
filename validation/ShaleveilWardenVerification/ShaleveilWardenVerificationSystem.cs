@@ -72,7 +72,7 @@ public sealed class ShaleveilWardenVerificationSystem : ModSystem
         var stoneInTemple = new Point16(temple.X + 15, temple.Y);
         var forest = new Point16(temple.X + 76, temple.Y);
         Require(!encounter.FirstVictory, "legacy world starts without this victory");
-        Require(Enumerable.Range(0, 9).All(id => Decode((byte)id) != null) && Decode(7, 0) == null
+        Require(Enumerable.Range(0, 11).All(id => Decode((byte)id) != null) && Decode(7, 0) == null
             && Decode(8, 0) == null && Decode(byte.MaxValue) == null, "action IDs and exact request lengths");
         Require(Language.Exists("Mods.DrunkenTwinForms.Preparation.ShaleveilWarden")
             && Language.Exists("Mods.DrunkenTwinForms.NPCs.ShaleveilWardenBoss.DisplayName")
