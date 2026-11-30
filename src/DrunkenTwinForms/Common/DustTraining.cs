@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Numerics;
 using DrunkenTwinForms.Content.Items;
+using DrunkenTwinForms.Content.NPCs.Bosses;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -29,6 +30,16 @@ public sealed class DustTraining : ModPlayer
 
     private bool Authority => Main.netMode != NetmodeID.MultiplayerClient &&
         (Main.netMode != NetmodeID.Server || receivedProfile);
+
+    public override void Load() => ShadowPuppetEncounter.FirstVictoryExperienceEarned += AwardShadowPuppetVictory;
+    public override void Unload() => ShadowPuppetEncounter.FirstVictoryExperienceEarned -= AwardShadowPuppetVictory;
+
+    private static void AwardShadowPuppetVictory(Player player, int xp)
+    {
+        var training = player.GetModPlayer<DustTraining>();
+        if (training.Authority && training.Opened)
+            training.Award(xp);
+    }
 
     public override void SaveData(TagCompound tag)
     {
