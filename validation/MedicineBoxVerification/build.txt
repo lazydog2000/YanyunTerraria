@@ -1,0 +1,5 @@
+displayName = Medicine Box Verification
+version = 1.0.0
+modReferences = DrunkenTwinForms
+side = Server
+buildIgnore = *.ps1

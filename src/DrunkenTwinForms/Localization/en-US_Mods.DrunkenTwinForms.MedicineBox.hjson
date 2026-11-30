@@ -1,0 +1,8 @@
+CraftInWorld: The character must be alive in the world
+Details:
+	'''
+	{0}/{1} doses · restores {2} life per use
+	Shared medicine box cooldown: {3} seconds
+	Hold this box and rest at a lit boundary stone to refill it.
+	'''
+Cooldown: Medicine box ready in {0}s
