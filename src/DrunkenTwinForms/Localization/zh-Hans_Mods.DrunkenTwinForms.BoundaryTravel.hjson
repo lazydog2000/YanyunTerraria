@@ -1,0 +1,13 @@
+MapMarker: 已点亮的界碑 · 在任一已点亮的界碑旁启程
+TravelHint: 界碑 · 左键传送
+RestHint: 你在这座界碑旁 · 右键调息
+JournalCount: 已点亮界碑 {0} 座
+Qi: 真气 {0}/{1}
+InvalidStone: 这座界碑不可用。请查看地图后再试。
+OutOfReach: 请靠近一座已点亮的界碑。
+BossActive: 首领存活期间无法传送或调息。
+UnsafeArrival: 目标界碑附近没有安全的落脚点。
+SameStone: 请选择另一座界碑。
+Lit: 界碑已点亮。打开全屏地图即可传送或调息。
+Travelled: 已传送至目标界碑。
+Rested: 已在界碑旁调息。

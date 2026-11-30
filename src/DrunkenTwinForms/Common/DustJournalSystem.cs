@@ -111,7 +111,7 @@ public sealed class DustJournalSystem : ModSystem
         private bool canForge;
         private ForgeSelection selection;
         private JournalResult result;
-        private (int Item, int Slot, int Copies, int Tier, int Prefix, Guid InstanceId, int Stage, int Pattern, int Level, string Culture, JournalResult Result)? signature;
+        private (int Item, int Slot, int Copies, int Tier, int Prefix, Guid InstanceId, int Stage, int Pattern, int Level, string Culture, JournalResult Result, int LitStones)? signature;
 
         internal JournalPage(Mod mod) => this.mod = mod;
 
@@ -267,7 +267,8 @@ public sealed class DustJournalSystem : ModSystem
             int stage = Stage;
             int prefix = item?.prefix ?? 0;
             string culture = Language.ActiveCulture.Name;
-            var next = (weapon.Type, selectedSlot, matchingCount, tier, prefix, instanceId, stage, training.Pattern, training.EffectiveLevel, culture, result);
+            int litStones = Systems.BoundaryStoneTravelSystem.Instance.LitCount;
+            var next = (weapon.Type, selectedSlot, matchingCount, tier, prefix, instanceId, stage, training.Pattern, training.EffectiveLevel, culture, result, litStones);
             if (signature == next)
                 return;
             signature = next;
@@ -278,7 +279,8 @@ public sealed class DustJournalSystem : ModSystem
                 choices[i].BackgroundColor = i == selectedIndex ? Selected : Ink;
             }
 
-            world.SetText(T("WorldStage", T("Stage" + stage), training.EffectiveLevel));
+            world.SetText(T("WorldStage", T("Stage" + stage), training.EffectiveLevel)
+                + "  ·  " + Language.GetTextValue(Systems.BoundaryStoneTravelSystem.Text + "JournalCount", litStones));
             name.SetText(item == null ? Lang.GetItemNameValue(weapon.Type)
                 : T("SelectedWeapon", item.AffixName(), T("Stage" + tier),
                     T("Stage" + DustTempering.EffectiveTier(item)), player.GetWeaponDamage(item)));

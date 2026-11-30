@@ -48,6 +48,27 @@ public sealed class DrunkenHudSystem : ModSystem
 
         int lastBuff = Array.FindLastIndex(player.buffType, type => type > 0);
         int y = 75 + (lastBuff + 11) / 11 * 50;
+        var posture = Systems.BossPostureSystem.Instance.GetDisplay(player);
+        if (posture.Encounter != 0)
+        {
+            DrawLine(y, Language.GetTextValue(Systems.BoundaryStoneTravelSystem.Text + "Qi", posture.Qi, Combat.BossPosture.MaxQi), Ready);
+            y += 23;
+            if (posture.CanExecute)
+            {
+                DrawLine(y, Language.GetTextValue(Combat.BossPosture.ExecutionPromptKey), Empowered);
+                y += 23;
+            }
+            else if (posture.Cue is Combat.PostureCue.Red or Combat.PostureCue.Gold)
+            {
+                string cue = Language.GetTextValue("Mods.DrunkenTwinForms.Posture."
+                    + (posture.Cue == Combat.PostureCue.Red ? "RedCue" : "GoldCue"));
+                if (posture.Cue == Combat.PostureCue.Red && player.HeldItem.ModItem is MartialWeapon)
+                    DrawLine(y, T("Skill", Binding(global::DrunkenTwinForms.DrunkenTwinForms.ParryKey), cue), Color.Salmon);
+                else
+                    DrawLine(y, cue, posture.Cue == Combat.PostureCue.Red ? Color.Salmon : Empowered);
+                y += 23;
+            }
+        }
         var yu = player.GetModPlayer<YuUmbrellaPlayer>();
         bool showBlossom = yu.HasDeployedUmbrella || player.HeldItem.ModItem is YuUmbrella;
         if (yu.UsingBorrowedShortsword && player.HeldItem.ModItem is YuUmbrella)

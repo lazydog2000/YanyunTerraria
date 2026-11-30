@@ -17,10 +17,12 @@ public sealed class DrunkenTwinForms : Mod
         SpecialKey = KeybindLoader.RegisterKeybind(this, "Special", "C");
         ParryKey = KeybindLoader.RegisterKeybind(this, "Parry", "V");
         TestItemsKey = KeybindLoader.RegisterKeybind(this, "TestItems", "F6");
+        Terraria.On_MessageBuffer.GetData += SharedEntryProtocol.WithPacketBounds;
     }
 
     public override void Unload()
     {
+        Terraria.On_MessageBuffer.GetData -= SharedEntryProtocol.WithPacketBounds;
         MartialKey = null;
         SpecialKey = null;
         ParryKey = null;
@@ -40,5 +42,7 @@ public sealed class DrunkenTwinForms : Mod
             YuUmbrellaPlayer.Receive(reader, whoAmI);
         else if (opcode is >= 99 and <= 101)
             YiCombatPlayer.Receive(opcode, reader, whoAmI);
+        else if (opcode is >= SharedEntryProtocol.Activate and <= SharedEntryProtocol.PostureState)
+            SharedEntryProtocol.Receive(opcode, reader, whoAmI);
     }
 }

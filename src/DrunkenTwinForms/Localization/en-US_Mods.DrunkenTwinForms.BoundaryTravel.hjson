@@ -1,0 +1,13 @@
+MapMarker: Lit boundary stone · Travel starts beside a lit stone
+TravelHint: Boundary stone · Left-click to travel
+RestHint: You are beside this boundary stone · Right-click to rest
+JournalCount: Lit boundary stones: {0}
+Qi: Qi: {0}/{1}
+InvalidStone: This boundary stone is unavailable. Check your map and try again.
+OutOfReach: Move closer to a lit boundary stone.
+BossActive: Travel and rest are unavailable while a boss is alive.
+UnsafeArrival: There is no safe landing spot beside that boundary stone.
+SameStone: Choose a different boundary stone.
+Lit: This stone is lit. Open the fullscreen map to travel or rest.
+Travelled: You travelled to a boundary stone.
+Rested: You rested at the boundary stone.
