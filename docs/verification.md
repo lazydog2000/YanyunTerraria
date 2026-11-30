@@ -370,3 +370,16 @@ v0.10.5 安装包归档为 `archive/packages/DrunkenTwinForms-v0.10.5.zip`，玩
 北京时间 16:23 的独立访客检查中，SteamCMD 匿名下载此条目返回 `Access Denied`，同一客户端随后成功下载同一游戏的公开对照条目。发布者随后在本人作品页确认平台状态为「此次提交正在等待版务人员批准」，页面提示批准最新版本后才会对其他用户可见。保留此条目，获批后复核访客订阅与下载。
 
 同一发行包在独立世界实机验证了无名枪 X 火圈接 C 突进、无名剑 X 接二段追击，以及尘伞 C 往返分别命中并接回。三段采集均记录逐帧游戏 tick，Windows 音频监测的最大峰值均为零。
+
+
+## PHOB-34 燕行坠与燕朝梁
+
+从 PHOB-31 已验收的集成基线 `e3a2b28fafe0f4022f5a4808e563f14937439953` 开发。当前模组源码树为 `04d752438ce720cc9f942104e7a2f4bbe1cbcdbe`，验证模组源码树为 `8e3eea1fe1c190d8902caf179e82fb42a60bf736`。开发候选包版本为 DrunkenTwinForms v0.10.6，使用 Terraria 1.4.4.9 和 tModLoader 2026.09.3.1 构建。受测包 SHA-256 为 `47a782fd8e6996cc0417913beab91985d85fc2fa1e58ad4080a83c85709c0796`。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-34/verification
+```
+
+主模组和验证模组均为 0 错误、0 警告。尘、樽、六流派、千斤坠、F6 五组回归，以及 `POSTURE_CHECK`、`SHARED_ENTRY_CHECK` 和 `SWALLOW_STEP_CHECK` 全部通过。燕朝梁用例覆盖双世界配方、原版普通移动、靴翼资源、平台重置、墙体碰撞和双下下坠。金光用例采用已审核对招原型，调用原版伤害入口验证冲刺第 6 帧免伤、第 7 帧受击。专服用例验证装备、一次离地一次冲刺和按请求玩家确认，模拟多人客户端验证匹配确认前后的移动和免伤。日志、源码清单和包验证凭据位于本任务沙箱的 `verification/reports/`。
+
+原创燕行坠图标为 28 × 32。燕朝梁青玉残影有四张 48 × 32 的透明帧，按聚拢、展开、回收和消散排列，离屏 1× 检查包含两种朝向和两种背景。图层源图位于 `art/swallow-step/`。图形客户端与双客户端联机待验，Steam 登记查询时验证脚本无法访问本机 `D:\Tools\YanyunSteamValidation\client`。实机复验场景为空中接靴翼、左右残影与金光窗口、两名玩家各自触发燕朝梁及旁观端画面。

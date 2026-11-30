@@ -24,6 +24,11 @@ Items: {
 		Tooltip: Tap Down twice in the air to slam downward and strike nearby enemies.
 	}
 
+	SwallowStepCharm: {
+		DisplayName: Swallowstep Pendant
+		Tooltip: Tap Down twice in the air to slam. Press the Swallow Step key to dash left or right with brief protection from enemy hits. Recharges on landing.
+	}
+
 	LinFan: {
 		DisplayName: Lin Fan
 		Tooltip: Single-target first aid and a traveling healing gust.
@@ -101,6 +106,7 @@ Items: {
 }
 
 Projectiles: {
+	SwallowStepEcho.DisplayName: Swallow Step
 	MartialTechnique.DisplayName: Martial Technique
 	MartialTrail.DisplayName: Martial Follow-Up
 	MartialUmbrella.DisplayName: Deployed Umbrella
@@ -303,6 +309,7 @@ WeaponSkills: {
 Keybinds: {
 	Martial.DisplayName: Martial Skill
 	Special.DisplayName: Special Skill
+	SwallowStep.DisplayName: Swallow Step
 	Parry.DisplayName: Parry
 	TestItems.DisplayName: Spawn twelve weapons, the journal, and the Thousand Jin Charm (single-player test)
 }
