@@ -128,7 +128,20 @@ public sealed class MartialCombatPlayer : ModPlayer
         ? SubmitDustCatch(flight.FlightId) : Submit(Action.Primary, aim);
     public bool TryUseMartial(Vector2 aim) => Submit(Action.Martial, aim);
     public bool TryUseSpecial(Vector2 aim) => Submit(Action.Special, aim);
-    public bool TryUseParry(Vector2 aim) => Submit(Action.Parry, aim);
+    public bool TryUseParry(Vector2 aim) =>
+        CanAct() && (Systems.BossPostureSystem.Instance.RouteLocalV(Player, aim) || Submit(Action.Parry, aim));
+
+    internal void ReceivePosturePress(ulong encounter, ulong attack, int slot, int expectedItem, Vector2 aim)
+    {
+        if (lastRequestTick == Main.GameUpdateCount || !CanAct()
+            || Player.selectedItem != slot || Player.HeldItem.type != expectedItem)
+            return;
+        var result = Systems.BossPostureSystem.ResolvePress(Player, encounter, attack);
+        if (result == Systems.PosturePressResult.Parried)
+            lastRequestTick = Main.GameUpdateCount;
+        else if (result == Systems.PosturePressResult.OutsideWindow)
+            ReceiveRequest(Action.Parry, slot, expectedItem, aim, false);
+    }
     public bool TryUseYuFollowUp(Vector2 aim) => Submit(Action.FollowUp, aim);
 
     internal bool CanUseYuFollowUpAt(Vector2 worldTarget) => !Player.mouseInterface && !Main.mapFullscreen
