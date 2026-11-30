@@ -1,5 +1,9 @@
 # 验证记录
 
+## PHOB-52 燕云扩展总验收
+
+开发候选的精确包、四阶段覆盖矩阵、原尺寸贴图复核和维护者试玩路线见[燕云扩展总验收](verification/phob-52-expansion-acceptance.md)。
+
 ## PHOB-51 浴血试剑
 
 五场首胜、试剑结算、角色荣誉、深浅背景图集与五首领权威血量同步的复验步骤见[浴血试剑验证记录](verification/phob-51-warden-trials.md)。
