@@ -39,6 +39,23 @@ $candidate = '.local/multica/PHOB-40/review-final/Mods/DrunkenTwinForms.tmod'
 
 常规收益通过现有原版与燕云战斗钩子结算。技能集成可在权威扣除精元并成功释放后调用一次 `RefundMysticCast`。未来镇守可使用 `BookItemType` 发放首胜心法，并在验证过的气竭伤害或处决中接入 `RewardExhaustedHit` 和 `RewardExecution`。当前客户端证据限于专服内的角色分支和离屏贴图，图形实机、真实双客户端对战及联机混用两类武器时的临时战斗收益归组合验收。
 
+## PHOB-42 探索奇术
+
+起始提交 `3f387a20cf1095c08f458a4613f7a37381e8b7b5` 包含已交接的 PHOB-33 和 PHOB-36。GitHub main 和任务副本的 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`。
+
+```powershell
+$env:PHOB42_EXPLORATION_PROBE = '1'
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-42/verify
+```
+
+在隔离的 Terraria 1.4.4.9、tModLoader 2026.09.3.1 和固定测试世界中，主模组和验证模组均为 0 编译错误、0 编译警告。DrunkenTwinForms v0.10.6 测试包的完整 SHA-256 为 `f381505b10ec2aeb65fe2c1f3ffd811faefc92d8ef6654c5512eeace58b2e0f6`，源码清单 SHA-256 为 `b6985f4bee4c5ba209fb8a1324eeb11ee5738d7b683eceee56370aa0ab45776a`。五组既有回归、对招、共享入口、燕朝梁、精元和 `EXPLORATION_CHECK` 全部通过。既有武器探针及专服控制台在重定向输入时仍记录已捕获的运行警告。
+
+专项覆盖三条原版合成配方、角色领悟和读档、进度钳制、服务端同帧重复学习、物品归属和冷却、无效坐标及遮挡、原版开关线路、花岗岩巨人护盾、保留树木的震树操作、水中金鱼和轻敌位移，以及原版骷髅骨头与敌方标枪弹反。轮盘扇区、所属客户端快照筛选和听风共用冷却由进程内探针检查。两种语言实际加载，三份原生像素 PNG 与 `art/exploration/` 的 OpenRaster 图层合成逐像素一致。轮盘贴图与命中波纹在浅色和深色底图上做了 1× 离屏复核。视觉语义参考《燕云十六声》的[官方奇术介绍](https://www.yysls.cn/news/official/20241228/37780_1203099.html)，三份像素图均为本项目原创。
+
+共用联机入口由阶段整合接线。将 `ExplorationPlayer.RequestToServer` 交给现有世界、会话和递增序号校验，绑定实际发送者后在主线程调用该玩家的 `ReceiveRequest`。请求字段为 `Kind`、`Skill`、`Slot`、`Aim`。`Profile` 的 `Slot` 为一次性角色位图（摄星拿月位为 2、太极位为 4），`Learn` 为背包槽，`Cast` 为 0 并携带世界瞄点。服务端的 `SnapshotToOwner` 仅回传所属客户端，由其 `ApplyServerSnapshot` 应用领悟状态、结果与作用位置。施放前依赖精元角色资料就绪。轮盘听风复用 G 的 `WindSensePlayer.RequestPulse` 和 PHOB-53 的听风路由。PHOB-43 可接入 `CanSelect` 和 `Selected` 整备选择。
+
+Steam 的现有登记入口没有本包散列和探索轮盘场景，图形实机和双客户端仍待覆盖。复验场景为同包下 J 松键选术、K 施展、G 与轮盘共用冷却、两名玩家分别拾取及触发开关、双方观察弹反后的投掷物。
+
 ## PHOB-33 听风辨位
 
 从 PHOB-31 已审核的集成提交 `e3a2b28fafe0f4022f5a4808e563f14937439953` 开始。远端 main 与 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，起始提交包含本轮所需的界碑、真气原型和共享入口。
