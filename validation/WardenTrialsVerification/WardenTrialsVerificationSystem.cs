@@ -213,7 +213,7 @@ public sealed class WardenTrialsVerificationSystem : ModSystem
         Mod.Logger.Info("WARDEN_TRIAL_CHECK PASS fight");
     }
 
-    private static void VerifyBossLifeSync()
+    private void VerifyBossLifeSync()
     {
         VerifyBossLifeSync<ShadowPuppetBoss>("shadow puppet");
         VerifyBossLifeSync<RampartWardenBoss>("rampart warden");
@@ -260,10 +260,10 @@ public sealed class WardenTrialsVerificationSystem : ModSystem
         using var packet = new MemoryStream();
         using var writer = new BinaryWriter(packet);
         using var reader = new BinaryReader(packet);
-        new WardenTrialNPC().SendExtraAI(source, default, writer);
+        source.GetGlobalNPC<WardenTrialNPC>().SendExtraAI(source, default, writer);
         writer.Flush();
         packet.Position = 0;
-        new WardenTrialNPC().ReceiveExtraAI(replica, default, reader);
+        replica.GetGlobalNPC<WardenTrialNPC>().ReceiveExtraAI(replica, default, reader);
         Require(packet.Position == packet.Length && replica.lifeMax == source.lifeMax && replica.life == source.life,
             detail + " serializes authoritative max/current health");
     }
