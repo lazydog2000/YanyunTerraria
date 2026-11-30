@@ -36,6 +36,27 @@ python -B tools/package_mod.py --sandbox-directory .local/release
 
 两条命令使用同一个沙箱。必要时用 `-TmlDirectory` 指定 tModLoader 路径。编译成功且源码清单保持一致后，会写出 `reports/source-manifest.json` 和 `reports/compiled-package.json`。编译证明同时记录清单和生成包的 SHA-256。打包脚本还核对工作区源码与清单、包内名称和版本、包完整性、资源及旧包归档。发布时记录源码快照、包内模组版本、tModLoader 版本与完整 SHA-256。
 
+## PHOB-36 精元模块
+
+从 PHOB-31 核准的 `e3a2b28fafe0f4022f5a4808e563f14937439953` 开发，已核对它包含回执中的 `origin/main`。GitHub 直连受沙箱限制，远端 main 使用 PHOB-31 宿主回执核对。验收源码的模组 Git 树为 `dc726e516ed29f7dd703cd00ac7dced2fd87dc4b`，构建源码清单 SHA-256 为 `fbdb9849c4ac7b197ed724cea57c08506ce443130ddbccfc1ef118ab42dddf40`。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-36/review
+```
+
+使用 Terraria 1.4.4.9、tModLoader 2026.09.3.1 和 `validation/fixtures/TestArena.wld`。测试世界 SHA-256 为 `7977e4674a7a166e7ab50b4ac9edc44bfb5a47f9a3a540917115616efbb10a6b`。主模组和验证模组各为 0 错误、0 警告，日志在沙箱的 `reports/verify.engine.log`。测试包 `DrunkenTwinForms` v0.10.6 的 SHA-256 为 `887902d70310e5355dd8912682ca2b5aa53a22412d59ceb5140d455e0f8fc88c`，与构建证明及专服验收哈希一致。包内已核对两张物品贴图及简中、英文的四份本地化。
+
+`JINGYUAN_CHECK ALL PASSED` 覆盖三份原版配方、两阶上限与扣除、同角色重复服用、独立角色状态、旧档与角色标签读回、三类回精元及重复触发、服务端模块端点的重连状态和只读客户端快照。专服内单人模式探针走了原版物品输入和 `Player.Heal`。尘、樽、六流派、千斤坠、F6、`POSTURE_CHECK` 和 `SHARED_ENTRY_CHECK` 全通过。两张 18×22 透明游戏贴图与各自分层源图的合成图字节一致。
+
+### 阶段整合接口
+
+- 药匣、轻功和奇术在权威结算点使用 `JingyuanPlayer.TrySpend`、`Restore`。手札与 HUD 读取 `Current`、`Capacity` 和 `IsReady`。
+- 武器普攻在权威命中点调用 `RewardPrimaryHit`，同一动作共享一个记账标志。完美卸势由 `BossPostureSystem.ResolvePress` 成功标记红光后调用 `RewardPerfectParry`。有效治疗由实际修改生命值的权威点调用 `RewardHealing`，传入治疗前生命值，同一个治疗动作共享标志。联机原版命中和治疗也需要服务端可验证的来源。
+- `JingyuanProtocol` 的 118 档案和 119 服用为客户端请求，载荷分别为丹药阶数与当前值、物品栏与丹药阶数。120 为仅发给角色持有者的服务端快照，载荷为丹药阶数与当前值。三种载荷各两字节。共享路由复用版本、世界会话、发送者、连接、主线程和序号校验。档案请求允许角色死亡时初始化，服用请求还校验生存、阶段、选中栏和当前物品。
+- 共享路由接入并为这三个 opcode 分向后，再启用 `RoutingEnabled`，卸载时关闭。连接建立时初始档案沿用 Terraria 本地角色存档的信任边界，本次连接的资源变更、丹药扣除与快照由服务端处理。
+
+正式共享封包、燕云战斗回调、HUD 和手札留待阶段整合。真实图形客户端、网络传输和双客户端重连尚未验收。
+
 ## v0.4.1 构建与验证
 
 2026 年 11 月 23 日在 `D:\Project\YanyunTerraria` 使用 Terraria 1.4.4.9、tModLoader v2025.12.3.0 构建。模组编译结果为 0 错误、0 警告。同一份安装包在 v2025.12.3.0 与本机 Steam 版 v2026.09.3.1 上通过了尘、樽和测试快捷键的引擎验证。游戏包随附樽系虎头和粒子贴图。
