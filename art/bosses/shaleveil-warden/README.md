@@ -41,3 +41,12 @@ Indices are zero-based `[row,column]`. Crop a cell at `(column × width, row × 
 每个箭头对应一个原生关键格。预警格可各停留半段显示时间，生效格由实装状态切入，收势格保持到收招结束。设计中落点环的名义跨度约 101 px，PHOB-49 应按正式伤害范围校正它的尺寸与形状，并从权威段、朝向、真身可见性和地面落点采样。给本体加光或缩放时同步换算锚点。PHOB-49 负责首领行为、战斗时序、简中和英文游戏字符串及实际客户端验证。
 
 Each arrow advances one authored keyframe. The two warning cells can split the warning duration roughly in half. Sample impact and recovery from the encounter state. PHOB-49 maps the roughly 101 px reference ring to the actual damage region and owns encounter code, localization and in-game validation.
+
+## PHOB-49 实装 / In-game implementation
+
+近战以 1× 脚底、朝向和刃尖锁定预警。石刃、本体和握持手使用同一姿势格，红针根部在对应帧刃尖前方 7 px，命中刃迹的亮端贴在出刃格尖端。二相无识破时只在入沙点绘制散沙，识破后的眼缝与角标以真身脚底为准。三相投影和闭合金环共享服务端地面落点，环宽 104 px，伤害从地面向上 64 px。四角标示对应判定边界。
+
+Melee uses the locked foot, facing and blade-tip anchors at native size. The hand and blade stay in the same pose cell. The red needle starts seven pixels beyond the visible tip, and the neutral wake starts at the strike tip. Dive dust stays behind during concealment. A Wind Sense confirmation places the glint or corners at the real body. The effigy and ground ring share the server’s fixed marker. The gold bounds are 104 pixels wide and 64 pixels high.
+
+- `GildedShale.png` 是 22×22 鎏金页岩原图，游戏贴图在 `src/DrunkenTwinForms/Content/Items/GildedShale.png`。
+- `ShaleveilHead.png` 是守势格陶面的 33×30 原大裁图，源图来自 `poses.ora`，游戏贴图在 `src/DrunkenTwinForms/Assets/Bosses/shaleveil-warden/`。

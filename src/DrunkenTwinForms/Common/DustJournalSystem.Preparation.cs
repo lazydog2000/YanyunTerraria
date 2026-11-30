@@ -48,6 +48,7 @@ public sealed partial class DustJournalSystem
             InitializeRampartPreparation(list);
             InitializeRimeArbiter(list);
             InitializeBreakwater(list);
+            InitializeShaleveilWarden(list);
 
             var innerRow = Section(list, "InnerWays", 139);
             Button(innerRow, "‹", .85f, 0, 24, 30, () => MoveWay(-1));
@@ -143,6 +144,7 @@ public sealed partial class DustJournalSystem
             RefreshRampartPreparation(player, boss);
             RefreshRimeArbiter(player, boss);
             RefreshBreakwater(player, boss);
+            RefreshShaleveilWarden(player, boss);
 
             var box = MedicineBoxPlayer.ActiveBox(player);
             var medicinePlayer = player.GetModPlayer<MedicineBoxPlayer>();

@@ -26,8 +26,12 @@ public abstract class TuningStone : ModItem
 
     private void RegisterRecipe(int bar, int thread)
     {
-        CreateRecipe().AddIngredient(bar, 3).AddIngredient(Soul, 2).AddIngredient(thread)
-            .AddTile(TileID.Anvils).AddCondition(Condition.Hardmode).Register();
+        Recipe recipe = CreateRecipe().AddIngredient(bar, 3).AddIngredient(Soul, 2);
+        if (thread == ModContent.ItemType<RimewovenRemnant>())
+            recipe.AddRecipeGroup(ShaleveilRecipeGroups.Tuning);
+        else
+            recipe.AddIngredient(thread);
+        recipe.AddTile(TileID.Anvils).AddCondition(Condition.Hardmode).Register();
     }
 
     // Adds guardian drops as alternatives without replacing the original thread recipes.

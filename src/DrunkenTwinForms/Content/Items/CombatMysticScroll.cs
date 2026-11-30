@@ -89,7 +89,7 @@ public sealed class LionRoarScroll : CombatMysticScroll
     {
         foreach (int ingredient in new[] { ItemID.GoldBar, ItemID.PlatinumBar })
             ScrollRecipe(TileID.Bookcases).AddIngredient(ItemID.HallowedBar, 6).AddIngredient(ingredient, 4)
-                .AddIngredient(ItemID.Ectoplasm, 4).Register();
+                .AddRecipeGroup(ShaleveilRecipeGroups.Roar, 4).Register();
     }
 }
 
@@ -99,7 +99,9 @@ public sealed class GoldenBodyScroll : CombatMysticScroll
 
     public override void AddRecipes()
     {
-        foreach (int ingredient in new[] { ItemID.TurtleShell, ItemID.BeetleHusk })
-            ScrollRecipe(TileID.Bookcases).AddIngredient(ingredient).AddIngredient(ItemID.ChlorophyteBar, 6).Register();
+        ScrollRecipe(TileID.Bookcases).AddRecipeGroup(ShaleveilRecipeGroups.Body)
+            .AddIngredient(ItemID.ChlorophyteBar, 6).Register();
+        ScrollRecipe(TileID.Bookcases).AddIngredient(ItemID.BeetleHusk)
+            .AddIngredient(ItemID.ChlorophyteBar, 6).Register();
     }
 }
