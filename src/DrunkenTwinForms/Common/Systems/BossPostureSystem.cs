@@ -190,7 +190,8 @@ public sealed class BossPostureSystem : ModSystem
             || strike.Id != attackId || !encounter.Posture.AdvanceTo(Main.GameUpdateCount)
             || !encounter.Posture.HasActiveCue(strike))
             return PosturePressResult.Stale;
-        int qiDamage = WindSenseExposure.ScalePostureDamage(encounter.Boss, player, strike.QiDamage);
+        int qiDamage = WindSenseExposure.ScalePostureDamage(encounter.Boss, player,
+            TuningRules.ParryPressure(player.HeldItem, strike.QiDamage));
         if (!encounter.Posture.TryPerfectParry(strike, player.whoAmI, qiDamage))
             return PosturePressResult.OutsideWindow;
         player.GetModPlayer<JingyuanPlayer>().RewardPerfectParry(strike);

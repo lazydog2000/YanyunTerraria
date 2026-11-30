@@ -1,5 +1,19 @@
 # 验证记录
 
+## PHOB-47 兵器调律与九重境界
+
+起始提交为 PHOB-31 核准的 `2b4a0f089a1ece1f1753c5217ab964fd438c0802`。本地 `origin/main` 为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`，与宿主回执一致，且为起始提交的祖先。沙箱 Git 直连受配置注入和凭据子进程限制，本轮采用该回执和本地祖先校验。
+
+```powershell
+./tools/Build-Mod.ps1 -Verify -TmlDirectory .local/tModLoader -SandboxDirectory .local/multica/PHOB-47/verify
+```
+
+- 实际引擎为 Terraria `1.4.4.9`、tModLoader `2026.09.3.1` stable，模组版本为 `0.10.6`。同一开发包 SHA-256 为 `65ac21d5c9841e9b395c0de5680306766086966b7a38022aebd076c889a8006a`，源码清单 SHA-256 为 `7ce9eddaf1c4f8409b930ef5cad56b37760d50b9bf9b08041ddc38ebd5002534`。隔离世界副本 SHA-256 为 `7977e4674a7a166e7ab50b4ac9edc44bfb5a47f9a3a540917115616efbb10a6b`。
+- 主模组与验证模组均为 0 错误、0 警告。原有锻造的 23 个副本、前缀与旧 `ItemIO` 格式通过回归。`TUNING_CHECK ALL PASSED` 覆盖强化旧武器读回、单槽与双槽阶段、材料不足、首领战、同序号及过期请求、两个槽的序列化、换世界恢复和九重境界读回。破势在完美卸势路径测量，回元走有效普攻记账，聚气测武器伤害，蓄锋测剑枪共用帧数计算。共享入口、整备及其余组合专服检查通过。
+- 多人覆盖为专服中的请求解码、序号校验、物品数据往返和所属客户端快照分支。四张 18×18 图标在深浅背景上做了 1× 离屏复核。当前运行环境无法访问 Steam 验证服务的客户端入口，同包图形界面、真实双客户端换栏与重连待实测。
+
+PHOB-48 可在配方注册阶段使用 `TuningStone.RegisterGuardianMaterial(int materialType)`，为审核通过的霜衡掉落补充原有四种调律石的材料替代配方。
+
 ## PHOB-37 江湖药匣五阶合成
 
 本轮从 PHOB-31 核准的 `3f387a20cf1095c08f458a4613f7a37381e8b7b5` 开发。远端 main 和 `origin/main` 均为 `8e9853fa5f2657169b93dd36198ba0671c6e6aca`。已核对前置药匣提交 `69c18666e5100bc91cc19dfa94f1b73f2f0c3dcd` 与精元提交 `c2d15c2a88bb2f8b8b420ed6ffd982b00a55e4f6` 均为起始提交的祖先。

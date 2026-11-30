@@ -25,7 +25,8 @@ public sealed partial class MartialTechnique
     private sbyte swordTapStart = -1;
     private byte swordVolleySize;
 
-    private int SwordChargeTicks => Plantera ? 30 : Hardmode ? 60 : 90;
+    private int SwordChargeTicks => Common.Growth.TuningRules.ChargeTicks(
+        Plantera ? 30 : Hardmode ? 60 : 90, tunedCharge);
     private int SwordWaveReleaseAge => Kind == HongSwordSpecial ? Age - SwordRelease
         : Plantera && Age >= SwordChargeTicks ? Age % SwordChargeTicks : Age - SwordChargeTicks;
     private int LastSwordWaveOffset => Math.Max(0, swordVolleySize - 1) * SwordWaveSpacing;

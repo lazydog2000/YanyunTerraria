@@ -85,6 +85,7 @@ public sealed partial class DustJournalSystem
                 explorationSkills[i] = Button(exploreRow, "", .77f, 156 * i, 66, 148,
                     () => Main.LocalPlayer.GetModPlayer<ExplorationPlayer>().SelectForJournal(skill));
             }
+            InitializeRealm(list);
             preparationStatus = Label(preparationPage, "", .75f, 0, -22, bottom: true, wrap: true);
             preparationStatus.TextColor = Gold;
         }
@@ -128,6 +129,7 @@ public sealed partial class DustJournalSystem
         private void RefreshPreparation()
         {
             Player player = Main.LocalPlayer;
+            RefreshRealm(player);
             bool near = BoundaryStoneTravelSystem.Instance.NearbyStone(player).HasValue;
             bool boss = BoundaryStoneTravelSystem.HasActiveBoss();
             bool firstVictory = ModContent.GetInstance<ShadowPuppetEncounter>().FirstVictory;
