@@ -28,3 +28,10 @@ PHOB-54 为 PHOB-45 准备的原创地牢外／荒垒界碑镇守。轮廓以低
 - **EN.** Read the three red beats independently. Queue the lane guide from the committed charge origin and direction. Pin the battlement cue to the server landing mark. Use the split cue on cancellation and the neutral slash or ochre ground effect on impact. The atlas supplies artwork and anchors. PHOB-45 sets the timings, collision, terrain handling and encounter rules.
 
 [两场镇守共用的导出、镜像和客户端取样说明](../warden-storyboards.md)
+
+## PHOB-45 实装补图 / In-game additions
+
+- 地图头像取一相待机格的城垛盔独立图层，保留原像素并导出为 32×32 的 `src/DrunkenTwinForms/Content/NPCs/Bosses/RampartWardenBoss_Head_Boss.png`。可编辑角色源图为上方的 `rampart-warden.ora`。
+- 垒铸玄铁采用两层透明像素原稿 [rampart-forged-iron.ora](rampart-forged-iron.ora)。合成图对应 22×20 的 `src/DrunkenTwinForms/Content/Items/RampartForgedIron.png`。
+- 实装以 1× 绘制角色，脚位、面眼、握点及楔垣刃端按同格足点翻转。红段取消后保留后续段，冲锋走廊在预警时锁定，烈地只结算一次落击。开甲换相从 55% 气血触发。
+- The map icon uses the helm layer from the original idle frame. Rampart-Forged Iron has a two-layer editable OpenRaster source. The fight uses the original frames at native size and mirrors each anchor around the same foot pivot.

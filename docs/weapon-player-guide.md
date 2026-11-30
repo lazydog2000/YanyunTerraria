@@ -427,6 +427,24 @@ HUD 和江湖手札显示当前精元与上限。每次武学有效普攻回复 
 
 首次在点亮的森林界碑旁手持提线符挑战皮影·幕落。队伍失去在场参战者后，皮影退场。发起者和已参与战斗的玩家可以回到同一座界碑，在整备页用「战败重试」开始一次全新的战斗。世界首胜后，可在森林界碑选择「免费再战」。战败重试和首胜后再战均免用提线符发起。卸势后的近身处决仍使用提线符。
 
+## 断垣守·砾钺（v0.13 开发版）
+
+到达地牢档后，在地牢入口附近或沙质荒原地表点亮界碑。靠近界碑，打开江湖手札的「整备」并选择「挑战断垣守」。界碑一侧需要平整的出场地。发起者或参与对招的队友可在队伍战败后回到原界碑，点击「重试断垣守」。首胜后可继续用挑战按钮免费再战。
+
+- 楔垣刃连续三次亮出红色尖楔。每段命中前各按一次 **V** 卸势，当前一斩会被打断，下一段可以重新面向玩家。第三斩蓄势更长。
+- 空心箭头和银青边线标出冲锋走廊。离开走廊，等砾钺在终点制动后再反击。带城垛的闭合金框标出烈地落区，跳到边线之上或移出两侧可躲开砸地。落地留下短暂灰赭裂痕，接着进入收势。
+- 气血降到 55% 时，砾钺开甲换相并缩短前摇。真气耗尽时，近身打开整备并点击「处决断垣守」。受击减甲的硬直和收势也可用武学追击。
+
+首胜掉落一本《明晦同尘》和额外两份武学心得。每胜掉落四至六块垒铸玄铁及一份武学心得。在书架制作《神龙吐火》卷轴时，垒铸玄铁可替代狱石锭。
+
+### Shaleblade, Rampart Warden
+
+Reach the Dungeon tier and light a surface boundary stone near the Dungeon entrance or in a sandy wasteland. Open the journal’s Preparation tab and select **Challenge Warden**. Leave clear ground on one side of the stone. After a loss, return to the same stone and choose **Retry Warden**. The challenge button also starts free rematches after the first clear.
+
+Tap **V** just before each of the three red sweeps. Clear the arrow-marked charge lane and step or jump out of the gold battlement outline. At 55% health Shaleblade opens his armor and attacks faster. When his Qi is exhausted, approach and select **Execute Warden** in the journal.
+
+The first clear drops one copy of *Light and Shadow Together* and two extra Martial Notes. Every clear drops four to six Rampart-Forged Iron and one Martial Note. A Bookcase recipe for the Wine Flame Scroll accepts the iron in place of Hellstone Bars.
+
 ## 千斤坠挂坠
 
 用链条 ×3、绳 ×10、石块 ×12 在铁砧或铅砧制作。把挂坠装入饰品栏，在空中松开向下键后快速再点一次，可加速下坠。千斤坠期间免受坠落伤害，落地会扬尘并震击附近敌人。

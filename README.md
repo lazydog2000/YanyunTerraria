@@ -49,6 +49,7 @@ v0.12 开发源码将燕行坠继续升级为凌虚踏云佩、御风纵云佩�
 
 - v0.12 开发线在 HUD 和江湖手札显示精元。武学有效普攻、完美卸势、皮影处决和药匣治疗可以回复精元。两种永久丹药的用法见[玩家指南](docs/weapon-player-guide.md#精元与永久丹药开发版)。
 - v0.12 开发线在江湖手札加入「整备」。可管理心法、战斗奇术及探索选择，在界碑调息、返回上次调息处，并从森林界碑再战或重试皮影·幕落。 [江湖手札与界碑整备](docs/weapon-player-guide.md#江湖手札与界碑整备)
+- v0.13 开发线新增断垣守·砾钺。到达地牢档后，可在地牢外或沙质荒原的已点亮界碑发起挑战。 [断垣守挑战与奖励](docs/weapon-player-guide.md#断垣守砾钺v013-开发版)
 
 [完整操作与锻造指南](docs/weapon-player-guide.md)
 
@@ -62,6 +63,7 @@ v0.12 开发源码将燕行坠继续升级为凌虚踏云佩、御风纵云佩�
 - [武学研究资料索引](docs/research/README.md)
 - [历次构建与验证记录](docs/verification.md)
 - [原创镇守原稿与实现交接](art/bosses/warden-storyboards.md)
+- [断垣守·砾钺开发验证](docs/rampart-warden-verification.md)
 
 ## 后续开发
 
