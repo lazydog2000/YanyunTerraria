@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Common.Combat;
+using DrunkenTwinForms.Common.Growth;
 using DrunkenTwinForms.Common.Systems;
 using Microsoft.Xna.Framework;
 using Terraria;
