@@ -90,6 +90,13 @@ public sealed class WindSensePlayer : ModPlayer
             || Main.playerInventory || Main.drawingPlayerChat || Main.editSign || Main.editChest)
             return;
 
+        RequestPulse();
+    }
+
+    internal void RequestPulse()
+    {
+        if (!CanAct)
+            return;
         if (MartialCombatMath.Authority)
             TryPulse();
         else if (rankSynced)

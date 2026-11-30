@@ -1,0 +1,30 @@
+Skill: {
+	WindSense: Wind Sense
+	StarGrasp: Star Grasp
+	Taiji: Taiji
+}
+
+Ready: Uses the Wind Sense cooldown
+Cost: "{0} Jingyuan"
+
+Locked: {
+	StarGrasp: Requires the manual and Skeletron
+	Taiji: Requires the manual and a world evil boss
+}
+
+Result: {
+	Learned: Technique learned
+	Locked: This technique is locked here
+	AlreadyLearned: You already know this technique
+	NoTarget: Aim at a reachable target
+	Cooldown: Technique is recovering
+	LowJingyuan: Not enough Jingyuan
+	NeedsServer: Exploration techniques are awaiting server support
+	Pull: Item drawn toward you
+	Switch: Mechanism triggered
+	BreakGuard: Guard broken
+	Tree: Tree shaken
+	Fish: Fish startled
+	Push: Enemy pushed away
+	Reflect: Projectile returned
+}

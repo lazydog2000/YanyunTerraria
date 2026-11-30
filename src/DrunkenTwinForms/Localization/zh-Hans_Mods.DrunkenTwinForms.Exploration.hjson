@@ -1,0 +1,30 @@
+Skill: {
+	WindSense: 听风辨位
+	StarGrasp: 摄星拿月
+	Taiji: 太极
+}
+
+Ready: 沿用听风冷却
+Cost: "{0} 精元"
+
+Locked: {
+	StarGrasp: 需研读秘笈并击败骷髅王
+	Taiji: 需研读秘笈并击败世界邪恶首领
+}
+
+Result: {
+	Learned: 已领悟奇术
+	Locked: 当前世界尚未满足该奇术的条件
+	AlreadyLearned: 你已领悟这项奇术
+	NoTarget: 请瞄准视线内、距离合适的目标
+	Cooldown: 奇术尚在调息
+	LowJingyuan: 精元不足
+	NeedsServer: 探索奇术等待服务器接入
+	Pull: 已摄取物品
+	Switch: 已触发机关
+	BreakGuard: 已破除护盾
+	Tree: 已震动树木
+	Fish: 已惊动游鱼
+	Push: 已推开敌人
+	Reflect: 已弹回投掷物
+}
