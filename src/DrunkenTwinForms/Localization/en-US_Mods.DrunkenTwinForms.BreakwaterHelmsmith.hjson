@@ -1,0 +1,14 @@
+ChallengeButton: Challenge the Helmsmith
+RetryButton: Retry the Helmsmith
+StageRequired: Defeat the Moon Lord to challenge the Breakwater Helmsmith.
+BossActive: Finish the active boss fight first.
+Venue: Stand within reach of a lit beach Boundary Stone and leave clear, dry ground on both sides.
+Rematch: Return to a suitable lit beach Boundary Stone. The first victory grants four extra Tidefire Cores once per world.
+ClearSpace: Leave about nine walkable tiles on each side of the stone, with dry ground and three tiles of headroom. Fill gaps in the center lane.
+NoRoom: The Helmsmith could not arrive. Try again when fewer enemies are present.
+NoRetry: This connection has no Helmsmith retry in this world.
+RetryVenue: Return to the same lit beach Boundary Stone.
+RetryReady: The Helmsmith withdrew. Return to the same lit stone and choose Retry the Helmsmith.
+Started: The Helmsmith rolls in. Parry red needles with V and leave the marked gold lane before the charge.
+BoilerOpen: The boiler opens. Leave the striped fire sectors or jump above them. Brackets mark safe footing.
+TerrainChanged: The Helmsmith stopped because the stone or the beach floor changed.
