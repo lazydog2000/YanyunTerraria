@@ -13,6 +13,10 @@ internal static class DustArt
     internal static readonly Color Gold = new(255, 209, 128);
     internal static readonly Color Violet = new(177, 130, 247);
 
+    internal static void PetalRing(Vector2 center, float radius, float progress, float opacity, float angle,
+        Color? tint = null) =>
+        MartialTechniqueSprites.Pulse(TechniqueSprite.DustPetals, center, radius, progress, opacity, angle, tint);
+
     internal static void Sprite(Texture2D texture, Vector2 world, float angle, float scale, Color color,
         Rectangle? source = null) =>
         Main.EntitySpriteDraw(texture, world - Main.screenPosition, source, color, angle,

@@ -167,22 +167,7 @@ public sealed class DustAfterimage : ModProjectile
         {
             animatedResonance = ResonanceCount;
             if (IsResonating)
-            {
                 SoundEngine.PlaySound(SoundID.Item29 with { Volume = .62f, Pitch = .14f }, Projectile.Center);
-                for (int i = 0; i < 18; i++)
-                {
-                    Vector2 direction = (i * MathHelper.TwoPi / 18f).ToRotationVector2();
-                    Dust spark = Dust.NewDustPerfect(Projectile.Center + direction * 15f, DustID.GoldFlame,
-                        direction * (3.3f + i % 3), 55, color, .90f);
-                    spark.noGravity = true;
-                }
-            }
-        }
-        if (age % 6 == 0)
-        {
-            Vector2 offset = (age * .17f).ToRotationVector2() * 23f;
-            Dust mote = Dust.NewDustPerfect(Projectile.Center + offset, DustID.Cloud, new Vector2(0, -.9f), 100, color, .82f);
-            mote.noGravity = true;
         }
     }
 
@@ -194,13 +179,15 @@ public sealed class DustAfterimage : ModProjectile
         var texture = TextureAssets.Projectile[Type].Value;
         DustArt.Sprite(texture, center + new Vector2(0f, 3f), -age * .016f, 1.06f, color * (.34f * fade));
         DustArt.Sprite(texture, center, age * .035f, .89f, Color.Lerp(color, Color.White, .78f) * (.72f * fade));
-        DustArt.Ring(center, TriggerRadius, 14, color * (.71f * fade), 1.4f, -age * .024f);
+        DustArt.PetalRing(center, TriggerRadius, MartialTechniqueSprites.Loop(age, 5), .58f * fade,
+            -age * .024f, IsResonating ? DustArt.Gold : Color.White);
 
         if (Plantera && age < 26)
         {
             float sweep = MathHelper.Clamp(age / (float)SweepTick, 0f, 1f);
             float opacity = MathHelper.Clamp((26f - age) / 14f, 0f, 1f);
-            DustArt.Ring(center, MathHelper.Lerp(32f, SweepRadius, sweep), 20, DustArt.Gold * (.55f * opacity), 2f, age * .063f);
+            DustArt.PetalRing(center, MathHelper.Lerp(32f, SweepRadius, sweep), age / 26f,
+                .80f * opacity, age * .063f, DustArt.Gold);
         }
         if (IsResonating)
         {
@@ -210,8 +197,7 @@ public sealed class DustAfterimage : ModProjectile
             float radius = MathHelper.Lerp(27f, ResonanceRadius, expanded);
             if (age - ResonanceTick <= 27)
                 PixelFxArt.Draw(PixelFxCue.Resonance, center, artProgress, .9f);
-            DustArt.Ring(center, radius, 27, DustArt.Gold * (.58f * (1f - wave)), 2.2f, wave * .78f);
-            DustArt.Ring(center, radius * .82f, 21, DustArt.Jade * (.48f * (1f - wave)), 1.6f, -wave * .91f);
+            DustArt.PetalRing(center, radius, wave, .90f * (1f - wave), wave * .78f - .12f, DustArt.Gold);
         }
         return false;
     }

@@ -288,8 +288,8 @@ public sealed class MartialSupportEffect : ModProjectile
                 float catchProgress = MathHelper.Clamp((age - 1f) / (Duration - 2f), 0f, .999f);
                 PixelFxArt.Draw(PixelFxCue.CatchSpark, hand, catchProgress, .88f, tint: DustArt.Gold);
                 float catchRadius = MathHelper.Lerp(12f, Data, catchProgress);
-                DustArt.Ring(hand, catchRadius, 14, DustArt.Gold * (.39f * (1f - catchProgress)),
-                    1.5f, age * .12f);
+                DustArt.PetalRing(hand, catchRadius, catchProgress, .58f * (1f - catchProgress),
+                    age * .12f, DustArt.Gold);
                 break;
             case MartialSupportEffectKind.LinHealRing:
                 float healProgress = MathHelper.Clamp((age - 1f) / (Duration - 2f), 0f, .999f);

@@ -87,11 +87,9 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
         }
 
         bool flying = yi.FlightTicks > 0;
-        bool whipping = yi.CurrentAction is YiAction.DrumCharge or YiAction.DrumWhips or YiAction.DrumWindup;
         Vector2 waist = center + new Vector2(3 * facing, 9 * gravity);
         for (int strand = 0; strand < 2; strand++)
-            DrawSilk(ref drawInfo, waist + new Vector2((strand * 5 - 3) * facing, 0f), strand, time,
-                facing, gravity, flying, whipping, player.velocity, yi.ActionAge, yi.ActionDirection);
+            DrawSilk(ref drawInfo, waist, strand, time, facing, gravity, flying, player.velocity, yi.ActionAge);
 
         Texture2D drum = ModContent.Request<Texture2D>("DrunkenTwinForms/Assets/YiWaistDrum").Value;
         SpriteEffects flip = facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
@@ -103,34 +101,40 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
             drum.Size() * .5f, 1f, flip));
     }
 
-    private static void DrawSilk(ref PlayerDrawSet drawInfo, Vector2 start, int strand, float time, int facing,
-        int gravity, bool flying, bool whipping, Vector2 velocity, int age, Vector2 aim)
+    private static void DrawSilk(ref PlayerDrawSet drawInfo, Vector2 waist, int strand, float time, int facing,
+        int gravity, bool flying, Vector2 velocity, int age)
     {
+        float light = Math.Max(.34f, drawInfo.colorArmorBody.ToVector3().Length() / 1.73f);
+        Color tint = Color.White * light;
+        bool flip = facing * gravity > 0;
+        if (!flying)
+        {
+            Vector2 knot = waist + new Vector2(-(6f + strand * 5f) * facing, (2f + strand) * gravity);
+            Vector2 fold = knot + new Vector2(-7f * facing, (strand - 1f) * gravity);
+            Vector2 end = knot + new Vector2(-(12f + strand * 3f) * facing, (2f + strand) * gravity);
+            drawInfo.DrawDataCache.Add(MartialTechniqueSprites.TextileData(TechniqueSprite.YiSilk, knot, fold,
+                4.5f, strand * .25f, tint, flip));
+            drawInfo.DrawDataCache.Add(MartialTechniqueSprites.TextileData(TechniqueSprite.YiSilk, fold, end,
+                3f, strand * .25f + .25f, tint, flip));
+            return;
+        }
+
+        Vector2 start = waist + new Vector2((strand * 5 - 3) * facing, 0f);
         Vector2 previous = start;
         float drift = Math.Clamp(-velocity.X * 4f, -36f, 36f);
-        float wave = time * (flying ? 12f : 7f) + strand * 1.8f;
-        float light = Math.Max(.34f, drawInfo.colorArmorBody.ToVector3().Length() / 1.73f);
+        float wave = time * 12f + strand * 1.8f;
+        Vector2 spread = new(-facing * (68f + strand * 10f) + drift,
+            gravity * (-13f - strand * 18f) - Math.Clamp(velocity.Y * 3.5f, -26f, 26f));
         for (int part = 1; part <= 14; part++)
         {
             float fraction = part / 14f;
             float flutter = MathF.Sin(wave - fraction * 7f) * fraction;
-            Vector2 spread = new Vector2(-facing * (flying ? 68f : 32f) + drift - strand * facing * 10f,
-                gravity * (flying ? -13f - strand * 18f : 33f - strand * 7f));
-            if (flying)
-                spread.Y -= Math.Clamp(velocity.Y * 3.5f, -26f, 26f);
-            if (whipping)
-                spread = Vector2.Lerp(spread, aim.RotatedBy(MathF.Sin(age * .22f) * .62f) * (63f - strand * 17f), .82f);
-
             Vector2 next = start + spread * fraction
-                + new Vector2(flutter * (flying ? 11f : 5f), flutter * (flying ? 19f : 7f) * gravity);
-            if (!flying && next.Y != previous.Y)
-                next = previous + Collision.TileCollision(previous - Vector2.One, next - previous, 2, 2,
-                    fallThrough: true, gravDir: gravity);
+                + new Vector2(flutter * 11f, flutter * 19f * gravity);
 
             float width = MathHelper.Lerp(7f, 2f, fraction);
             drawInfo.DrawDataCache.Add(MartialTechniqueSprites.TextileData(TechniqueSprite.YiSilk, previous, next,
-                width + 2f, MartialTechniqueSprites.Loop(age + part + strand, 2), Color.White * light,
-                flip: facing * gravity > 0));
+                width + 2f, MartialTechniqueSprites.Loop(age + part + strand, 2), tint, flip));
             previous = next;
         }
     }

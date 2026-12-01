@@ -1,5 +1,18 @@
 # 验证记录
 
+## v0.14.2 PHOB-17 补改发行包
+
+以本地 main 的 `da29c76003ac3f0627dcf20403526a0580ee79ce`（v0.14.1）为基线，保留该分支相对 GitHub main `8e9853fa5f2657169b93dd36198ba0671c6e6aca` 已有的 80 个提交。只从 PHOB-17 验证快照 `15735278af54cfcb53065368292f9b676149a3c0` 移植指定的两张源图与十二个模组源码路径。`MartialTechniqueArt.cs` 通过三方合并保留 v0.14.1 中尘绳镖 X 扫光的多重尾迹，同时接入 C 聚怪、枪尖、饮酒和伞招像素特效。尘系源图与游戏图集的前两行逐像素与旧版相同。
+
+发行构建使用 Terraria `1.4.4.9`、Steam tModLoader stable `2026.10.3.1`。为使包内 `Info.modSource` 与 PDB 文档路径不包含工作站绝对路径，在独立构建副本内用临时 `Build-Mod-Neutral.ps1` 将主模组 `-build` 参数设为相对路径 `src/DrunkenTwinForms`，其余 `Build-Mod.ps1 -Verify` 验证逻辑不变；正式 `tools/Build-Mod.ps1` 未修改。随后由候选检出中的 `package_mod.py` 根据同一验证沙箱打包。
+
+- 主模组和验证模组均以 0 错误、0 警告编译；专服验证的 ZUN、DUST、六派、测试物品、千斤坠、配对流派、整备和配方八组检查全部通过。
+- 编译源码清单包含 465 个文件，SHA-256 为 `b0887126dc3be1bec87841472d7c111fbfdcfc642bdf3ab5869fb6d832a82594`。PHOB-17 旧源码清单中的 11 个未冲突路径逐字节吻合，`MartialTechniqueArt.cs` 保留了基线 X 扫光后与补改合并。
+- 安装包内名称为 `DrunkenTwinForms`，版本 `0.14.2`，作者 `LazyDog`，tModLoader `2026.10.3.1`，共 292 个条目。`Info.modSource` 为 `src/DrunkenTwinForms`；PDB 文档路径均为相对 `src/DrunkenTwinForms/...`，未发现 EmbeddedSource。
+- Dust 与 Hong 游戏图集均为 512×640 像素，包内纹理尺寸及 RGBA 数据长度与源图一致。安装包 SHA-256 为 `9b6be493b7632cb01b6cdac07554fe5b129f7ba89969537704d7ec969a2fc654`。
+- v0.14.1 原包归档于 [DrunkenTwinForms-v0.14.1.zip](../archive/packages/DrunkenTwinForms-v0.14.1.zip)，归档内原包 SHA-256 为 `bcc9d3ec795e9aee43551ba6cc2276b97d380624fb2b992868559aa563012f9e`。构建及回归日志和源码清单位于候选工作区 `../neutral-path-build/.local/phob17-v0142-verify/reports/`。
+- 本轮完成专服和离屏像素/包内容核对，没有启动图形客户端；当前包的实际游戏画面与节奏仍待客户端试玩确认。
+
 ## v0.14.1 安装包
 
 发行构建使用 Terraria 1.4.4.9 和 Steam tModLoader 稳定版 2026.10.3.0。PowerShell 7 执行 `Build-Mod.ps1 -Verify`，通用专服回归通过。安装包内部名称为 `DrunkenTwinForms`，显示名为「燕云江湖模组 / Yanyun Journal Mod」。

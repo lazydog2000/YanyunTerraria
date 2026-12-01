@@ -19,7 +19,6 @@ internal static class HongSpearArt
     private const float TipReach = (107f - 48f) * HeldScale;
     private static readonly Vector2 Grip = new(48f, 11f);
     private static readonly Color Silver = new(228, 239, 250);
-    private static readonly Color Steel = new(170, 194, 219);
 
     internal static void DrawHeld(Vector2 hand, float angle, float side, Color light, float opacity)
     {
@@ -32,31 +31,24 @@ internal static class HongSpearArt
     internal static void DrawCharge(Vector2 hand, float angle, float progress, int age, float opacity)
     {
         Vector2 tip = hand + angle.ToRotationVector2() * TipReach;
-        for (int index = 0; index < 9; index++)
-        {
-            float remaining = 1f - ((age + 5 * index) % 24) / 24f;
-            float radius = remaining * (7f + 13f * progress);
-            float orbit = index * 2.4f - remaining * .48f;
-            Vector2 position = tip + orbit.ToRotationVector2() * radius;
-            float alpha = MathF.Sin(remaining * MathHelper.Pi) * progress * opacity;
-            DustArt.Line(position, Vector2.Lerp(position, tip, .16f), Silver * alpha, 1.5f);
-        }
+        MartialTechniqueSprites.Draw(TechniqueSprite.HongSpearCharge, tip, MartialTechniqueSprites.Loop(age, 3),
+            new Vector2(MathHelper.Lerp(77f, 50f, progress)), angle - age * .045f,
+            Color.White * (opacity * (.34f + progress * .66f)));
     }
+
+    internal static void DrawSpinRange(Vector2 center, float radius, int age, float opacity) =>
+        MartialTechniqueSprites.Pulse(TechniqueSprite.HongSpearRange, center, radius, MartialTechniqueSprites.Loop(age, 5),
+            .32f * opacity, tint: Silver);
 
     internal static void DrawSpin(Vector2 hand, float angle, float angularStep, int age, float opacity)
     {
         Vector2 tip = hand + angle.ToRotationVector2() * TipReach;
-        const int segments = 14;
-        float sweep = Math.Min(age, 5) * angularStep;
-        for (int index = segments - 1; index >= 0; index--)
-        {
-            float progress = index / (float)segments;
-            float alpha = 1f - progress;
-            Vector2 start = hand + (angle - sweep * (index + 1) / segments).ToRotationVector2() * TipReach;
-            Vector2 end = hand + (angle - sweep * progress).ToRotationVector2() * TipReach;
-            DustArt.Line(start, end, Steel * (alpha * .52f * opacity), 1.6f + 4.2f * alpha);
-            DustArt.Line(start, end, Silver * (alpha * opacity), .9f + 1.3f * alpha);
-        }
+        bool windingUp = age <= 4;
+        TechniqueSprite arc = windingUp ? TechniqueSprite.HongSpearWindup : TechniqueSprite.HongSpearSpin;
+        float progress = windingUp ? (age - 1) / 4f : MartialTechniqueSprites.Loop(age - 5, 3);
+        // The painted edge is 24 source pixels from the grip and points to local +X.
+        MartialTechniqueSprites.Draw(arc, hand, progress, new Vector2(TipReach * (64f / 24f)), angle,
+            Color.White * opacity, mirror: angularStep < 0f);
 
         Texture2D flame = ModContent.Request<Texture2D>(FlameTexture, AssetRequestMode.ImmediateLoad).Value;
         float backward = angle - Math.Sign(angularStep) * 1.88f;
@@ -110,32 +102,19 @@ internal static class HongSpearArt
         Main.EntitySpriteDraw(thrust, tip - Main.screenPosition, null, Color.White * alpha,
             heading, origin, scale, SpriteEffects.None);
 
-        Vector2 across = new(-direction.Y, direction.X);
-        for (int index = 0; index < 10; index++)
-        {
-            float lag = ((age + index * 5) % 13) / 13f;
-            float offset = (10f + lag * 18f) * (index % 2 == 0 ? -1f : 1f);
-            Vector2 fleck = tip + direction * (32f - lag * 94f) + across * offset;
-            DustArt.Line(fleck, fleck - direction * (2f + 7f * lag), Silver * (alpha * (1f - lag)), 1.6f);
-        }
+        float fragments = MartialTechniqueSprites.Loop(age, 3);
+        MartialTechniqueSprites.Draw(TechniqueSprite.HongShards, tip, fragments, new Vector2(108f, 88f),
+            heading, Color.White * (.84f * alpha));
+        MartialTechniqueSprites.Draw(TechniqueSprite.HongShards, tip - direction * 18f, fragments,
+            new Vector2(101f, 80f), heading + MathHelper.Pi, Silver * (.52f * alpha));
     }
 
     internal static void DrawFlameRing(Vector2 center, float radius, int age, float opacity)
     {
         Texture2D flame = ModContent.Request<Texture2D>(FlameTexture, AssetRequestMode.ImmediateLoad).Value;
-        const int segments = 64;
-        Color ember = new(176, 42, 30);
-        Color gold = new(255, 136, 61);
-        Vector2 last = center + Vector2.UnitX * (radius + 1.8f * MathF.Sin(age * .19f));
-        for (int index = 1; index <= segments; index++)
-        {
-            float angle = index * MathHelper.TwoPi / segments;
-            float ripple = MathF.Sin(angle * 12f + age * .19f);
-            Vector2 next = center + angle.ToRotationVector2() * (radius + ripple * 1.8f);
-            DustArt.Line(last, next, ember * (.58f * opacity), 6.4f);
-            DustArt.Line(last, next, gold * ((.63f + ripple * .19f) * opacity), 2.2f);
-            last = next;
-        }
+        Color ember = new(255, 149, 81);
+        MartialTechniqueSprites.Pulse(TechniqueSprite.HongSpearRange, center, radius,
+            MartialTechniqueSprites.Loop(age, 4), .72f * opacity, age * .007f, ember);
 
         int tongues = (int)(radius / 3f);
         for (int index = 0; index < tongues; index++)

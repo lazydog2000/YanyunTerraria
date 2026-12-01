@@ -6,8 +6,9 @@
 
 ## 当前版本
 
+- v0.14.2 整合 PHOB-17 招式画面补改：修正樽拳饮酒姿势、翊鼓飞行飘带、无名枪枪尖火效、尘系聚怪与伞招像素效果、无名剑气命中画面，并保留尘绳镖横扫扫光。
 - v0.14.1 将模组更名为「燕云江湖模组 / Yanyun Journal Mod」，统一十二件旧武器的全称，并更换为书法像素字图标。
-- 当前源码版本为 **v0.14.1**，模组显示名为 **燕云江湖模组 / Yanyun Journal Mod**。内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，发行构建基线为 Terraria 1.4.4.9、tModLoader stable 2026.10.3.0。正式安装包见 [DrunkenTwinForms.tmod](releases/DrunkenTwinForms.tmod)。
+- 当前源码版本为 **v0.14.2**，模组显示名为 **燕云江湖模组 / Yanyun Journal Mod**。内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，发行构建基线为 Terraria 1.4.4.9、tModLoader stable 2026.10.3.1。正式安装包见 [DrunkenTwinForms.tmod](releases/DrunkenTwinForms.tmod)。
 - 整版包含影、霆、威、钧、风、鸢六派及其十二门武学、十一件武器；合计十二个流派、二十三件武器。霆系长枪以右键切换轻重架。 [新增武学操作与配方](docs/weapon-player-guide.md#新增武学)
 - v0.10.6 补齐 tModLoader 工坊发布需要的作者元数据，并按当时 Steam 稳定版 tModLoader 重新构建验证，玩法和像素内容沿用 v0.10.5。
 - 听风辨位共有四重。默认按 **G** 寻找未点亮的界碑。三重可局部寻珍和识破，四重可短暂获得原版洞穴探险视野并标记首领破绽。 [玩家指南](docs/weapon-player-guide.md#听风辨位)

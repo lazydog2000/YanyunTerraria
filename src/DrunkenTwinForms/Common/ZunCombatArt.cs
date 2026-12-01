@@ -34,6 +34,16 @@ public sealed class ZunCombatArt : ModSystem
 
     public override void Unload() => fist = boot = dao = gourd = slash = falcon = wave = tiger = particles = scimitar = null;
 
+    internal static void DrawDrinkingGourd(Vector2 hand, int facing, float gravity, float lift, Color light, float opacity)
+    {
+        Texture2D texture = gourd.Value;
+        bool inverted = gravity < 0f;
+        var grip = new Vector2(12f, inverted ? texture.Height - 16f : 16f);
+        float rotation = -(.42f + .71f * lift) * facing * gravity;
+        Main.EntitySpriteDraw(texture, hand - Main.screenPosition, null, Color.Lerp(light, Gold, .40f) * opacity,
+            rotation, grip, .78f, inverted ? SpriteEffects.FlipVertically : SpriteEffects.None);
+    }
+
     internal static void DrawBladePair(Player player, float largeAngle, float smallAngle, Color light,
         float fade, int largeSparkleAge, int smallSparkleAge, bool diving, Vector2 dashDirection)
     {

@@ -11,7 +11,8 @@ namespace DrunkenTwinForms.Common;
 internal enum TechniqueSprite
 {
     ZunImpact, ZunSweep,
-    DustSweep, DustRope,
+    DustSweep, DustRope, DustPetals, DustGather, DustWake,
+    HongSpearWindup, HongSpearSpin, HongSpearCharge, HongShards, HongSpearRange,
     LinWind, LinPetals,
     YuVortex, YuBlade, YuBlossom, YuBolt,
     YiWind, YiWindRing, YiFanSpin, YiWhip, YiDrumRing, YiCharge, YiSilk
@@ -29,6 +30,14 @@ internal static class MartialTechniqueSprites
         TechniqueSprite.ZunSweep => ("Zun", 1),
         TechniqueSprite.DustSweep => ("Dust", 0),
         TechniqueSprite.DustRope => ("Dust", 1),
+        TechniqueSprite.DustPetals => ("Dust", 2),
+        TechniqueSprite.DustGather => ("Dust", 3),
+        TechniqueSprite.DustWake => ("Dust", 4),
+        TechniqueSprite.HongSpearWindup => ("Hong", 0),
+        TechniqueSprite.HongSpearSpin => ("Hong", 1),
+        TechniqueSprite.HongSpearCharge => ("Hong", 2),
+        TechniqueSprite.HongShards => ("Hong", 3),
+        TechniqueSprite.HongSpearRange => ("Hong", 4),
         TechniqueSprite.LinWind => ("Lin", 0),
         TechniqueSprite.LinPetals => ("Lin", 1),
         TechniqueSprite.YuVortex => ("Yu", 0),
@@ -76,8 +85,9 @@ internal static class MartialTechniqueSprites
             pivot * Cell, size / Cell, mirror ? SpriteEffects.FlipVertically : SpriteEffects.None);
     }
 
-    internal static void Pulse(TechniqueSprite sprite, Vector2 world, float radius, float progress, float opacity) =>
-        Draw(sprite, world, progress, new Vector2(radius * (64f / 28f)), 0f, Color.White * opacity);
+    internal static void Pulse(TechniqueSprite sprite, Vector2 world, float radius, float progress, float opacity,
+        float rotation = 0f, Color? tint = null) =>
+        Draw(sprite, world, progress, new Vector2(radius * (64f / 28f)), rotation, (tint ?? Color.White) * opacity);
 
     internal static DrawData HeldItem(Texture2D texture, Vector2 hand, float aim, bool mirror, Color color)
     {
@@ -120,3 +130,4 @@ internal static class MartialTechniqueSprites
             flip ? SpriteEffects.FlipVertically : SpriteEffects.None);
     }
 }
+

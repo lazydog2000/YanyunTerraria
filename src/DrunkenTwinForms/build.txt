@@ -1,5 +1,5 @@
 author = LazyDog
 displayName = 燕云江湖模组 / Yanyun Journal Mod
-version = 0.14.1
+version = 0.14.2
 side = Both
 buildIgnore = *.csproj, *.user, *.sln, bin/*, obj/*, README.md

@@ -363,27 +363,7 @@ public sealed class MartialUmbrella : ModProjectile
         Color color = Kind == MartialUmbrellaKind.Lin ? MartialSupportEffect.LinColor
             : Kind == MartialUmbrellaKind.Yu ? MartialSupportEffect.YuColor : DustFlightColor;
         Lighting.AddLight(Projectile.Center, color.ToVector3() * .37f);
-        if (Kind == MartialUmbrellaKind.Dust)
-        {
-            if (age % 2 == 0)
-            {
-                Vector2 cross = Projectile.velocity.SafeNormalize(Vector2.UnitX).RotatedBy(MathHelper.PiOver2);
-                Vector2 back = Projectile.Center - Projectile.velocity * .5f;
-                TrailParticle(back + cross * 8f, color, .97f);
-                TrailParticle(back - cross * 8f, Color.Lerp(color, Color.White, .37f), .76f);
-            }
-            if (age % 4 == 0)
-            {
-                Vector2 cross = Projectile.velocity.SafeNormalize(Vector2.UnitX).RotatedBy(MathHelper.PiOver2);
-                Vector2 spin = cross * MathF.Sin(age * .38f);
-                Dust spark = Dust.NewDustPerfect(Projectile.Center + spin * 9f,
-                    DustID.Enchanted_Gold, -Projectile.velocity * .055f + spin * 1.6f,
-                    110, DustArt.Gold, .46f);
-                spark.noGravity = true;
-            }
-            return;
-        }
-        if (age % 7 != 0)
+        if (Kind == MartialUmbrellaKind.Dust || age % 7 != 0)
             return;
 
         Dust particle = Dust.NewDustPerfect(Projectile.Center, DustID.Cloud, -Projectile.velocity * .15f, 125, color, .68f);
@@ -391,12 +371,6 @@ public sealed class MartialUmbrella : ModProjectile
     }
 
     private Color DustFlightColor => QuickThrow || CatchReady || IsReturning && Dungeon ? DustArt.Gold : DustArt.Jade;
-
-    private void TrailParticle(Vector2 position, Color color, float scale)
-    {
-        Dust particle = Dust.NewDustPerfect(position, DustID.Cloud, -Projectile.velocity * .18f, 85, color, scale);
-        particle.noGravity = true;
-    }
 
     public override bool PreDraw(ref Color lightColor)
     {
@@ -413,13 +387,13 @@ public sealed class MartialUmbrella : ModProjectile
         if (Kind == MartialUmbrellaKind.Dust)
         {
             Color glow = DustFlightColor;
-            if (QuickThrow)
+            float frames = MartialTechniqueSprites.Loop(age, 2);
+            if (Projectile.velocity.LengthSquared() > 1f)
             {
                 Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
-                DustArt.Line(Projectile.Center - direction * 40f, Projectile.Center - direction * 9f,
-                    DustArt.Gold * .54f, 2.2f);
-                DustArt.Line(Projectile.Center - direction * 31f, Projectile.Center - direction * 12f,
-                    Color.Lerp(DustArt.Gold, Color.White, .4f) * .38f, 1f);
+                MartialTechniqueSprites.Draw(TechniqueSprite.DustWake, Projectile.Center - direction * 10f, frames,
+                    QuickThrow ? new Vector2(105f, 84f) : new Vector2(72f, 61f), direction.ToRotation(),
+                    (QuickThrow ? DustArt.Gold : Color.White) * (QuickThrow ? .94f : .57f), new Vector2(57f / 64f, .5f));
             }
             DustArt.Sprite(texture, Projectile.Center - Projectile.velocity * 1.2f, 0f, .90f, glow * .20f, SpinFrame(2));
             DustArt.Sprite(texture, Projectile.Center - Projectile.velocity * .66f, 0f, .94f, glow * .42f, SpinFrame(1));
@@ -427,10 +401,11 @@ public sealed class MartialUmbrella : ModProjectile
             if (CatchReady)
             {
                 float pulse = .5f + .5f * MathF.Sin(age * .61f);
-                DustArt.Ring(Projectile.Center, 26f + 7f * pulse, 16, glow * .92f, 2.8f, age * .15f);
+                DustArt.PetalRing(Projectile.Center, 26f + 7f * pulse, frames, .74f + .24f * pulse,
+                    age * .11f, DustArt.Gold);
             }
             else if (IsReturning && Dungeon)
-                DustArt.Ring(Projectile.Center, 33f, 14, glow * .72f, 2.5f, -age * .3f);
+                DustArt.PetalRing(Projectile.Center, 33f, frames, .68f, -age * .17f, DustArt.Gold);
             return false;
         }
 

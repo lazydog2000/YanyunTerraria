@@ -129,40 +129,14 @@ internal static class HongSwordWaveArt
 
         float angle = direction.ToRotation();
         float fade = 1f - phase;
-        Vector2 across = new(-direction.Y, direction.X);
-
         if (!terrain)
-        {
             DrawWave(position, angle, CoreFrame, new Vector2(.4f + .08f * fade), Silver * (.68f * fade));
-            DrawBrokenArc(position, angle - 1.18f, 13f + phase * 9f, 1.75f,
-                HongSwordArt.LightBlue * (.84f * fade), 2.1f, 4);
-            DrawBrokenArc(position, angle + .18f, 9f + phase * 7f, 1.12f,
-                Blue * (.64f * fade), 1.45f, 3);
-            DrawStar(position + direction * (8f + phase * 6f) + across * (2f - phase * 4f),
-                2.7f * fade + .7f, Silver * (.9f * fade));
-            return;
-        }
 
-        // Wall contact breaks into short, outward streaks instead of a large round burst.
-        for (int i = 0; i < 11; i++)
-        {
-            float side = (i - 5) / 5f;
-            float spread = side * 1.12f + ((i & 1) == 0 ? .12f : -.12f);
-            Vector2 shardDirection = (-direction).RotatedBy(spread);
-            Vector2 start = position + shardDirection * (4f + phase * (9f + (i % 3) * 2f));
-            float length = (8f - phase * 4.8f) * (i % 3 == 0 ? 1f : .72f);
-            Vector2 end = start + shardDirection * length + across * (side * (2f + 3f * phase));
-            Color color = i % 3 == 0 ? Silver : Blue;
-            DustArt.Line(start, end, color * (.88f * fade), i % 3 == 0 ? 2f : 1.45f);
-            if (i % 3 == 0)
-                DustArt.Line(start + across * 1.5f, end - across * 1.2f,
-                    HongSwordArt.LightBlue * (.52f * fade), 1f);
-        }
-
-        DrawBrokenArc(position, angle + MathHelper.Pi - .92f, 10f + phase * 10f, 1.85f,
-            HongSwordArt.LightBlue * (.7f * fade), 1.65f, 3);
-        if (phase < .58f)
-            DrawStar(position - direction * 4f, 3.1f * fade, Silver * (.78f * fade));
+        float heading = angle + (terrain ? MathHelper.Pi : 0f);
+        float size = (terrain ? 51f : 42f) + phase * 25f;
+        Color tint = Color.Lerp(HongSwordArt.LightBlue, Silver, .52f);
+        MartialTechniqueSprites.Draw(TechniqueSprite.HongShards, position, phase, new Vector2(size),
+            heading, tint * fade);
     }
 
     internal static void EmitFlightParticles(Vector2 position, Vector2 direction, int age, bool distal)
@@ -220,34 +194,4 @@ internal static class HongSwordWaveArt
     private static void DrawMote(Vector2 position, float size, Color color) =>
         Main.EntitySpriteDraw(TextureAssets.MagicPixel.Value, position - Main.screenPosition, MoteFrame, color,
             0f, new Vector2(.5f), size, SpriteEffects.None);
-
-    private static void DrawStar(Vector2 center, float radius, Color color)
-    {
-        if (radius <= .2f)
-            return;
-
-        Vector2 horizontal = Vector2.UnitX * radius;
-        Vector2 vertical = Vector2.UnitY * radius;
-        DustArt.Line(center - horizontal, center + horizontal, color, 1.3f);
-        DustArt.Line(center - vertical, center + vertical, color, 1.3f);
-        if (radius > 2.5f)
-        {
-            Vector2 diagonal = new Vector2(.68f, .68f) * (radius * .72f);
-            DustArt.Line(center - diagonal, center + diagonal, color * .7f, 1f);
-        }
-    }
-
-    private static void DrawBrokenArc(Vector2 center, float startAngle, float radius, float sweep,
-        Color color, float width, int pieces)
-    {
-        float step = sweep / pieces;
-        for (int i = 0; i < pieces; i++)
-        {
-            float from = startAngle + i * step;
-            float to = from + step * .68f;
-            Vector2 start = center + from.ToRotationVector2() * radius;
-            Vector2 end = center + to.ToRotationVector2() * radius;
-            DustArt.Line(start, end, color, width);
-        }
-    }
 }
