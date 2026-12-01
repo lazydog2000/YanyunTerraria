@@ -1,5 +1,9 @@
 # 验证记录
 
+## 参考实机后的绳镖与皮影画面调整
+
+参考动作帧、像素改动范围与同场景前后客户端证据见[绳镖与皮影画面调整记录](verification/live-reference-pixel-20261201.md)。
+
 ## PHOB-52 燕云扩展总验收
 
 开发候选的精确包、四阶段覆盖矩阵、原尺寸贴图复核和维护者试玩路线见[燕云扩展总验收](verification/phob-52-expansion-acceptance.md)。

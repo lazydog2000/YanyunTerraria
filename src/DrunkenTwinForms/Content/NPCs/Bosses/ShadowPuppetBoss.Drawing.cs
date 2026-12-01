@@ -59,6 +59,9 @@ public sealed partial class ShadowPuppetBoss
                 DrawCue(spriteBatch, cues, origin - screenPos + aim * 70f, new Rectangle(96, 328, 48, 24),
                     new Vector2(24, 12), Color.White * fade, aim.ToRotation());
                 break;
+            case Beat.Warning when move == Move.Drop && visualTicks <= 15:
+                DrawDropWarningAccent(spriteBatch, cues, BladeTip(cell, center));
+                break;
             case Beat.Impact:
                 DrawImpact(spriteBatch, cues, cell, screenPos, center, fade);
                 break;
@@ -105,6 +108,7 @@ public sealed partial class ShadowPuppetBoss
         // Anchors are centers of the 2× pixels in the revised pose sheet.
         Point tip = (cell.X, cell.Y) switch
         {
+            (0, 2) => new Point(41, 2),
             (0, 1) => new Point(48, 21),
             (1, 1) => new Point(50, 17),
             (0, 3) => new Point(49, 31),
@@ -150,6 +154,16 @@ public sealed partial class ShadowPuppetBoss
         int frame = visualTicks < BossPosture.PerfectParryTicks ? 1 : 0;
         DrawCue(batch, cues, BladeTip(cell, center), new Rectangle(frame * 48, 328, 48, 24),
             new Vector2(2, 12), Color.White, aim.ToRotation());
+    }
+
+    private void DrawDropWarningAccent(SpriteBatch batch, Texture2D cues, Vector2 bladeTip)
+    {
+        float strength = 1f - MathHelper.Clamp((visualTicks - 1f) / 14f, 0f, 1f);
+        Color gold = new(255, 226, 143);
+        Vector2 shortAxis = new(facing, 0f);
+        Line(batch, bladeTip - shortAxis * 4f, bladeTip + shortAxis * 3f,
+            new Color(190, 125, 48) * (.72f * strength), 2f);
+        DrawCue(batch, cues, bladeTip, new Rectangle(124, 52, 16, 16), new Vector2(8), gold * strength);
     }
 
     private void DrawImpact(SpriteBatch batch, Texture2D cues, Point cell, Vector2 screenPos, Vector2 center, float fade)

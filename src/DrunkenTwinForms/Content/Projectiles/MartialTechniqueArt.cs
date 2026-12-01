@@ -420,7 +420,6 @@ public sealed partial class MartialTechnique
             return;
         }
 
-        Vector2 Tip(int age, float reach) => Pivot + DartAngle(owner, age).ToRotationVector2() * reach;
         float length = Kind switch
         {
             DustDartMartial => 174f,
@@ -431,22 +430,46 @@ public sealed partial class MartialTechnique
         if (Kind == DustDartBasic && BasicMelee(owner) is MeleeHit hit)
             extension = Vector2.Distance(hit.Path.Origin, hit.Path.End) / length;
         Vector2 start = Pivot + Forward * 9f;
-        Vector2 end = Tip(Age, length * extension);
+        Vector2 end = DartTip(owner, Age, length * extension);
         Vector2 middle = Vector2.Lerp(start, end, .53f) + Vector2.UnitY * (9f * owner.gravDir);
         float angle = DartAngle(owner, Age);
         DrawRope(start, middle, fade);
         DrawRope(middle, DartTail(end, angle), fade);
         int sweepStart = Kind == DustDartSpecial ? DartFollowUp : 6;
-        float progress = Unit((Age - sweepStart) / 12f);
         if (Age >= sweepStart)
         {
-            Vector2 sweep = end - Tip(Age - 1, length * extension);
-            MartialTechniqueSprites.Draw(TechniqueSprite.DustSweep, end, progress, new Vector2(80f, 57f),
-                sweep.SafeNormalize(Forward).ToRotation(), Color.White * (fade * (1f - progress)),
-                new Vector2(49f / 64f, .5f), Facing * owner.gravDir < 0f);
+            bool mirror = Facing * owner.gravDir < 0f;
+            Vector2 anchor = new(49f / 64f, .5f);
+
+            if (Kind == DustDartMartial)
+            {
+                if (Age - 4 >= sweepStart)
+                    DrawSweepAt(owner, Age - 4, sweepStart, length * extension,
+                        new Vector2(86f, 62f), fade, .16f, anchor, mirror);
+                if (Age - 2 >= sweepStart)
+                    DrawSweepAt(owner, Age - 2, sweepStart, length * extension,
+                        new Vector2(98f, 70f), fade, .30f, anchor, mirror);
+                DrawSweepAt(owner, Age, sweepStart, length * extension,
+                    new Vector2(112f, 78f), fade, .82f, anchor, mirror);
+            }
+            else
+                DrawSweepAt(owner, Age, sweepStart, length * extension,
+                    new Vector2(80f, 57f), fade, 1f, anchor, mirror);
         }
         DrawDartHead(end, angle, fade);
     }
+
+    private void DrawSweepAt(Player owner, int tick, int sweepStart, float reach, Vector2 size,
+        float fade, float opacity, Vector2 anchor, bool mirror)
+    {
+        float frame = Unit((tick - sweepStart) / 12f);
+        Vector2 tip = DartTip(owner, tick, reach);
+        Vector2 sweep = tip - DartTip(owner, tick - 1, reach);
+        MartialTechniqueSprites.Draw(TechniqueSprite.DustSweep, tip, frame, size,
+            sweep.SafeNormalize(Forward).ToRotation(), Color.White * (fade * (1f - frame) * opacity), anchor, mirror);
+    }
+
+    private Vector2 DartTip(Player owner, int age, float reach) => Pivot + DartAngle(owner, age).ToRotationVector2() * reach;
 
     private void DrawGatheringDart(float fade)
     {

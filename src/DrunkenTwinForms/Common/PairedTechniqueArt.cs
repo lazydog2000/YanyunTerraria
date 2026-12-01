@@ -38,7 +38,7 @@ internal static class PairedTechniqueArt
 
         if (motion.Shape == PairedShape.Rope)
         {
-            DrawRope(atlas, held, move, motion, path.Origin, aim, reach.Length(), age, relative, frame, facing, light, color);
+            DrawRope(atlas, held, move, motion, path.Origin, aim, reach.Length(), relative, frame, facing, light, color);
             return;
         }
 
@@ -106,7 +106,7 @@ internal static class PairedTechniqueArt
     }
 
     private static void DrawRope(Texture2D atlas, Texture2D held, PairedMove move, PairedMotion motion,
-        Vector2 hand, Vector2 aim, float reach, int age, int relative, int frame, int facing, Color light, Color color)
+        Vector2 hand, Vector2 aim, float reach, int relative, int frame, int facing, Color light, Color color)
     {
         float extension = relative < 0 ? Utils.GetLerpValue(-motion.Windup + 2, 0, relative, true)
             : 1f - Utils.GetLerpValue(1, motion.Recovery - 1, relative, true);
@@ -119,19 +119,55 @@ internal static class PairedTechniqueArt
         float rotation = aim.ToRotation();
         Vector2 tip = hand + aim * tipDistance;
         int stripY = (int)PairedShape.Rope * Cell + 120;
+        bool feng = move is PairedMove.FengThrow or PairedMove.FengMark;
+        float windupProgress = relative < 0
+            ? Utils.GetLerpValue(-motion.Windup + 2, 0, relative, true)
+            : 1f;
+        float returnProgress = relative > 1
+            ? Utils.GetLerpValue(1, motion.Recovery - 1, relative, true)
+            : 0f;
+        windupProgress = windupProgress * windupProgress * (3f - 2f * windupProgress);
+        returnProgress = returnProgress * returnProgress * (3f - 2f * returnProgress);
+        float bendSide = relative < 0
+            ? MathHelper.Lerp(-.55f, 1f, windupProgress)
+            : MathHelper.Lerp(1f, -.65f, returnProgress);
+        float bend = feng ? (move == PairedMove.FengMark ? 10f : 8f) * bendSide : 0f;
+        Vector2 ropeEnd = hand + aim * ropeLength;
+        Vector2 ropeNormal = aim.RotatedBy(MathHelper.PiOver2) * facing;
+        Vector2 control = Vector2.Lerp(hand, ropeEnd, .5f) + ropeNormal * bend;
+        float normalizedLength = Math.Max(ropeLength, 1f);
 
-        for (int offset = 0; offset < ropeLength; offset += 32)
+        if (feng)
         {
-            float segment = Math.Min(32f, ropeLength - offset);
-            int width = (int)MathF.Ceiling(segment);
-            Sprite(atlas, hand + aim * offset, new Rectangle(0, stripY, width, 8), new Vector2(0f, 4f),
-                new Vector2(segment / width, 1f), rotation, Color.White * .77f);
+            for (float offset = 0f; offset < ropeLength; offset += 32f)
+            {
+                float fromT = offset / normalizedLength;
+                float toT = Math.Min(1f, (offset + 32f) / normalizedLength);
+                Vector2 from = RopePoint(hand, control, ropeEnd, fromT);
+                Vector2 span = RopePoint(hand, control, ropeEnd, toT) - from;
+                float segment = span.Length();
+                int width = Math.Max(1, (int)MathF.Ceiling(segment));
+                Sprite(atlas, from, new Rectangle(0, stripY, width, 8), new Vector2(0f, 4f),
+                    new Vector2(segment / width, 1f), span.ToRotation(), Color.White * .77f);
+            }
+        }
+        else
+        {
+            for (int offset = 0; offset < ropeLength; offset += 32)
+            {
+                float segment = Math.Min(32f, ropeLength - offset);
+                int width = (int)MathF.Ceiling(segment);
+                Sprite(atlas, hand + aim * offset, new Rectangle(0, stripY, width, 8), new Vector2(0f, 4f),
+                    new Vector2(segment / width, 1f), rotation, Color.White * .77f);
+            }
         }
 
-        if (move == PairedMove.FengMark)
+        if (move == PairedMove.FengMark && ropeLength > 12f)
         {
-            for (float offset = 9f + (age * 6 % 22); offset < ropeLength - 7f; offset += 22f)
-                Tile(atlas, FengRopeSignalRow, frame, hand + aim * offset, Center, Vector2.One * .58f, rotation, color);
+            float signalT = MathHelper.Lerp(.32f, .60f, MathHelper.Clamp(extension, 0f, 1f));
+            Vector2 signal = RopePoint(hand, control, ropeEnd, signalT);
+            Tile(atlas, FengRopeSignalRow, frame, signal, Center, Vector2.One * .48f,
+                RopeTangent(hand, control, ropeEnd, signalT, aim).ToRotation(), color);
         }
 
         Vector2 bladePoint = new(tipX, GripY(held, facing));
@@ -142,6 +178,19 @@ internal static class PairedTechniqueArt
             Tile(atlas, FengDartContactRow, frame, tip, Center, Vector2.One * .90f, rotation, color);
         else
             Frame(atlas, PairedShape.Rope, frame, tip, Center, Vector2.One * .31f, rotation, color);
+    }
+
+    private static Vector2 RopePoint(Vector2 start, Vector2 control, Vector2 end, float t)
+    {
+        float inverse = 1f - t;
+        return start * (inverse * inverse) + control * (2f * inverse * t) + end * (t * t);
+    }
+
+    private static Vector2 RopeTangent(Vector2 start, Vector2 control, Vector2 end, float t, Vector2 fallback)
+    {
+        float before = Math.Max(0f, t - .02f);
+        float after = Math.Min(1f, t + .02f);
+        return (RopePoint(start, control, end, after) - RopePoint(start, control, end, before)).SafeNormalize(fallback);
     }
 
     private static void DrawTingX(Texture2D atlas, Texture2D held, PairedMove move, int frame, int elapsed,
