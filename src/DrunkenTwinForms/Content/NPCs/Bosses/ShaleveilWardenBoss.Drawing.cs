@@ -12,12 +12,14 @@ namespace DrunkenTwinForms.Content.NPCs.Bosses;
 public sealed partial class ShaleveilWardenBoss
 {
     private const string AtlasDirectory = "DrunkenTwinForms/Assets/Bosses/shaleveil-warden/";
-    private static readonly Vector2 FootPivot = new(47.5f, 77.5f);
+    private const int PoseWidth = 160;
+    private const int PoseHeight = 96;
+    private static readonly Vector2 FootPivot = new(80f, 82f);
     private static readonly Vector2[] BladeTips =
     {
-        new(80.5f, 62.5f), new(73.5f, 27.5f), new(90.5f, 50.5f), new(80.5f, 72.5f),
-        new(76.5f, 65.5f), Vector2.Zero, Vector2.Zero, new(91.5f, 57.5f),
-        new(53.5f, 24.5f), new(81.5f, 41.5f), new(76.5f, 75.5f), new(82.5f, 74.5f)
+        new(151.5f, 44.5f), new(144.5f, 27.5f), new(151f, 59f), new(149.5f, 37f),
+        new(149f, 64f), Vector2.Zero, Vector2.Zero, new(148f, 33f),
+        new(151f, 42f), new(143.5f, 26.5f), new(149.5f, 62.5f), new(148.5f, 34.5f)
     };
 
     private static readonly Color Red = new(246, 90, 116);
@@ -53,7 +55,7 @@ public sealed partial class ShaleveilWardenBoss
                     Color.White * ((ticks - VeilDuration + 46) / 46f));
             if (revealed)
             {
-                DrawCell(batch, TextureAssets.Npc[Type].Value, 4, 96, 96, feet, FootPivot, facing < 0,
+                DrawCell(batch, TextureAssets.Npc[Type].Value, 4, PoseWidth, PoseHeight, feet, FootPivot, facing < 0,
                     Color.White * .72f, Vector2.One);
                 int remaining = NPC.GetGlobalNPC<WindSenseExposure>().RevealVisualTicks;
                 DrawCue(batch, remaining > 140 ? 5 : 6, feet, new(55.5f, 75.5f), false, Color.White);
@@ -64,7 +66,7 @@ public sealed partial class ShaleveilWardenBoss
         DrawEffigy(batch, screenPos);
         int pose = Pose();
         bool left = facing < 0;
-        DrawCell(batch, TextureAssets.Npc[Type].Value, pose, 96, 96, feet, FootPivot, left,
+        DrawCell(batch, TextureAssets.Npc[Type].Value, pose, PoseWidth, PoseHeight, feet, FootPivot, left,
             Color.Lerp(drawColor, Color.White, .46f), Vector2.One);
         if (move != Move.Effigy && beat is Beat.Warning or Beat.Impact or Beat.Cancelled)
             DrawBlade(batch, screenPos, pose, left);

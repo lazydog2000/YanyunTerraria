@@ -1,0 +1,172 @@
+{
+  "cell": [
+    160,
+    96
+  ],
+  "grid": [
+    4,
+    3
+  ],
+  "footPivot": [
+    80.0,
+    82.0
+  ],
+  "sourceAlphaThreshold": 128,
+  "sourceCrop": [
+    93,
+    145,
+    1452,
+    925
+  ],
+  "contentSize": [
+    144,
+    82
+  ],
+  "contentAt": [
+    8,
+    0
+  ],
+  "sourceSha256": "fdf303dc7cb102a283f5e5c35f35b95bd7b7d9aefd8248af07d7cad036efe828",
+  "poses": {
+    "0": {
+      "name": "stone guard",
+      "empty": false,
+      "armAngleDegrees": 0,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        151.5,
+        44.5
+      ]
+    },
+    "1": {
+      "name": "raise blade",
+      "empty": false,
+      "armAngleDegrees": 28,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        144.5,
+        27.5
+      ]
+    },
+    "2": {
+      "name": "cut",
+      "empty": false,
+      "armAngleDegrees": -22,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        151.0,
+        59.0
+      ]
+    },
+    "3": {
+      "name": "recover",
+      "empty": false,
+      "armAngleDegrees": 12,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        149.5,
+        37.0
+      ]
+    },
+    "4": {
+      "name": "sink",
+      "empty": false,
+      "armAngleDegrees": -30,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        149.0,
+        64.0
+      ]
+    },
+    "5": {
+      "name": "hidden (empty)",
+      "empty": true,
+      "bladeTip": null
+    },
+    "6": {
+      "name": "local reveal (empty)",
+      "empty": true,
+      "bladeTip": null
+    },
+    "7": {
+      "name": "sand ambush",
+      "empty": false,
+      "armAngleDegrees": 18,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        148.0,
+        33.0
+      ]
+    },
+    "8": {
+      "name": "plant",
+      "empty": false,
+      "armAngleDegrees": 4,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        151.0,
+        42.0
+      ]
+    },
+    "9": {
+      "name": "cast",
+      "empty": false,
+      "armAngleDegrees": 30,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        143.5,
+        26.5
+      ]
+    },
+    "10": {
+      "name": "effigy impact",
+      "empty": false,
+      "armAngleDegrees": -28,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        149.5,
+        62.5
+      ]
+    },
+    "11": {
+      "name": "exposed recovery",
+      "empty": false,
+      "armAngleDegrees": 16,
+      "armPivot": [
+        114.0,
+        50.0
+      ],
+      "bladeTip": [
+        148.5,
+        34.5
+      ]
+    }
+  }
+}
