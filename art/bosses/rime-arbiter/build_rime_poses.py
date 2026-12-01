@@ -164,6 +164,12 @@ def erase_staff_from_body(body: Image.Image) -> Image.Image:
                 else:
                     out[x, y] = TRANSPARENT
                 break
+    # On the moving pose the old diagonal pole projects into empty space above
+    # the retained grip. Clear this exterior fringe without touching the sleeve.
+    ImageDraw.Draw(result).polygon(
+        [(106, 35), (129, 35), (129, 60), (103, 61), (99, 58), (96, 55), (97, 51), (103, 43)],
+        fill=TRANSPARENT,
+    )
     return result
 
 
