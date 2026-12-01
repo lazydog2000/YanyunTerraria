@@ -39,7 +39,7 @@ public sealed partial class BreakwaterHelmsmithBoss
             DrawRam(batch, screenPos, pose, mirror);
         if (beat == Beat.Exhausted || beat == Beat.Recover && move == Move.Rush && boilerOpen)
         {
-            Vector2 vent = wheel + new Vector2(-37 * facing, -64);
+            Vector2 vent = wheel + new Vector2(11 * facing, -34);
             DrawCell(batch, cues.Value, 10, CueWidth, CueHeight, vent, new Point(62, 55), Color.White, mirror);
         }
         return false;
@@ -74,11 +74,15 @@ public sealed partial class BreakwaterHelmsmithBoss
             DrawRamBounds(batch, screenPos, beat == Beat.Warning && RedRam ? Red : Steam);
         if (cell < 0)
             return;
-        Point mouth = pose switch
+        int mouthX = pose switch
         {
-            1 => new(106, 53), 2 => new(135, 56), 5 => new(114, 56),
-            6 => new(137, 58), _ => new(104, 72)
+            0 => 138, 1 => 130, 2 => 141, 3 => 134,
+            4 => 132, 5 => 137, 6 => 141, 7 => 132,
+            8 => 130, 9 => 130, 10 => 132, 11 => 134,
+            _ => 138
         };
+        int mouthY = move == Move.HighRam || pose == 6 ? 58 : 63;
+        Point mouth = new(mouthX, mouthY);
         int lead = beat == Beat.Warning ? 7 : 0;
         Vector2 root = ramOrigin.Floor() - screenPos + new Vector2((mouth.X - 65 + lead) * facing, mouth.Y - 89);
         DrawCell(batch, cues.Value, cell, CueWidth, CueHeight, root, new Point(42, 37), Color.White, mirror);
