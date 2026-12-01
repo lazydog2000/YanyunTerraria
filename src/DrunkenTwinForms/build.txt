@@ -1,5 +1,5 @@
 author = LazyDog
-displayName = Yanyun Martial Arts
-version = 0.14.0
+displayName = 燕云江湖模组 / Yanyun Journal Mod
+version = 0.14.1
 side = Both
 buildIgnore = *.csproj, *.user, *.sln, bin/*, obj/*, README.md

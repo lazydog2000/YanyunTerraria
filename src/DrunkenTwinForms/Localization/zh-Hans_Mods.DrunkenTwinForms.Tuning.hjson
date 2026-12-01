@@ -9,7 +9,7 @@ Edge: 蓄锋
 Focus: 聚气
 PressureEffect: 完美卸势多造成 10% 真气伤害，至少额外 1 点。
 RecoveryEffect: 武学有效普攻额外回复 2 精元，每招只结算一次。
-EdgeEffect: 无名剑与无名枪的左键蓄力帧数缩短 10%。
+EdgeEffect: 无名剑法与无名枪法的左键蓄力帧数缩短 10%。
 FocusEffect: 武器伤害提高 5%。
 Active: 调律：{0}
 Dormant: 停用调律：{0}

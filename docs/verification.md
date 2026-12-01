@@ -1,5 +1,15 @@
 # 验证记录
 
+## v0.14.1 安装包
+
+发行构建使用 Terraria 1.4.4.9 和 Steam tModLoader 稳定版 2026.10.3.0。PowerShell 7 执行 `Build-Mod.ps1 -Verify`，通用专服回归通过。安装包内部名称为 `DrunkenTwinForms`，显示名为「燕云江湖模组 / Yanyun Journal Mod」。
+
+从同一安装包核对了十二件武器的简中全称、80×80 像素字图标和 PDB 的相对源码路径，并检查了嵌入源码标记。工坊预览使用同一图标的 480×480 像素放大版。
+
+- 安装包 SHA-256 为 `bcc9d3ec795e9aee43551ba6cc2276b97d380624fb2b992868559aa563012f9e`。
+- 源码清单 SHA-256 为 `23a4aa589cf32a997244388d27ee2436718275bd5ffa4d97ca3933c76bc78bb2`。
+- 本机构建与回归证据位于 `.local/yanyun-mod-rename-20261201/release-build/reports/`。
+
 ## v0.14.0 安装包
 
 源码快照为 `820f395c3153d47995b1876425a5e4d64f6d8672`。在 PowerShell 7 中以 Terraria 1.4.4.9 和 Steam tModLoader 稳定版 2026.10.3.0 执行 `Build-Mod.ps1 -Verify`，构建时从相对路径读取固定快照。通用专服回归、五位镇守的战斗与读档、浴血试剑的战斗与读档均对同一份安装包通过。

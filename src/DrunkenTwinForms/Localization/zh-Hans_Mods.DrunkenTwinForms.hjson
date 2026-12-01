@@ -55,22 +55,22 @@ Items: {
 	}
 
 	KilnKnuckles: {
-		DisplayName: 樽拳
+		DisplayName: 悬身拳法
 		Tooltip: 肩撞命中后接酒，打出虎头四连击，末击射出虎头。
 	}
 
 	CrescentPair: {
-		DisplayName: 樽双刀
+		DisplayName: 断水双诀
 		Tooltip: 普攻由大刀前手先斩、小刀后手反斩。X 命中挂蛇印，强化 C 冲向准星，冲斩或落点命中蛇印时引出双蛇追击。
 	}
 
 	SpringUmbrella: {
-		DisplayName: 尘伞
+		DisplayName: 醉梦游春
 		Tooltip: 左键掷出穿墙回旋伞，可完美接伞。掷伞穿过残影会共鸣。
 	}
 
 	CloudRopeDart: {
-		DisplayName: 尘绳镖
+		DisplayName: 粟子行云
 		Tooltip: 先把小怪聚在面前，再沿一条线打击。
 	}
 
@@ -85,42 +85,42 @@ Items: {
 	}
 
 	LinFan: {
-		DisplayName: 霖扇
+		DisplayName: 明川药典
 		Tooltip: 单点急救和沿途治疗。
 	}
 
 	LinUmbrella: {
-		DisplayName: 霖伞
+		DisplayName: 千香引魂蛊
 		Tooltip: 投出后随行，周期性治疗附近的队友。
 	}
 
 	YuFan: {
-		DisplayName: 玉扇
+		DisplayName: 青山执笔
 		Tooltip: 挥风挂滞骨，右键追击带有滞骨或浮空的敌人。
 	}
 
 	YuUmbrella: {
-		DisplayName: 玉伞
+		DisplayName: 九重春色
 		Tooltip: 射击命中攒繁花，挂伞消耗繁花并自动射击。
 	}
 
 	YiFan: {
-		DisplayName: 翊扇
+		DisplayName: 杏游草野
 		Tooltip: 蓄力掷扇，施加墨韵和扶风。叠满流风后可闪现追击。
 	}
 
 	YiDrum: {
-		DisplayName: 翊鼓
+		DisplayName: 文动霓裳
 		Tooltip: 甩带和敲腰鼓，攒满雅韵后可飞行并敲响范围鼓震。
 	}
 
 	HongSword: {
-		DisplayName: 无名剑
+		DisplayName: 无名剑法
 		Tooltip: 点按近身斩击，长按瞄准并蓄力发射剑气。X 举剑朝准星冲刺，结束后再按 X 接三斩。C 发出剑气后后撤并获得流云。
 	}
 
 	HongSpear: {
-		DisplayName: 无名枪
+		DisplayName: 无名枪法
 		Tooltip: 长按蓄力转枪；X 定身并留下火圈，C 朝准星突刺并获得流云。
 	}
 
@@ -167,23 +167,23 @@ Projectiles: {
 	MartialTrail.DisplayName: 武学追击
 	MartialUmbrella.DisplayName: 离手伞
 	MartialSupportEffect.DisplayName: 武学效果
-	DustAfterimage.DisplayName: 尘伞残影
+	DustAfterimage.DisplayName: 醉梦游春·残影
 	ZunTigerImpact.DisplayName: 虎头冲击
 	CrescentDiveImpact.DisplayName: 弧刀落点冲击
 	HeavyLandingImpact.DisplayName: 千斤坠落地
-	HongSwordWaveImpact.DisplayName: 无名剑气冲击
-	NamelessFlameRing.DisplayName: 无名枪火圈
-	YuFanTechnique.DisplayName: 玉扇招式
-	YuFanGust.DisplayName: 玉扇龙卷
-	YuFanWindWall.DisplayName: 玉扇风墙
-	YuFanWindBlade.DisplayName: 玉扇风刃
+	HongSwordWaveImpact.DisplayName: 无名剑法·剑气冲击
+	NamelessFlameRing.DisplayName: 无名枪法·火圈
+	YuFanTechnique.DisplayName: 青山执笔·招式
+	YuFanGust.DisplayName: 青山执笔·龙卷
+	YuFanWindWall.DisplayName: 青山执笔·风墙
+	YuFanWindBlade.DisplayName: 青山执笔·风刃
 	YuFanPellet.DisplayName: 追击气弹
-	YuUmbrellaAttack.DisplayName: 玉伞粉弹
+	YuUmbrellaAttack.DisplayName: 九重春色·粉弹
 	// ZunSnakeMarkVisual.DisplayName: Zun Snake Mark Visual
 	// ZunSnakeStrike.DisplayName: Zun Snake Strike
 	YiEffect.DisplayName: 牵丝翊招式特效
 	YiField.DisplayName: 牵丝翊法阵
-	YiGust.DisplayName: 翊扇扇风
+	YiGust.DisplayName: 杏游草野·扇风
 	// PairedTechnique.DisplayName: Paired Technique
 	// PairedImpact.DisplayName: Paired Impact
 }
@@ -196,7 +196,7 @@ Buffs: {
 
 	YiRibbonBuff: {
 		DisplayName: 缚带
-		Description: 被翊鼓的飘带定身
+		Description: 被文动霓裳的飘带定身
 	}
 
 	YiFavorBuff: {
@@ -211,7 +211,7 @@ Buffs: {
 
 	YiFlowBuff: {
 		DisplayName: 流风
-		Description: 叠满五层可施展翊扇派生
+		Description: 叠满五层可施展杏游草野派生
 	}
 
 	YiInkBuff: {
@@ -231,7 +231,7 @@ Buffs: {
 
 	NamelessFlowBuff: {
 		DisplayName: 流云
-		Description: 使无名剑依次发出三道蓄力剑气，并缩短无名枪的转枪起手。
+		Description: 使无名剑法依次发出三道蓄力剑气，并缩短无名枪法的转枪起手。
 	}
 
 	NamelessImbalanceBuff: {
@@ -241,17 +241,17 @@ Buffs: {
 
 	YuBoneBuff: {
 		DisplayName: 滞骨
-		Description: 更容易受到弹道伤害，可被玉扇追击。世花档施加的滞骨提高受到的各类伤害。
+		Description: 更容易受到弹道伤害，可被青山执笔追击。世花档施加的滞骨提高受到的各类伤害。
 	}
 
 	YuAirborneBuff: {
 		DisplayName: 浮空
-		Description: 更容易受到弹道伤害，可被玉扇追击。
+		Description: 更容易受到弹道伤害，可被青山执笔追击。
 	}
 
 	YuChainBuff: {
 		DisplayName: 连中
-		Description: 更容易受到弹道伤害。玉伞射击命中时多回复繁花。
+		Description: 更容易受到弹道伤害。九重春色射击命中时多回复繁花。
 	}
 
 	YuSilenceBuff: {
@@ -415,7 +415,7 @@ WeaponSkills: {
 		Martial: 耗魔发粉炮，命中溅射并挂连中，回复大量繁花。连中可提高弹道伤害和伞弹回花。
 		Special: 耗魔挂伞，持续消耗繁花随行射击，耗尽后收回。挂伞期间持扇或铜短剑。
 		Dungeon: 普攻降耗并跳得更高。粉炮扩大范围，命中后短暂无敌。
-		Hardmode: 挂伞后可以切换任意武器，自然收伞时回持玉伞。
+		Hardmode: 挂伞后可以切换任意武器，自然收伞时回持九重春色。
 		Plantera: X 释放多枚追踪粉炮，挂伞弹命中时回复魔力和生命。
 	}
 
@@ -442,7 +442,7 @@ WeaponSkills: {
 	HongSword: {
 		Basic: 点按近身斩击。长按蓄力 1.5 秒后朝蓄满时的准星发出剑气。有护盾、减伤或流云时依次发出三道。
 		Martial: 举剑朝准星冲刺，结束后 1.5 秒内再按 X 接下斩、上挑、下斩。命中叠加失衡。三斩按实际伤害获得等额特殊护盾，肉后另回复该伤害的 10% 生命。
-		Special: 短蓄后朝此时的准星发射剑气，然后后撤并获得与无名枪共用的流云。
+		Special: 短蓄后朝此时的准星发射剑气，然后后撤并获得与无名枪法共用的流云。
 		Dungeon: 蓄力期间脉冲伤敌，剑气暴击随护甲提高。
 		Hardmode: 缩短蓄力时间并提高剑气击退。
 		Plantera: 无需增益即可持续发出剑气。武学技与特殊技释放期间无敌，持有特殊护盾时缓慢回复生命。
