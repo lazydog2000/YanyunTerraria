@@ -1,12 +1,12 @@
 # YanyunTerraria
 
-《泰拉瑞亚》非官方 tModLoader 模组 **Yanyun Martial Arts**。本仓库预备发行的整版为 **v0.14.0**，包含十二个武学流派、二十三件武器、千斤坠挂坠、界碑镇守挑战和 PixelFX 招式特效。江湖手札可查看招式、配方并整备武学。支持简体中文和英文。
+《泰拉瑞亚》非官方 tModLoader 模组 **Yanyun Martial Arts**。本版包含十二个武学流派、二十三件武器、千斤坠挂坠、界碑镇守挑战和 PixelFX 招式特效。江湖手札可查看招式、配方并整备武学。支持简体中文和英文。
 
 玩家获取模组的渠道为 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3847858159)。在 tModLoader 中按英文名 **Yanyun Martial Arts** 查找，作者为 **LazyDog**。
 
 ## 当前版本
 
-- 本仓库预备发行的整版为 **v0.14.0**。内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，发行构建基线为 Terraria 1.4.4.9、tModLoader stable 2026.10.3.0。发行包目标路径为 [DrunkenTwinForms.tmod](releases/DrunkenTwinForms.tmod)。
+- 本仓库安装包为 **v0.14.0**。内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，发行构建基线为 Terraria 1.4.4.9、tModLoader stable 2026.10.3.0。安装包见 [DrunkenTwinForms.tmod](releases/DrunkenTwinForms.tmod)。
 - 整版包含影、霆、威、钧、风、鸢六派及其十二门武学、十一件武器；合计十二个流派、二十三件武器。霆系长枪以右键切换轻重架。 [新增武学操作与配方](docs/weapon-player-guide.md#新增武学)
 - v0.10.6 补齐 tModLoader 工坊发布需要的作者元数据，并按当时 Steam 稳定版 tModLoader 重新构建验证，玩法和像素内容沿用 v0.10.5。
 - 听风辨位共有四重。默认按 **G** 寻找未点亮的界碑。三重可局部寻珍和识破，四重可短暂获得原版洞穴探险视野并标记首领破绽。 [玩家指南](docs/weapon-player-guide.md#听风辨位)

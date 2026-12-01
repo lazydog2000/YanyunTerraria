@@ -1,5 +1,14 @@
 # 验证记录
 
+## v0.14.0 安装包
+
+源码快照为 `820f395c3153d47995b1876425a5e4d64f6d8672`。在 PowerShell 7 中以 Terraria 1.4.4.9 和 Steam tModLoader 稳定版 2026.10.3.0 执行 `Build-Mod.ps1 -Verify`，构建时从相对路径读取固定快照。通用专服回归、五位镇守的战斗与读档、浴血试剑的战斗与读档均对同一份安装包通过。
+
+- 安装包 SHA-256 为 `917bef89cd0d2aada7a8fd8393b4bdfcab9169868fc867a66416eed5e5d581f4`。
+- 源码清单 SHA-256 为 `d2b91ad96e1cf66fcf6c572c06a0ed0af6a44cead7f425ad5a7db6eb94aa6b45`。
+- 五位首领的简中与英文显示名已从包内核对。PDB 文档仅记录相对源码路径，包内没有嵌入源码。
+- 本机回归日志位于任务目录的 `option-full-build/reports/` 和 `option-full-probes/`。
+
 ## 镇守首领造型与原作原型名
 
 断垣守、霜衡使、碎砾巡使和断潮舵匠的燕云取样、游戏显示名、逐格实机比较和五位首领同包回归见[镇守首领造型与验证](verification/warden-blueprint-art-20261201.md)。

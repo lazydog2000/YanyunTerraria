@@ -1,6 +1,6 @@
 # 武器与锻造
 
-本指南对应本仓库预备发行的整版候选 **v0.14.0**，包含十二个流派、二十三件武器，并以 Terraria 1.4.4.9 和 tModLoader stable 2026.10.3.0 为发行构建基线。[新增武学](#新增武学)包含六个流派与十一件武器。旧版玩法见 [v0.10.5 玩家指南](../archive/docs/v0.10.5/weapon-player-guide.md)。
+本指南适用于 **Yanyun Martial Arts v0.14.0**，包含十二个流派、二十三件武器，并以 Terraria 1.4.4.9 和 tModLoader stable 2026.10.3.0 为发行构建基线。[新增武学](#新增武学)包含六个流派与十一件武器。旧版玩法见 [v0.10.5 玩家指南](../archive/docs/v0.10.5/weapon-player-guide.md)。
 
 ## 安装与启用
 
