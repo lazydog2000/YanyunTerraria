@@ -10,8 +10,8 @@ namespace DrunkenTwinForms.Content.NPCs.Bosses;
 
 public sealed partial class ShadowPuppetBoss
 {
-    private const int PoseSize = 128;
-    private static readonly Vector2 PoseOrigin = new(62, 70);
+    private const int PoseSize = 160;
+    private static readonly Vector2 PoseOrigin = new(80, 94);
     private static readonly Color Ink = new(14, 20, 32);
     private static readonly Color NeedleGuide = new(238, 136, 129);
     private static Asset<Texture2D> cueSheet;
@@ -105,20 +105,36 @@ public sealed partial class ShadowPuppetBoss
 
     private Vector2 BladeTip(Point cell, Vector2 center)
     {
-        // Anchors are centers of the 2× pixels in the revised pose sheet.
+        // Per-cell anchors follow the shuttle tip after the selected-source arm transform.
         Point tip = (cell.X, cell.Y) switch
         {
-            (0, 2) => new Point(41, 2),
-            (0, 1) => new Point(48, 21),
-            (1, 1) => new Point(50, 17),
-            (0, 3) => new Point(49, 31),
-            (1, 3) => new Point(53, 25),
-            (2, 3) => new Point(46, 19),
-            (3, 3) => new Point(59, 23),
-            (1, 0) or (3, 5) => new Point(57, 24),
-            _ => new Point(50, 29)
+            (0, 0) => new Point(121, 42),
+            (1, 0) => new Point(133, 78),
+            (2, 0) => new Point(120, 109),
+            (3, 0) => new Point(132, 65),
+            (0, 1) => new Point(107, 32),
+            (1, 1) => new Point(131, 90),
+            (2, 1) => new Point(111, 34),
+            (3, 1) => new Point(123, 105),
+            (0, 2) => new Point(101, 29),
+            (1, 2) => new Point(110, 117),
+            (2, 2) => new Point(129, 94),
+            (3, 2) => new Point(132, 65),
+            (0, 3) => new Point(132, 65),
+            (1, 3) => new Point(121, 42),
+            (2, 3) => new Point(103, 30),
+            (3, 3) => new Point(133, 78),
+            (0, 4) => new Point(118, 39),
+            (1, 4) => new Point(132, 65),
+            (2, 4) => new Point(133, 78),
+            (3, 4) => new Point(127, 98),
+            (0, 5) => new Point(101, 29),
+            (1, 5) => new Point(110, 117),
+            (2, 5) => new Point(111, 34),
+            (3, 5) => new Point(133, 78),
+            _ => new Point(132, 65)
         };
-        Vector2 offset = new Vector2(tip.X * 2 + 1, tip.Y * 2 + 1) - PoseOrigin;
+        Vector2 offset = tip.ToVector2() - PoseOrigin;
         return center + new Vector2(offset.X * facing, offset.Y);
     }
 

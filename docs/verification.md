@@ -700,3 +700,11 @@ $env:PHOB42_EXPLORATION_PROBE = '1'
 - `PREPARATION_CHECK` 覆盖有效、残缺、重放及过期指令，手札锻造入口由 `DUST_CHECK` 继续回归。心法突破只扣一次材料，怒斩马在蛤蟆功和摄星拿月实际扣费后各返还一次。既有 `EXPLORATION_CHECK` 继续覆盖听风冷却与轮盘共用听风。
 - 调息、地图传送、快捷归途、首次挑战、战败重试和首胜后免费再战使用同一测试世界。组合探针覆盖生命与魔力回满、普通负面状态移除、耐药性保留、手持药匣补满、乾坤金匣一次有效治疗回 8 + 25 精元及记录读回。原版首领应拦截界碑操作，旧档进入后可以按既有进度初始化角色与世界。
 - 专服与模拟角色验证的范围为权威执行、数据读回和回执处理。真实客户端画面和双客户端同步待宿主验证。本工单的 Steam 查询工具在读取宿主客户端路径时报告不可访问，本轮包尚无正式实机回执。
+
+## 2026-12-01 皮影·幕落选定图重绘
+
+本轮按用户选定的透明图重组 4×6 姿势图集。源图 `art/bosses/shadow-puppet/selected-design.png` 为 1278×1230 RGBA，SHA-256 `b460ea734a661db2241545d160c3851c1a5652f7e75f8397fa29e0c93b12142b`。运行贴图为 640×960，每格 160×160。待机格保留源图造型，攻击姿势变换原图前臂与梭刃，提线随腕点移动；开背姿势以原图衣料遮住正面。`poses.ora` 的图层合成与运行贴图逐像素一致，24 格中有 15 种独立姿势。原分镜和历史图稿继续保留。
+
+- 开发包 SHA-256：`34735e8ed0c1ed15b92dc16806413e2aec199afa117208828e376ce07253d8cb`；源码清单 SHA-256：`8a96b02926c67bc9664a77ca86227e0867c23a83794469e3446b5c7b944c9933`。对清单 463 个模组文件逐项复算，与编译输入一致。tModLoader 运行时 DLL SHA-256 为 `bf2ca4d53512d064fae664170a0d21ecc5e2ed51b5e917d871ec78cc449263e9`。
+- `Build-Mod.ps1 -Verify` 的标准构建和专服回归通过。专用皮影探针使用同一包运行 `fight` 与 `reload`，覆盖界碑、传送、红 V、双侧梭刃、影偶、金红招式、处决和首胜修为存档；两阶段均 PASS。构建报告在 `D:\Project\YanyunTerraria\.local\shadow-puppet-redraw-20261201\verify\build-v3\reports\`，专项日志在 `D:\Project\YanyunTerraria\.local\shadow-puppet-redraw-20261201\verify\shadow-puppet-v3\20261201-104738-616\`。
+- 同一夹具、世界、tModLoader 与触发节拍的客户端 8 帧前后对照通过，覆盖四个动作；图 1 实机画面为 `D:\Project\YanyunTerraria\.local\shadow-puppet-redraw-20261201\review\shadow-puppet-figure-1-in-game.png`，报告在 `D:\Project\YanyunTerraria\.local\shadow-puppet-redraw-20261201\review\client-check\client\`。这轮没有验证双客户端实战。
