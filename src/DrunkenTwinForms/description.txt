@@ -1,1 +1,2 @@
-在泰拉瑞亚使用樽、尘、霖、玉、翊、虹六个流派的十二件武器。点按武学技与特殊技即可自动完成招式。江湖手札集中查看武器效果和锻造配方，在地牢档和世花档解锁招式强化。非官方玩家模组，支持简体中文与英文。
+在泰拉瑞亚体验十二个流派、二十三件武器与五位镇守的江湖。点按武学技与特殊技即可使出招式，江湖手札集中查看武学和锻造配方；镇守首胜后可开启浴血试剑，旅途中也可切换所携武学。支持简体中文与英文。
+Explore twelve martial arts schools, 23 weapons, and five wardens in Terraria. Tap martial and special techniques to perform moves, and use the journal for move notes and crafting recipes. A first victory unlocks each warden's Blood Trial, and you can change the martial art you carry as you travel. Simplified Chinese and English.

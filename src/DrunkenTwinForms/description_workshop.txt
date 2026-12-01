@@ -1,0 +1,16 @@
+[h2]界碑彼端[/h2]
+在森林点亮第一座界碑，把提线符握在手里。红绳绷紧，皮影·幕落从灯影里探出梭刃。刃尖亮红时可以卸势，金环合拢就得赶在落地前迈出去。看清它的起手，才有机会等到丝线松开的那一刻。
+
+离开森林，荒垒上的重刃会逼你看准落点，雪原的月钩会逼你分清高低。碎砾巡使在沙地里伏击，海边的舵匠会在开炉时让你重新找落脚处。四位镇守的像素造型分别取材于《燕云十六声》的叶万山、千夜、田英和容鸢，原型名字也留在了游戏里。
+
+已经在玩旧世界，也可以用界碑石坯亲手立碑。沿着世界进度往前，靠近点亮的碑，打开江湖手札「整备」，就能看到当地可挑战的镇守。武学和配方也记在手札里。卸势默认是 [b]V[/b]。镇守首胜后可继续浴血试剑，旅途中也能切换所携武学。
+
+[h2]Beyond the Boundary Stones[/h2]
+At a lit Forest Boundary Stone, use a Puppet Thread Seal to call Curtainfall. The strings draw taut and a shuttle blade flashes red. Meet the red cue with a parry. When the gold ring closes, step beyond it before the puppet lands. Learn the windup and you’ll find your moment to strike.
+
+Further on, four wardens wait out by the ramparts, in the snow, across the desert and at the shore. Their new pixel silhouettes and weapons take inspiration from Ye Wanshan, Qianye, Tian Ying and Murong Yuan in Where Winds Meet. Each has a rhythm of their own. Watch the opening moves before you commit.
+
+Already have a world? Craft a Boundary Stone Blank and set up a stone of your own. As your world progresses, open Preparation in the martial arts journal near a lit stone to see the local challenge. The journal also carries move notes and crafting recipes. Press [b]V[/b] to parry by default. A first victory unlocks a Blood Trial for that warden, and you can change the martial art you carry as you travel.
+
+简体中文 / English · LazyDog · 非官方玩家作品 / Unofficial fan mod
+像素特效 / Pixel effects credit · PixelFX (Patch / Hugo Duprez, MIT)
