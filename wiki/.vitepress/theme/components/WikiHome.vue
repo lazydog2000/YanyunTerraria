@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
+import WikiAcknowledgments from './WikiAcknowledgments.vue'
 
 const props = defineProps<{
   lang?: 'zh' | 'en'
@@ -137,10 +138,11 @@ function route(path: string) {
     </section>
 
     <footer class="yy-home-facts">
-      <span>
+      <div>
         <strong>{{ isEnglish ? 'Author' : '作者' }}</strong> ·
         <WikiAuthor />
-      </span>
+        <WikiAcknowledgments :is-english="isEnglish" />
+      </div>
       <span v-for="fact in home.facts" :key="fact[0]">
         <strong>{{ fact[0] }}</strong> · {{ fact[1] }}
       </span>
