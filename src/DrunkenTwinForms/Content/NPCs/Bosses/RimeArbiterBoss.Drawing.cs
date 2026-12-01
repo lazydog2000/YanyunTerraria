@@ -10,6 +10,11 @@ namespace DrunkenTwinForms.Content.NPCs.Bosses;
 
 public sealed partial class RimeArbiterBoss
 {
+    private const int PoseCellWidth = 144;
+    private const int PoseCellHeight = 160;
+    private const int CueCellWidth = 96;
+    private const int CueCellHeight = 80;
+    private const int PoseFootY = 128;
     private static readonly Color Edge = new(25, 36, 55);
     private static readonly Color Red = new(248, 93, 104);
     private static readonly Color Gold = new(255, 213, 98);
@@ -30,9 +35,10 @@ public sealed partial class RimeArbiterBoss
         Texture2D cues = cueSheet.Value;
         DrawGroundCues(spriteBatch, cues, screenPos);
         SpriteEffects mirror = facing > 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+        int pose = Pose();
         // At least part of the pose remains readable under both dark and bright snow lighting.
-        DrawCell(spriteBatch, TextureAssets.Npc[Type].Value, Pose(), NPC.Bottom - screenPos,
-            new(facing > 0 ? 47 : 48, 64), Color.Lerp(drawColor, Color.White, .45f), mirror);
+        DrawPoseCell(spriteBatch, TextureAssets.Npc[Type].Value, pose, NPC.Bottom - screenPos,
+            PoseOrigin(pose), Color.Lerp(drawColor, Color.White, .45f), mirror);
 
         if (move is Move.Plain or Move.LowHook or Move.HighHook && beat is Beat.Warning or Beat.Impact or Beat.Cancelled)
         {
@@ -41,7 +47,7 @@ public sealed partial class RimeArbiterBoss
             DrawBlade(spriteBatch, cues, screenPos, mirror);
         }
         if (beat == Beat.Shift && ticks is <= 52 and > 16)
-            DrawCell(spriteBatch, cues, 7, NPC.Bottom - screenPos - new Vector2(0, 37), new(47, 40), Color.White);
+            DrawCueCell(spriteBatch, cues, 7, NPC.Bottom - screenPos - new Vector2(0, 37), new(47, 40), Color.White);
         return false;
     }
 
@@ -86,22 +92,53 @@ public sealed partial class RimeArbiterBoss
         Point tip;
         Point cueOrigin;
         int cue;
+        int pose = Pose();
         if (beat == Beat.Cancelled)
-            (tip, cueOrigin, cue) = (new(72, 29), new(48, 40), 1);
+            (tip, cueOrigin, cue) = (HookTip(pose, move == Move.LowHook), new(48, 40), 1);
         else if (beat == Beat.Warning && IsRed)
-            (tip, cueOrigin, cue) = (move == Move.LowHook ? new(80, 48) : new(61, 10), new(48, 40), 0);
+            (tip, cueOrigin, cue) = (HookTip(pose, move == Move.LowHook), new(48, 40), 0);
         else if (beat == Beat.Impact)
-            (tip, cueOrigin, cue) = move switch
-            {
-                Move.LowHook => (new Point(89, 46), new Point(73, 40), 2),
-                Move.HighHook => (new Point(89, 29), new Point(81, 43), 3),
-                _ => (new Point(91, 40), new Point(73, 40), 2)
-            };
+        {
+            bool low = move == Move.LowHook;
+            tip = HookTip(pose, low);
+            cueOrigin = move == Move.HighHook ? new(81, 43) : new(73, 40);
+            cue = move == Move.HighHook ? 3 : 2;
+        }
         else
             return;
-        Vector2 tipPosition = hookOrigin + new Vector2((tip.X - 47) * facing, tip.Y - 64);
-        Vector2 origin = new(facing > 0 ? cueOrigin.X : 95 - cueOrigin.X, cueOrigin.Y);
-        DrawCell(batch, cues, cue, tipPosition - screenPos, origin, Color.White, mirror);
+        Vector2 tipPosition = hookOrigin + new Vector2((tip.X - PoseFootX(pose)) * facing, tip.Y - PoseFootY);
+        Vector2 origin = new(facing > 0 ? cueOrigin.X : CueCellWidth - 1 - cueOrigin.X, cueOrigin.Y);
+        DrawCueCell(batch, cues, cue, tipPosition - screenPos, origin, Color.White, mirror);
+    }
+
+    private static Point HookTip(int pose, bool lowHook) => (pose, lowHook) switch
+    {
+        (2, false) => new(133, 87),
+        (4, true) => new(128, 93),
+        (5, true) => new(121, 97),
+        (6, false) => new(115, 40),
+        (7, false) => new(114, 86),
+        (8, true) => new(128, 93),
+        (9, true) => new(120, 99),
+        (10, false) => new(115, 41),
+        (11, false) => new(114, 87),
+        (24, true) => new(32, 111),
+        (24, false) => new(116, 23),
+        (25, true) => new(32, 112),
+        (25, false) => new(116, 24),
+        _ => new(134, 26),
+    };
+
+    private static int PoseFootX(int pose) => pose switch
+    {
+        <= 7 or 16 or 17 or 24 => 84,
+        _ => 88,
+    };
+
+    private Vector2 PoseOrigin(int pose)
+    {
+        int footX = PoseFootX(pose);
+        return new(facing > 0 ? footX : PoseCellWidth - 1 - footX, PoseFootY);
     }
 
     private void DrawFrost(SpriteBatch batch, Texture2D cues, Vector2 screenPos)
@@ -111,7 +148,7 @@ public sealed partial class RimeArbiterBoss
         int activeTime = frostTicks - FrostFade;
         int cue = activeTime > FrostDuration ? 4 : activeTime > 0 ? 5 : 6;
         float opacity = cue == 6 ? frostTicks / (float)FrostFade : 1f;
-        DrawCell(batch, cues, cue, frostGround - screenPos, new(47, 64), Color.White * opacity);
+        DrawCueCell(batch, cues, cue, frostGround - screenPos, new(47, 64), Color.White * opacity);
         if (cue != 6)
             DrawBounds(batch, screenPos, FrostBounds, Ice * (cue == 4 ? .62f : .93f), closed: false);
     }
@@ -124,15 +161,23 @@ public sealed partial class RimeArbiterBoss
         if (beat is Beat.Warning or Beat.Impact)
         {
             DrawBounds(batch, screenPos, GoldBounds, beat == Beat.Warning ? Gold : Ice, closed: true);
-            DrawCell(batch, cues, beat == Beat.Warning ? 8 : 9, goldGround - screenPos, new(47, 64), Color.White);
+            DrawCueCell(batch, cues, beat == Beat.Warning ? 8 : 9, goldGround - screenPos, new(47, 64), Color.White);
         }
         else if (beat == Beat.Shift && ticks > ShiftDuration - 12)
-            DrawCell(batch, cues, 10, goldGround - screenPos, new(47, 64), Color.White);
+            DrawCueCell(batch, cues, 10, goldGround - screenPos, new(47, 64), Color.White);
     }
 
-    private static void DrawCell(SpriteBatch batch, Texture2D texture, int cell, Vector2 position, Vector2 origin,
+    private static void DrawPoseCell(SpriteBatch batch, Texture2D texture, int cell, Vector2 position, Vector2 origin,
         Color color, SpriteEffects mirror = SpriteEffects.None) =>
-        batch.Draw(texture, position.Floor(), new Rectangle(cell % 4 * 96, cell / 4 * 80, 96, 80),
+        batch.Draw(texture, position.Floor(), new Rectangle(cell % 4 * PoseCellWidth, cell / 4 * PoseCellHeight,
+                PoseCellWidth, PoseCellHeight),
+            color, 0f, origin, 1f, mirror, 0f);
+
+    // Keep the existing 96×80 cue sampling, rotation, and cue-specific origins unchanged.
+    private static void DrawCueCell(SpriteBatch batch, Texture2D texture, int cell, Vector2 position, Vector2 origin,
+        Color color, SpriteEffects mirror = SpriteEffects.None) =>
+        batch.Draw(texture, position.Floor(), new Rectangle(cell % 4 * CueCellWidth, cell / 4 * CueCellHeight,
+                CueCellWidth, CueCellHeight),
             color, 0f, origin, 1f, mirror, 0f);
 
     private static void DrawBounds(SpriteBatch batch, Vector2 screenPos, Rectangle bounds, Color color, bool closed)

@@ -1,1123 +1,997 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "cellSize": [
-    96,
-    80
+    144,
+    160
   ],
   "nativeScale": 1,
   "footOrigin": {
-    "right": [
-      47,
-      64
+    "veil": {
+      "right": [
+        84,
+        128
+      ],
+      "left": [
+        59,
+        128
+      ]
+    },
+    "rime": {
+      "right": [
+        88,
+        128
+      ],
+      "left": [
+        55,
+        128
+      ]
+    }
+  },
+  "weaponTips": {
+    "0": {
+      "name": "Veil idle",
+      "aspect": "veil",
+      "upper": [
+        134,
+        26
+      ],
+      "lower": [
+        36,
+        101
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ]
+    },
+    "1": {
+      "name": "Plain draw / Veil gold warning",
+      "aspect": "veil",
+      "upper": [
+        129,
+        26
+      ],
+      "lower": [
+        35,
+        104
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 3,
+      "scale": [
+        1.0,
+        0.98
+      ]
+    },
+    "2": {
+      "name": "Plain hook / Veil plain impact",
+      "aspect": "veil",
+      "upper": [
+        133,
+        87
+      ],
+      "lower": [
+        45,
+        38
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": -2,
+      "scale": [
+        0.88,
+        0.98
+      ]
+    },
+    "3": {
+      "name": "Veil settle / exhausted",
+      "aspect": "veil",
+      "upper": [
+        139,
+        31
+      ],
+      "lower": [
+        37,
+        99
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": -3,
+      "scale": [
+        1.0,
+        0.98
+      ]
+    },
+    "4": {
+      "name": "Veil low hook warning",
+      "aspect": "veil",
+      "upper": [
+        128,
+        93
+      ],
+      "lower": [
+        37,
+        33
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 5,
+      "scale": [
+        1.0,
+        0.97
+      ]
+    },
+    "5": {
+      "name": "Veil low hook impact",
+      "aspect": "veil",
+      "upper": [
+        121,
+        97
+      ],
+      "lower": [
+        29,
+        33
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 12,
+      "scale": [
+        1.04,
+        0.94
+      ]
+    },
+    "6": {
+      "name": "Veil high hook warning",
+      "aspect": "veil",
+      "upper": [
+        115,
+        40
+      ],
+      "lower": [
+        16,
+        90
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 18,
+      "scale": [
+        0.99,
+        1.0
+      ]
+    },
+    "7": {
+      "name": "Veil high hook impact",
+      "aspect": "veil",
+      "upper": [
+        114,
+        86
+      ],
+      "lower": [
+        9,
+        50
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 24,
+      "scale": [
+        1.02,
+        0.97
+      ]
+    },
+    "8": {
+      "name": "Rime low hook warning",
+      "aspect": "rime",
+      "upper": [
+        128,
+        93
+      ],
+      "lower": [
+        37,
+        33
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 5,
+      "scale": [
+        1.0,
+        0.97
+      ]
+    },
+    "9": {
+      "name": "Rime low hook impact",
+      "aspect": "rime",
+      "upper": [
+        120,
+        99
+      ],
+      "lower": [
+        29,
+        35
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 12,
+      "scale": [
+        1.04,
+        0.94
+      ]
+    },
+    "10": {
+      "name": "Rime high hook warning",
+      "aspect": "rime",
+      "upper": [
+        115,
+        41
+      ],
+      "lower": [
+        17,
+        92
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 18,
+      "scale": [
+        0.99,
+        1.0
+      ]
+    },
+    "11": {
+      "name": "Rime high hook impact",
+      "aspect": "rime",
+      "upper": [
+        114,
+        87
+      ],
+      "lower": [
+        9,
+        50
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 24,
+      "scale": [
+        1.02,
+        0.97
+      ]
+    },
+    "12": {
+      "name": "Frost seed",
+      "aspect": "rime",
+      "upper": [
+        128,
+        37
+      ],
+      "lower": [
+        35,
+        108
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 4,
+      "scale": [
+        1.0,
+        0.86
+      ]
+    },
+    "13": {
+      "name": "Frost spread",
+      "aspect": "rime",
+      "upper": [
+        129,
+        41
+      ],
+      "lower": [
+        33,
+        110
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 4,
+      "scale": [
+        1.03,
+        0.82
+      ]
+    },
+    "14": {
+      "name": "Frost hold",
+      "aspect": "rime",
+      "upper": [
+        134,
+        26
+      ],
+      "lower": [
+        36,
+        101
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 0,
+      "scale": [
+        1.0,
+        1.0
+      ]
+    },
+    "15": {
+      "name": "Frost clear",
+      "aspect": "rime",
+      "upper": [
+        126,
+        25
+      ],
+      "lower": [
+        35,
+        105
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 4,
+      "scale": [
+        0.99,
+        0.98
+      ]
+    },
+    "16": {
+      "name": "Aspect fold",
+      "aspect": "veil",
+      "upper": [
+        126,
+        44
+      ],
+      "lower": [
+        44,
+        106
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 0,
+      "scale": [
+        0.84,
+        0.82
+      ]
+    },
+    "17": {
+      "name": "Aspect cocoon",
+      "aspect": "veil",
+      "upper": [
+        119,
+        57
+      ],
+      "lower": [
+        50,
+        109
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 0,
+      "scale": [
+        0.7,
+        0.7
+      ]
+    },
+    "18": {
+      "name": "Aspect open",
+      "aspect": "rime",
+      "upper": [
+        127,
+        17
+      ],
+      "lower": [
+        33,
+        103
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 4,
+      "scale": [
+        1.02,
+        1.06
+      ]
+    },
+    "19": {
+      "name": "Rime idle",
+      "aspect": "rime",
+      "upper": [
+        134,
+        26
+      ],
+      "lower": [
+        36,
+        101
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ]
+    },
+    "20": {
+      "name": "Rime gold warning",
+      "aspect": "rime",
+      "upper": [
+        129,
+        26
+      ],
+      "lower": [
+        35,
+        104
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 3,
+      "scale": [
+        1.0,
+        0.98
+      ]
+    },
+    "21": {
+      "name": "Rime gold impact",
+      "aspect": "rime",
+      "upper": [
+        129,
+        32
+      ],
+      "lower": [
+        32,
+        107
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 4,
+      "scale": [
+        1.04,
+        0.91
+      ]
+    },
+    "22": {
+      "name": "Rime gold cancel",
+      "aspect": "rime",
+      "upper": [
+        127,
+        26
+      ],
+      "lower": [
+        34,
+        106
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 4,
+      "scale": [
+        1.0,
+        0.97
+      ]
+    },
+    "23": {
+      "name": "Rime gold recover",
+      "aspect": "rime",
+      "upper": [
+        126,
+        25
+      ],
+      "lower": [
+        35,
+        105
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 4,
+      "scale": [
+        0.99,
+        0.98
+      ]
+    },
+    "24": {
+      "name": "Veil red cancel",
+      "aspect": "veil",
+      "upper": [
+        116,
+        23
+      ],
+      "lower": [
+        32,
+        111
+      ],
+      "rightFoot": [
+        84,
+        128
+      ],
+      "leftFoot": [
+        59,
+        128
+      ],
+      "angle": 10,
+      "scale": [
+        1.0,
+        0.96
+      ]
+    },
+    "25": {
+      "name": "Rime red cancel",
+      "aspect": "rime",
+      "upper": [
+        116,
+        24
+      ],
+      "lower": [
+        32,
+        112
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 10,
+      "scale": [
+        1.0,
+        0.96
+      ]
+    },
+    "26": {
+      "name": "Rime red recover",
+      "aspect": "rime",
+      "upper": [
+        137,
+        30
+      ],
+      "lower": [
+        37,
+        100
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": -2,
+      "scale": [
+        1.0,
+        0.98
+      ]
+    },
+    "27": {
+      "name": "Rime stagger",
+      "aspect": "rime",
+      "upper": [
+        96,
+        28
+      ],
+      "lower": [
+        32,
+        125
+      ],
+      "rightFoot": [
+        88,
+        128
+      ],
+      "leftFoot": [
+        55,
+        128
+      ],
+      "angle": 22,
+      "scale": [
+        0.97,
+        0.88
+      ]
+    }
+  },
+  "poseMap": [
+    {
+      "cell": 0,
+      "grid": [
+        0,
+        0
+      ],
+      "name": "Veil idle",
+      "aspect": "veil"
+    },
+    {
+      "cell": 1,
+      "grid": [
+        1,
+        0
+      ],
+      "name": "Plain draw / Veil gold warning",
+      "aspect": "veil"
+    },
+    {
+      "cell": 2,
+      "grid": [
+        2,
+        0
+      ],
+      "name": "Plain hook / Veil plain impact",
+      "aspect": "veil"
+    },
+    {
+      "cell": 3,
+      "grid": [
+        3,
+        0
+      ],
+      "name": "Veil settle / exhausted",
+      "aspect": "veil"
+    },
+    {
+      "cell": 4,
+      "grid": [
+        0,
+        1
+      ],
+      "name": "Veil low hook warning",
+      "aspect": "veil"
+    },
+    {
+      "cell": 5,
+      "grid": [
+        1,
+        1
+      ],
+      "name": "Veil low hook impact",
+      "aspect": "veil"
+    },
+    {
+      "cell": 6,
+      "grid": [
+        2,
+        1
+      ],
+      "name": "Veil high hook warning",
+      "aspect": "veil"
+    },
+    {
+      "cell": 7,
+      "grid": [
+        3,
+        1
+      ],
+      "name": "Veil high hook impact",
+      "aspect": "veil"
+    },
+    {
+      "cell": 8,
+      "grid": [
+        0,
+        2
+      ],
+      "name": "Rime low hook warning",
+      "aspect": "rime"
+    },
+    {
+      "cell": 9,
+      "grid": [
+        1,
+        2
+      ],
+      "name": "Rime low hook impact",
+      "aspect": "rime"
+    },
+    {
+      "cell": 10,
+      "grid": [
+        2,
+        2
+      ],
+      "name": "Rime high hook warning",
+      "aspect": "rime"
+    },
+    {
+      "cell": 11,
+      "grid": [
+        3,
+        2
+      ],
+      "name": "Rime high hook impact",
+      "aspect": "rime"
+    },
+    {
+      "cell": 12,
+      "grid": [
+        0,
+        3
+      ],
+      "name": "Frost seed",
+      "aspect": "rime"
+    },
+    {
+      "cell": 13,
+      "grid": [
+        1,
+        3
+      ],
+      "name": "Frost spread",
+      "aspect": "rime"
+    },
+    {
+      "cell": 14,
+      "grid": [
+        2,
+        3
+      ],
+      "name": "Frost hold",
+      "aspect": "rime"
+    },
+    {
+      "cell": 15,
+      "grid": [
+        3,
+        3
+      ],
+      "name": "Frost clear",
+      "aspect": "rime"
+    },
+    {
+      "cell": 16,
+      "grid": [
+        0,
+        4
+      ],
+      "name": "Aspect fold",
+      "aspect": "veil"
+    },
+    {
+      "cell": 17,
+      "grid": [
+        1,
+        4
+      ],
+      "name": "Aspect cocoon",
+      "aspect": "veil"
+    },
+    {
+      "cell": 18,
+      "grid": [
+        2,
+        4
+      ],
+      "name": "Aspect open",
+      "aspect": "rime"
+    },
+    {
+      "cell": 19,
+      "grid": [
+        3,
+        4
+      ],
+      "name": "Rime idle",
+      "aspect": "rime"
+    },
+    {
+      "cell": 20,
+      "grid": [
+        0,
+        5
+      ],
+      "name": "Rime gold warning",
+      "aspect": "rime"
+    },
+    {
+      "cell": 21,
+      "grid": [
+        1,
+        5
+      ],
+      "name": "Rime gold impact",
+      "aspect": "rime"
+    },
+    {
+      "cell": 22,
+      "grid": [
+        2,
+        5
+      ],
+      "name": "Rime gold cancel",
+      "aspect": "rime"
+    },
+    {
+      "cell": 23,
+      "grid": [
+        3,
+        5
+      ],
+      "name": "Rime gold recover",
+      "aspect": "rime"
+    },
+    {
+      "cell": 24,
+      "grid": [
+        0,
+        6
+      ],
+      "name": "Veil red cancel",
+      "aspect": "veil"
+    },
+    {
+      "cell": 25,
+      "grid": [
+        1,
+        6
+      ],
+      "name": "Rime red cancel",
+      "aspect": "rime"
+    },
+    {
+      "cell": 26,
+      "grid": [
+        2,
+        6
+      ],
+      "name": "Rime red recover",
+      "aspect": "rime"
+    },
+    {
+      "cell": 27,
+      "grid": [
+        3,
+        6
+      ],
+      "name": "Rime stagger",
+      "aspect": "rime"
+    }
+  ],
+  "cueContract": {
+    "cellSize": [
+      96,
+      80
     ],
-    "left": [
-      48,
-      64
-    ]
-  },
-  "poses": {
-    "Veil / idle": {
-      "cell": [
-        0,
-        0
-      ],
-      "right": {
-        "face": [
-          53,
-          20
-        ],
-        "grip": [
-          56,
-          36
-        ],
-        "bladeTip": [
-          82,
-          19
-        ]
-      },
-      "left": {
-        "face": [
-          42,
-          20
-        ],
-        "grip": [
-          39,
-          36
-        ],
-        "bladeTip": [
-          13,
-          19
-        ]
-      },
-      "storyboardCue": null
-    },
-    "Plain draw": {
-      "cell": [
-        1,
-        0
-      ],
-      "right": {
-        "face": [
-          48,
-          22
-        ],
-        "grip": [
-          50,
-          38
-        ],
-        "bladeTip": [
-          70,
-          16
-        ]
-      },
-      "left": {
-        "face": [
-          47,
-          22
-        ],
-        "grip": [
-          45,
-          38
-        ],
-        "bladeTip": [
-          25,
-          16
-        ]
-      },
-      "storyboardCue": null
-    },
-    "Plain hook": {
-      "cell": [
-        2,
-        0
-      ],
-      "right": {
-        "face": [
-          60,
-          21
-        ],
-        "grip": [
-          61,
-          39
-        ],
-        "bladeTip": [
-          91,
-          40
-        ]
-      },
-      "left": {
-        "face": [
-          35,
-          21
-        ],
-        "grip": [
-          34,
-          39
-        ],
-        "bladeTip": [
-          4,
-          40
-        ]
-      },
-      "storyboardCue": "Hook"
-    },
-    "Plain settle": {
-      "cell": [
-        3,
-        0
-      ],
-      "right": {
-        "face": [
-          54,
-          23
-        ],
-        "grip": [
-          51,
-          42
-        ],
-        "bladeTip": [
-          78,
-          53
-        ]
-      },
-      "left": {
-        "face": [
-          41,
-          23
-        ],
-        "grip": [
-          44,
-          42
-        ],
-        "bladeTip": [
-          17,
-          53
-        ]
-      },
-      "storyboardCue": null
-    },
-    "Veil red I / cue": {
-      "cell": [
-        0,
-        1
-      ],
-      "right": {
-        "face": [
-          47,
-          24
-        ],
-        "grip": [
-          51,
-          41
-        ],
-        "bladeTip": [
-          80,
-          48
-        ]
-      },
-      "left": {
-        "face": [
-          48,
-          24
-        ],
-        "grip": [
-          44,
-          41
-        ],
-        "bladeTip": [
-          15,
-          48
-        ]
-      },
-      "storyboardCue": "Red Barb"
-    },
-    "Veil red I / hit": {
-      "cell": [
-        1,
-        1
-      ],
-      "right": {
-        "face": [
-          60,
-          22
-        ],
-        "grip": [
-          61,
-          39
-        ],
-        "bladeTip": [
-          89,
-          46
-        ]
-      },
-      "left": {
-        "face": [
-          35,
-          22
-        ],
-        "grip": [
-          34,
-          39
-        ],
-        "bladeTip": [
-          6,
-          46
-        ]
-      },
-      "storyboardCue": "Hook"
-    },
-    "Veil red II / cue": {
-      "cell": [
-        2,
-        1
-      ],
-      "right": {
-        "face": [
-          53,
-          21
-        ],
-        "grip": [
-          58,
-          37
-        ],
-        "bladeTip": [
-          61,
-          10
-        ]
-      },
-      "left": {
-        "face": [
-          42,
-          21
-        ],
-        "grip": [
-          37,
-          37
-        ],
-        "bladeTip": [
-          34,
-          10
-        ]
-      },
-      "storyboardCue": "Red Barb"
-    },
-    "Veil red II / hit": {
-      "cell": [
-        3,
-        1
-      ],
-      "right": {
-        "face": [
-          59,
-          22
-        ],
-        "grip": [
-          62,
-          36
-        ],
-        "bladeTip": [
-          89,
-          29
-        ]
-      },
-      "left": {
-        "face": [
-          36,
-          22
-        ],
-        "grip": [
-          33,
-          36
-        ],
-        "bladeTip": [
-          6,
-          29
-        ]
-      },
-      "storyboardCue": "Wide Hook"
-    },
-    "Rime red I / cue": {
-      "cell": [
-        0,
-        2
-      ],
-      "right": {
-        "face": [
-          47,
-          24
-        ],
-        "grip": [
-          51,
-          41
-        ],
-        "bladeTip": [
-          80,
-          48
-        ]
-      },
-      "left": {
-        "face": [
-          48,
-          24
-        ],
-        "grip": [
-          44,
-          41
-        ],
-        "bladeTip": [
-          15,
-          48
-        ]
-      },
-      "storyboardCue": "Red Barb"
-    },
-    "Rime red I / hit": {
-      "cell": [
-        1,
-        2
-      ],
-      "right": {
-        "face": [
-          60,
-          22
-        ],
-        "grip": [
-          61,
-          39
-        ],
-        "bladeTip": [
-          89,
-          46
-        ]
-      },
-      "left": {
-        "face": [
-          35,
-          22
-        ],
-        "grip": [
-          34,
-          39
-        ],
-        "bladeTip": [
-          6,
-          46
-        ]
-      },
-      "storyboardCue": "Hook"
-    },
-    "Rime red II / cue": {
-      "cell": [
-        2,
-        2
-      ],
-      "right": {
-        "face": [
-          53,
-          21
-        ],
-        "grip": [
-          58,
-          37
-        ],
-        "bladeTip": [
-          61,
-          10
-        ]
-      },
-      "left": {
-        "face": [
-          42,
-          21
-        ],
-        "grip": [
-          37,
-          37
-        ],
-        "bladeTip": [
-          34,
-          10
-        ]
-      },
-      "storyboardCue": "Red Barb"
-    },
-    "Rime red II / hit": {
-      "cell": [
-        3,
-        2
-      ],
-      "right": {
-        "face": [
-          59,
-          22
-        ],
-        "grip": [
-          62,
-          36
-        ],
-        "bladeTip": [
-          89,
-          29
-        ]
-      },
-      "left": {
-        "face": [
-          36,
-          22
-        ],
-        "grip": [
-          33,
-          36
-        ],
-        "bladeTip": [
-          6,
-          29
-        ]
-      },
-      "storyboardCue": "Wide Hook"
-    },
-    "Frost / seed": {
-      "cell": [
-        0,
-        3
-      ],
-      "right": {
-        "face": [
-          52,
-          20
-        ],
-        "grip": [
-          54,
-          41
-        ],
-        "bladeTip": [
-          72,
-          64
-        ]
-      },
-      "left": {
-        "face": [
-          43,
-          20
-        ],
-        "grip": [
-          41,
-          41
-        ],
-        "bladeTip": [
-          23,
-          64
-        ]
-      },
-      "storyboardCue": "Patch Seed"
-    },
-    "Frost / spread": {
-      "cell": [
-        1,
-        3
-      ],
-      "right": {
-        "face": [
-          57,
-          22
-        ],
-        "grip": [
-          63,
-          41
-        ],
-        "bladeTip": [
-          75,
-          68
-        ]
-      },
-      "left": {
-        "face": [
-          38,
-          22
-        ],
-        "grip": [
-          32,
-          41
-        ],
-        "bladeTip": [
-          20,
-          68
-        ]
-      },
-      "storyboardCue": "Patch Edge"
-    },
-    "Frost / hold": {
-      "cell": [
-        2,
-        3
-      ],
-      "right": {
-        "face": [
-          53,
-          20
-        ],
-        "grip": [
-          57,
-          37
-        ],
-        "bladeTip": [
-          83,
-          19
-        ]
-      },
-      "left": {
-        "face": [
-          42,
-          20
-        ],
-        "grip": [
-          38,
-          37
-        ],
-        "bladeTip": [
-          12,
-          19
-        ]
-      },
-      "storyboardCue": "Patch Edge"
-    },
-    "Frost / clear": {
-      "cell": [
-        3,
-        3
-      ],
-      "right": {
-        "face": [
-          52,
-          22
-        ],
-        "grip": [
-          49,
-          40
-        ],
-        "bladeTip": [
-          70,
-          15
-        ]
-      },
-      "left": {
-        "face": [
-          43,
-          22
-        ],
-        "grip": [
-          46,
-          40
-        ],
-        "bladeTip": [
-          25,
-          15
-        ]
-      },
-      "storyboardCue": "Patch End"
-    },
-    "Phase / fold": {
-      "cell": [
-        0,
-        4
-      ],
-      "right": {
-        "face": [
-          50,
-          27
-        ],
-        "grip": [
-          49,
-          46
-        ],
-        "bladeTip": [
-          72,
-          24
-        ]
-      },
-      "left": {
-        "face": [
-          45,
-          27
-        ],
-        "grip": [
-          46,
-          46
-        ],
-        "bladeTip": [
-          23,
-          24
-        ]
-      },
-      "storyboardCue": null
-    },
-    "Phase / cocoon": {
-      "cell": [
-        1,
-        4
-      ],
-      "right": {
-        "face": [
-          52,
-          26
-        ],
-        "grip": [
-          49,
-          45
-        ],
-        "bladeTip": [
-          71,
-          21
-        ]
-      },
-      "left": {
-        "face": [
-          43,
-          26
-        ],
-        "grip": [
-          46,
-          45
-        ],
-        "bladeTip": [
-          24,
-          21
-        ]
-      },
-      "storyboardCue": "Fold"
-    },
-    "Phase / open": {
-      "cell": [
-        2,
-        4
-      ],
-      "right": {
-        "face": [
-          55,
-          18
-        ],
-        "grip": [
-          54,
-          36
-        ],
-        "bladeTip": [
-          84,
-          31
-        ]
-      },
-      "left": {
-        "face": [
-          40,
-          18
-        ],
-        "grip": [
-          41,
-          36
-        ],
-        "bladeTip": [
-          11,
-          31
-        ]
-      },
-      "storyboardCue": "Fold"
-    },
-    "Rime / idle": {
-      "cell": [
-        3,
-        4
-      ],
-      "right": {
-        "face": [
-          53,
-          20
-        ],
-        "grip": [
-          57,
-          37
-        ],
-        "bladeTip": [
-          83,
-          19
-        ]
-      },
-      "left": {
-        "face": [
-          42,
-          20
-        ],
-        "grip": [
-          38,
-          37
-        ],
-        "bladeTip": [
-          12,
-          19
-        ]
-      },
-      "storyboardCue": null
-    },
-    "Gold / cue": {
-      "cell": [
-        0,
-        5
-      ],
-      "right": {
-        "face": [
-          51,
-          17
-        ],
-        "grip": [
-          51,
-          39
-        ],
-        "bladeTip": [
-          72,
-          14
-        ]
-      },
-      "left": {
-        "face": [
-          44,
-          17
-        ],
-        "grip": [
-          44,
-          39
-        ],
-        "bladeTip": [
-          23,
-          14
-        ]
-      },
-      "storyboardCue": "Gold Eye"
-    },
-    "Gold / impact": {
-      "cell": [
-        1,
-        5
-      ],
-      "right": {
-        "face": [
-          60,
-          26
-        ],
-        "grip": [
-          59,
-          48
-        ],
-        "bladeTip": [
-          83,
-          59
-        ]
-      },
-      "left": {
-        "face": [
-          35,
-          26
-        ],
-        "grip": [
-          36,
-          48
-        ],
-        "bladeTip": [
-          12,
-          59
-        ]
-      },
-      "storyboardCue": "Frost Strike"
-    },
-    "Gold / cancel": {
-      "cell": [
-        2,
-        5
-      ],
-      "right": {
-        "face": [
-          51,
-          21
-        ],
-        "grip": [
-          52,
-          42
-        ],
-        "bladeTip": [
-          77,
-          31
-        ]
-      },
-      "left": {
-        "face": [
-          44,
-          21
-        ],
-        "grip": [
-          43,
-          42
-        ],
-        "bladeTip": [
-          18,
-          31
-        ]
-      },
-      "storyboardCue": "Gold Split"
-    },
-    "Gold / recover": {
-      "cell": [
-        3,
-        5
-      ],
-      "right": {
-        "face": [
-          54,
-          26
-        ],
-        "grip": [
-          52,
-          44
-        ],
-        "bladeTip": [
-          78,
-          52
-        ]
-      },
-      "left": {
-        "face": [
-          41,
-          26
-        ],
-        "grip": [
-          43,
-          44
-        ],
-        "bladeTip": [
-          17,
-          52
-        ]
-      },
-      "storyboardCue": null
-    },
-    "Veil red / cancel": {
-      "cell": [
-        0,
-        6
-      ],
-      "right": {
-        "face": [
-          47,
-          25
-        ],
-        "grip": [
-          50,
-          43
-        ],
-        "bladeTip": [
-          72,
-          29
-        ]
-      },
-      "left": {
-        "face": [
-          48,
-          25
-        ],
-        "grip": [
-          45,
-          43
-        ],
-        "bladeTip": [
-          23,
-          29
-        ]
-      },
-      "storyboardCue": "Red Split"
-    },
-    "Rime red / cancel": {
-      "cell": [
-        1,
-        6
-      ],
-      "right": {
-        "face": [
-          47,
-          25
-        ],
-        "grip": [
-          50,
-          43
-        ],
-        "bladeTip": [
-          72,
-          29
-        ]
-      },
-      "left": {
-        "face": [
-          48,
-          25
-        ],
-        "grip": [
-          45,
-          43
-        ],
-        "bladeTip": [
-          23,
-          29
-        ]
-      },
-      "storyboardCue": "Red Split"
-    },
-    "Red / recover": {
-      "cell": [
-        2,
-        6
-      ],
-      "right": {
-        "face": [
-          53,
-          23
-        ],
-        "grip": [
-          53,
-          44
-        ],
-        "bladeTip": [
-          81,
-          49
-        ]
-      },
-      "left": {
-        "face": [
-          42,
-          23
-        ],
-        "grip": [
-          42,
-          44
-        ],
-        "bladeTip": [
-          14,
-          49
-        ]
-      },
-      "storyboardCue": null
-    },
-    "Stagger": {
-      "cell": [
-        3,
-        6
-      ],
-      "right": {
-        "face": [
-          45,
-          28
-        ],
-        "grip": [
-          46,
-          47
-        ],
-        "bladeTip": [
-          71,
-          54
-        ]
-      },
-      "left": {
-        "face": [
-          50,
-          28
-        ],
-        "grip": [
-          49,
-          47
-        ],
-        "bladeTip": [
-          24,
-          54
-        ]
-      },
-      "storyboardCue": null
-    }
-  },
-  "cues": {
-    "Red Barb": {
-      "cell": [
-        0,
-        0
-      ],
-      "origin": [
-        48,
-        40
-      ],
-      "attachment": "blade"
-    },
-    "Red Split": {
-      "cell": [
-        1,
-        0
-      ],
-      "origin": [
-        48,
-        40
-      ],
-      "attachment": "blade"
-    },
-    "Hook": {
-      "cell": [
-        2,
-        0
-      ],
-      "origin": [
-        73,
-        40
-      ],
-      "attachment": "blade"
-    },
-    "Wide Hook": {
-      "cell": [
-        3,
-        0
-      ],
-      "origin": [
-        81,
-        43
-      ],
-      "attachment": "blade"
-    },
-    "Patch Seed": {
-      "cell": [
-        0,
-        1
-      ],
-      "origin": [
-        47,
-        64
-      ],
-      "attachment": "world"
-    },
-    "Patch Edge": {
-      "cell": [
-        1,
-        1
-      ],
-      "origin": [
-        47,
-        64
-      ],
-      "attachment": "world"
-    },
-    "Patch End": {
-      "cell": [
-        2,
-        1
-      ],
-      "origin": [
-        47,
-        64
-      ],
-      "attachment": "world"
-    },
-    "Fold": {
-      "cell": [
-        3,
-        1
-      ],
-      "origin": [
-        47,
-        40
-      ],
-      "attachment": "body"
-    },
-    "Gold Eye": {
-      "cell": [
-        0,
-        2
-      ],
-      "origin": [
-        47,
-        64
-      ],
-      "attachment": "world"
-    },
-    "Frost Strike": {
-      "cell": [
-        1,
-        2
-      ],
-      "origin": [
-        47,
-        64
-      ],
-      "attachment": "world"
-    },
-    "Gold Split": {
-      "cell": [
-        2,
-        2
-      ],
-      "origin": [
-        47,
-        64
-      ],
-      "attachment": "world"
-    }
+    "atlasSize": [
+      384,
+      240
+    ],
+    "bodyCueOriginsUnchanged": true
   }
 }
