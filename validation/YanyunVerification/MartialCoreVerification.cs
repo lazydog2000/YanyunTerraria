@@ -126,7 +126,7 @@ public sealed partial class SixSchoolsVerificationSystem
                     Require(arena.Combat.TryUseSpecial(new Vector2(100f, 0f)), "C begins its short charge");
                 else
                     arena.UseItem(releaseAfter: false);
-                arena.Tick((special ? 18 : 90) - 2);
+                arena.Tick((special ? 15 : 72) - 2);
                 arena.Player.position += new Vector2(25f, 0f);
                 arena.Aim(new Vector2(-160f, -93f));
                 Vector2 expected = new Vector2(-160f, -90f).SafeNormalize(Vector2.UnitX);
@@ -148,8 +148,32 @@ public sealed partial class SixSchoolsVerificationSystem
                 MartialTrail wave = arena.Attacks<MartialTrail>().Single(trail => trail.Kind == MartialTrailKind.HongSwordWave);
                 Require(Vector2.Dot(wave.Projectile.velocity.SafeNormalize(Vector2.UnitX), expected) > .999f,
                     "a sword wave follows the final world cursor after movement and a change of side");
+
+                if (special)
+                {
+                    Vector2 releasePosition = arena.Player.Center;
+                    arena.Tick(3, simulatePlayerMovement: true);
+                    Require(arena.Player.Center == releasePosition, "C releases the wave before retreating");
+                    arena.Tick(6, simulatePlayerMovement: true);
+                    Require(Vector2.Distance(arena.Player.Center, releasePosition - expected * 63f) < 1f,
+                        "C retreats 63 pixels opposite the final aim over its six movement ticks");
+                    arena.Tick(7);
+                    Require(arena.Combat.HasNamelessFlow, "C grants Flowing Cloud after retreating");
+                }
             }
-            Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword native tap, interrupted charge, and final cursor for left-click and C");
+
+            arena.Reset();
+            CombatArena.Equip<HongSword>(arena.Player);
+            int wallColumn = (int)(CombatArena.Origin.X / 16f) - 3;
+            CombatArena.Wall(wallColumn, active: true);
+            float wallRight = (wallColumn + 1) * 16f;
+            float startX = arena.Player.position.X;
+            Require(arena.Combat.TryUseSpecial(CombatArena.Right), "C starts facing away from a wall");
+            arena.Tick(24, simulatePlayerMovement: true);
+            Require(arena.Player.position.X >= wallRight && arena.Player.position.X < startX,
+                "the longer C retreat stops at a solid wall");
+            CombatArena.Wall(wallColumn, active: false);
+            Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword native tap, interrupted charge, final aim, and terrain-safe C retreat");
         }
         finally
         {
@@ -168,21 +192,32 @@ public sealed partial class SixSchoolsVerificationSystem
                 arena.Player.gravDir = gravity;
                 CombatArena.Equip<HongSword>(arena.Player);
                 Vector2 aim = new(facing, .46f * gravity);
+                Vector2 dashDirection = Vector2.Normalize(aim);
+                Vector2 start = arena.Player.Center;
                 NPC onDash = arena.Enemy(0, aim * 60f);
+                NPC far = arena.Enemy(4, dashDirection * 245f);
                 Require(arena.Combat.TryUseMartial(aim), "X starts the sword dash");
                 MartialTechnique dash = arena.Attacks<MartialTechnique>().Single();
-                arena.Tick(4);
-                Require(Vector2.Dot(arena.Player.velocity.SafeNormalize(Vector2.Zero), aim.SafeNormalize(Vector2.Zero)) > .999f
-                    && onDash.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 1,
+                arena.Tick(4, simulatePlayerMovement: true);
+                Require(Vector2.Dot(arena.Player.velocity.SafeNormalize(Vector2.Zero), dashDirection) > .999f
+                    && onDash.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 1
+                    && far.life == CombatArena.EnemyLife,
                     "the first X moves and hits along the cursor, under either gravity and facing");
                 Require(!arena.Combat.TryUseMartial(aim), "X during the dash does not queue the second stage");
-                arena.Tick(dash.Duration - dash.Age + 10);
+                arena.Tick(dash.Duration - dash.Age + 10, simulatePlayerMovement: true);
+                Require(Vector2.Distance(arena.Player.Center, start + dashDirection * 160f) < 1f
+                    && arena.Player.velocity == Vector2.Zero,
+                    "the first X travels 160 pixels in the open and stops at the end of the dash");
+                Require(far.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 1
+                    && onDash.GetGlobalNPC<NamelessCombatGlobalNPC>().ImbalanceStacks == 1,
+                    "the longer dash reaches the far target and applies Imbalance once per target");
                 Require(!arena.Attacks<MartialTechnique>().Any() && arena.Combat.NamelessShield == 0,
                     "the dash ends without automatically doing the slashes or granting their shield");
 
-                NPC high = arena.Enemy(1, new Vector2(58f * facing, -67f * gravity));
-                NPC low = arena.Enemy(2, new Vector2(58f * facing, 65f * gravity));
-                NPC behind = arena.Enemy(3, new Vector2(-75f * facing, 0f));
+                Vector2 followupOrigin = arena.Player.Center - CombatArena.Origin;
+                NPC high = arena.Enemy(1, followupOrigin + new Vector2(58f * facing, -67f * gravity));
+                NPC low = arena.Enemy(2, followupOrigin + new Vector2(58f * facing, 65f * gravity));
+                NPC behind = arena.Enemy(3, followupOrigin + new Vector2(-75f * facing, 0f));
                 Require(arena.Combat.TryUseMartial(aim), "a fresh X after the dash begins the three-cut follow-up");
                 MartialTechnique cuts = arena.Attacks<MartialTechnique>().Single();
                 Require(cuts.Kind == MartialTechniqueKind.HongSwordMartialFollowup, "the second X is a separate technique");
@@ -205,6 +240,21 @@ public sealed partial class SixSchoolsVerificationSystem
         {
             arena.Player.gravDir = 1f;
         }
+
+        arena.Reset();
+        CombatArena.Equip<HongSword>(arena.Player);
+        int wallColumn = (int)(CombatArena.Origin.X / 16f) + 3;
+        CombatArena.Wall(wallColumn, active: true);
+        NPC behindWall = arena.Enemy(0, new Vector2(100f, 0f));
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "starts a sword dash aimed at a wall");
+        arena.Tick(arena.Attacks<MartialTechnique>().Single().Duration + 1, simulatePlayerMovement: true);
+        Require(arena.Player.Center.X > CombatArena.Origin.X && arena.Player.Right.X <= wallColumn * 16f
+            && behindWall.life == CombatArena.EnemyLife,
+            "the longer sword dash neither carries the player nor hits through a solid wall");
+        Require(arena.Combat.TryUseMartial(CombatArena.Right)
+            && arena.Attacks<MartialTechnique>().Single().Kind == MartialTechniqueKind.HongSwordMartialFollowup,
+            "a blocked dash still opens the second X");
+
         arena.Reset();
         CombatArena.Equip<HongSword>(arena.Player);
         Require(arena.Combat.TryUseMartial(CombatArena.Right), "starts a dash with an expiring follow-up window");
@@ -247,7 +297,7 @@ public sealed partial class SixSchoolsVerificationSystem
         Require(liftedY < standingY - 5f && arena.Player.position.Y > liftedY,
             "the first cut hops off the floor before moving downward");
 
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword two X presses, aimed dash, down-up-down cuts, mirrored gravity and window expiry");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword 160-pixel aimed dash, terrain blocking, down-up-down cuts, mirrored gravity and window expiry");
     }
 
     private void WeaponTileCutting(CombatArena arena)

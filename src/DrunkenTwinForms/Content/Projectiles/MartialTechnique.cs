@@ -53,9 +53,10 @@ public sealed partial class MartialTechnique : ModProjectile
     private const int DartPull = 11;
     private const int DartFollowUp = 16;
     private const float DartPullHalfAngle = MathHelper.Pi * .4f;
-    private const int SwordRelease = 18;
-    private const int SwordRetreatStart = 22;
-    private const int SwordRetreatEnd = 26;
+    private const int SwordRelease = 15;
+    private const int SwordRetreatStart = SwordRelease + 4;
+    private const int SwordRetreatEnd = SwordRetreatStart + 5;
+    private const float SwordRetreatSpeed = 10.5f;
     private const int SpearWind = 17;
     private const int SupportRelease = 9;
     private const int DustUmbrellaQuickRelease = 4;
@@ -396,8 +397,8 @@ public sealed partial class MartialTechnique : ModProjectile
             case HongSwordSpecial:
                 if (Age == SwordRelease)
                     Launch(owner, MartialTrailKind.HongSwordWave, Direction);
-                if (Age >= SwordRetreatStart && Age <= SwordRetreatEnd)
-                    Move(owner, -Direction * 8.5f);
+                if (Age is >= SwordRetreatStart and <= SwordRetreatEnd)
+                    Move(owner, -Direction * SwordRetreatSpeed);
                 break;
             case HongSpearMartial:
                 NamelessSpearMartial(owner);

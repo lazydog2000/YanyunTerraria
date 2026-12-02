@@ -982,14 +982,18 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             && arena.WaitFor(() => raised.life < CombatArena.EnemyLife, 14) >= 0,
             "a second X reaches the raised target from above during its first cut");
 
-        int CheckWaveHit(NPC target, string label)
+        int CheckWaveHit(NPC target, string label, float? minimumKnockback = null)
         {
             int hits = 0;
             int CountStrike(On_NPC.orig_StrikeNPC_HitInfo_bool_bool orig, NPC npc,
                 NPC.HitInfo hit, bool fromNet, bool noPlayerInteraction)
             {
                 if (ReferenceEquals(npc, target) && hit.Damage > 0)
+                {
                     hits++;
+                    if (minimumKnockback is float minimum)
+                        Require(hit.Knockback >= minimum, $"Hong sword wave knockback at {label}: {hit.Knockback:F2}");
+                }
                 return orig(npc, hit, fromNet, noPlayerInteraction);
             }
 
@@ -1022,6 +1026,8 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             NPC middle = arena.Enemy(1, new Vector2(245, 0));
             NPC far = arena.Enemy(2, new Vector2(450, 0));
             NPC offAxis = arena.Enemy(3, new Vector2(110, 115));
+            near.knockBackResist = 1f;
+            far.knockBackResist = 0f;
             arena.Aim(new Vector2(130, 0));
             arena.Press("Special");
             arena.Aim(new Vector2(0, 150));
@@ -1033,11 +1039,15 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             Require(wave.Projectile.owner == Main.myPlayer && wave.Projectile.damage == 0
                 && Math.Abs(Vector2.Dot(wave.Projectile.velocity.SafeNormalize(Vector2.UnitX), Vector2.UnitX) - 1f) < .001f,
                 "one C creates one harmless wave in its locked direction");
-            int nearLife = CheckWaveHit(near, "near target");
+            int nearLife = CheckWaveHit(near, "near target", tier >= DustTempering.HardmodeTier ? 3.1f : 1.7f);
+            Require(near.velocity.X > 0f, "the sword wave pushes susceptible enemies away");
             int middleLife = CheckWaveHit(middle, "middle target");
             int farLife = far.life;
             if (tier >= DustTempering.DungeonTier)
+            {
                 farLife = CheckWaveHit(far, "far target");
+                Require(far.velocity == Vector2.Zero, "the sword wave respects knockback immunity");
+            }
             arena.Tick(45);
             Require(near.life == nearLife && middle.life == middleLife && far.life == farLife
                 && offAxis.life == CombatArena.EnemyLife,
@@ -1045,7 +1055,8 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             return CombatArena.EnemyLife - far.life;
         }
 
-        Require(SwordWave(0) == 0 && SwordWave(2) > 0, "Dungeon forging extends the sword wave's range");
+        Require(SwordWave(0) == 0 && SwordWave(2) > 0 && SwordWave(3) > 0,
+            "Dungeon forging extends the sword wave's range and Hardmode waves keep that range");
 
         void DiagonalSwordWave(Vector2 direction, string label)
         {
@@ -1159,7 +1170,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         Require(arena.WaitFor(() => Combat(arena.Player).NamelessShield > 0
             && arena.Player.HasBuff(ModContent.BuffType<NamelessFlowBuff>()), 35) >= 0,
             "Plantera spear C grants a damage-based shield and shared Flowing Cloud");
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword and Spear C waves, dash hits, single-hit paths, terrain and tier range");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword wave knockback and immunity, Sword and Spear C hits, terrain and tier range");
     }
 
     private void NamelessPrimaryAndStatus(CombatArena arena)
@@ -1183,8 +1194,8 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             if (endurance)
                 arena.Player.AddBuff(BuffID.Endurance, 300);
 
-            int chargeTicks = tier >= DustTempering.PlanteraTier ? 30
-                : tier >= DustTempering.HardmodeTier ? 60 : 90;
+            int chargeTicks = tier >= DustTempering.PlanteraTier ? 24
+                : tier >= DustTempering.HardmodeTier ? 48 : 72;
             arena.Player.controlUseItem = true;
             Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Nameless Sword starts a held charge at tier " + tier);
             arena.Tick(chargeTicks - 1);
@@ -1213,14 +1224,14 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             }
             if (tier >= DustTempering.PlanteraTier)
             {
-                arena.Tick(29);
-                Require(RepeatWaveCount() == 0,
-                    "the first Plantera sword wave finishes traveling before the next charge completes");
+                bool IsNewWave(MartialTrail trail) => trail.Kind == MartialTrailKind.HongSwordWave
+                    && trail.Distance == 0f && trail.Projectile.timeLeft == 66;
+                arena.Tick(chargeTicks - 1);
+                Require(!arena.Attacks<MartialTrail>().Any(IsNewWave),
+                    "the held Plantera sword waits for its next charge threshold");
                 arena.Tick();
-                MartialTrail repeat = arena.Attacks<MartialTrail>()
-                    .Single(trail => trail.Kind == MartialTrailKind.HongSwordWave);
-                Require(repeat.Distance == 0f && repeat.Projectile.timeLeft == 66,
-                    "the held Plantera sword fires a fresh wave at the next 30-tick interval");
+                Require(arena.Attacks<MartialTrail>().Count(IsNewWave) == 1,
+                    "the held Plantera sword fires a fresh wave every 24 ticks");
             }
             arena.ReleasePrimary();
             arena.Tick();
@@ -1228,9 +1239,10 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         }
 
         Require(SwordCharge(0, flow: false, endurance: false) == 1
+            && SwordCharge(2, flow: false, endurance: false) == 1
             && SwordCharge(3, flow: false, endurance: false) == 1
             && SwordCharge(6, flow: false, endurance: false) == 1,
-            "base, Hardmode, and Plantera charge thresholds are 90, 60, and 30 ticks");
+            "base, Dungeon, Hardmode, and Plantera charge thresholds are 72, 72, 48, and 24 ticks");
         Require(SwordCharge(0, flow: true, endurance: false) == 3
             && SwordCharge(0, flow: false, endurance: true) == 3,
             "the shared buff and damage-reduction buff empower the staggered sword volley");
@@ -1249,7 +1261,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             arena.Player.statDefense += defense;
             arena.Player.controlUseItem = true;
             Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Dungeon sword charge starts for the critical test");
-            arena.Tick(90);
+            arena.Tick(72);
             MartialTrail wave = arena.Attacks<MartialTrail>().First(trail => trail.Kind == MartialTrailKind.HongSwordWave);
             int crit = wave.AttackCrit;
             int actualDefense = (int)arena.Player.statDefense;

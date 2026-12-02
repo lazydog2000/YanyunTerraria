@@ -8,6 +8,7 @@ public sealed partial class MartialTechnique
 {
     private const int SwordDashFirst = 4;
     private const int SwordDashLast = 13;
+    private const float SwordDashSpeed = 16f;
     private const int SwordCutFirst = 6;
     private const int SwordCutSpacing = 15;
     private const int SwordCutLength = 8;
@@ -26,7 +27,7 @@ public sealed partial class MartialTechnique
     private void NamelessSwordDash(Player owner)
     {
         if (Age is >= SwordDashFirst and <= SwordDashLast)
-            Move(owner, Direction * 11.8f);
+            Move(owner, Direction * SwordDashSpeed);
         else if (Age == SwordDashLast + 1)
             Move(owner, Vector2.Zero);
 
