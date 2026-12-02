@@ -154,7 +154,7 @@ public sealed class YiField : ModProjectile
             return;
         Vector2 hit = target.Center;
         Vector2 path = hit - center;
-        YiEffect.Spawn(Projectile.GetSource_FromAI(), owner, YiEffectKind.Ribbon, center,
+        YiEffect.Spawn(Projectile.GetSource_FromAI(), owner, YiEffectKind.RibbonSweep, center,
             path.SafeNormalize(Vector2.UnitX), path.Length());
         YiEffect.Spawn(Projectile.GetSource_FromAI(), owner, YiEffectKind.DrumBurst, hit, Vector2.Zero, 64f);
         var roots = new HashSet<int>();

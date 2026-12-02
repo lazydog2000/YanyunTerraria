@@ -158,6 +158,7 @@ public sealed partial class YiCombatPlayer : ModPlayer
         UpdateDrumTimers();
         if (FlightTicks > 0)
         {
+            velocityBeforeFlightMovement = Player.velocity;
             wingTimeBeforeFlightMovement = Player.wingTime;
             rocketTimeBeforeFlightMovement = Player.rocketTime;
         }
@@ -204,13 +205,7 @@ public sealed partial class YiCombatPlayer : ModPlayer
         if (!MartialCombatMath.Available(Player) || !MartialCombatMath.Authority && Player.whoAmI != Main.myPlayer)
             return;
         if (FlightTicks > 0 && HoldingDrum)
-        {
-            Vector2 heading = new((Player.controlRight ? 1 : 0) - (Player.controlLeft ? 1 : 0),
-                (Player.controlDown ? 1 : 0) - (Player.controlUp || Player.controlJump ? 1 : 0));
-            Player.gravity = 0f;
-            Player.fallStart = (int)(Player.position.Y / 16f);
-            Player.velocity = heading.SafeNormalize(Vector2.Zero) * 8.4f;
-        }
+            MoveDrumFlight();
         else if (action == YiAction.DrumCharge && HoldingDrum)
         {
             Player.velocity.X = direction.X * 4.8f;
@@ -231,6 +226,8 @@ public sealed partial class YiCombatPlayer : ModPlayer
             return;
         Player.wingTime = Math.Max(Player.wingTime, wingTimeBeforeFlightMovement);
         Player.rocketTime = Math.Max(Player.rocketTime, rocketTimeBeforeFlightMovement);
+        if (!Main.dedServ && !Player.mount.Active)
+            PoseDrumFlight();
     }
 
     internal void Protect(int duration) => immunity = Math.Max(immunity, duration);

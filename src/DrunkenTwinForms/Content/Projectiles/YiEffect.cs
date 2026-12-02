@@ -9,17 +9,35 @@ using Terraria.ModLoader;
 
 namespace DrunkenTwinForms.Content.Projectiles;
 
-internal enum YiEffectKind : byte { WindBurst, FanThrow, FanDash, Ribbon, DrumBurst }
+internal enum YiEffectKind : byte
+{
+    WindBurst, FanThrow, FanDash, Ribbon, DrumBurst, RibbonSweep, DerivedDrumBurst, FlightDrumBurst, DerivedBeatCue
+}
 
 public sealed class YiEffect : ModProjectile
 {
+    private static readonly SoundStyle RibbonSound = new("DrunkenTwinForms/Assets/Sounds/YiRibbonSweep")
+    {
+        Volume = .60f, PitchVariance = .12f, MaxInstances = 4
+    };
+    private static readonly SoundStyle DerivedBeatSound = new("DrunkenTwinForms/Assets/Sounds/YiDerivedBeat")
+    {
+        Volume = .70f, PitchVariance = .06f, MaxInstances = 4
+    };
+    private static readonly SoundStyle FlightBeatSound = new("DrunkenTwinForms/Assets/Sounds/YiFlightBeat")
+    {
+        Volume = .86f, PitchVariance = .04f, MaxInstances = 4
+    };
+
     private int age;
     private YiEffectKind Kind => (YiEffectKind)(int)Projectile.ai[0];
     private float Radius => Projectile.ai[1];
+    private bool IsDrumBurst => Kind is YiEffectKind.DrumBurst or YiEffectKind.DerivedDrumBurst or YiEffectKind.FlightDrumBurst;
     private int Duration => Kind switch
     {
         YiEffectKind.FanThrow => 8,
-        YiEffectKind.Ribbon => 19,
+        YiEffectKind.Ribbon or YiEffectKind.RibbonSweep => 19,
+        YiEffectKind.DerivedBeatCue => 6,
         _ => 24
     };
 
@@ -49,14 +67,23 @@ public sealed class YiEffect : ModProjectile
             Projectile.Kill();
             return;
         }
-        if (Main.dedServ || Kind != YiEffectKind.DrumBurst)
+        if (Main.dedServ)
             return;
 
-        Lighting.AddLight(Projectile.Center, new Vector3(.95f, .66f, .13f) * (1f - age / (float)Duration));
+        if (IsDrumBurst)
+            Lighting.AddLight(Projectile.Center, new Vector3(.95f, .66f, .13f) * (1f - age / (float)Duration));
         if (age != 1)
             return;
 
-        SoundEngine.PlaySound(SoundID.Item35 with { Pitch = -.35f, Volume = .59f, MaxInstances = 4 }, Projectile.Center);
+        SoundStyle? sound = Kind switch
+        {
+            YiEffectKind.RibbonSweep => RibbonSound,
+            YiEffectKind.DerivedDrumBurst or YiEffectKind.DerivedBeatCue => DerivedBeatSound,
+            YiEffectKind.FlightDrumBurst => FlightBeatSound,
+            _ => null
+        };
+        if (sound is SoundStyle cue)
+            SoundEngine.PlaySound(cue, Projectile.Center);
     }
 
     public override bool PreDraw(ref Color lightColor)
@@ -68,7 +95,9 @@ public sealed class YiEffect : ModProjectile
         {
             case YiEffectKind.WindBurst:
             case YiEffectKind.DrumBurst:
-                DrawBurst(center, time, opacity, Kind == YiEffectKind.DrumBurst);
+            case YiEffectKind.DerivedDrumBurst:
+            case YiEffectKind.FlightDrumBurst:
+                DrawBurst(center, time, opacity, IsDrumBurst);
                 break;
             case YiEffectKind.FanThrow:
                 MartialTechniqueSprites.Draw(TechniqueSprite.YiFanSpin, center + Projectile.velocity * (Radius * time),
@@ -80,6 +109,7 @@ public sealed class YiEffect : ModProjectile
                     Color.White * (opacity * .66f), new Vector2(46f / 64f, .5f));
                 break;
             case YiEffectKind.Ribbon:
+            case YiEffectKind.RibbonSweep:
                 MartialTechniqueSprites.Whip(center, center + Projectile.velocity * (Radius * Math.Min(1f, time * 3.8f)),
                     70f, time, opacity);
                 break;

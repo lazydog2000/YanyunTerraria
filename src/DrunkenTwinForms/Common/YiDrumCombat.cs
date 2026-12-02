@@ -13,6 +13,9 @@ public sealed partial class YiCombatPlayer
 {
     public const int MaximumRhythm = 100;
     private const int FlightDuration = 20 * 60;
+    private const float FlightSpeed = 8.4f;
+    private const float FlightAcceleration = .85f;
+    private const float FlightBraking = .70f;
     private const int BindingDuration = 210;
     private const int OrdinaryDuration = 240;
     private const float MartialBindReach = 245f;
@@ -23,6 +26,7 @@ public sealed partial class YiCombatPlayer
     private int fullShieldDelay;
     private int flightBeatsPlayed;
     private MartialAttack flightAttack;
+    private Vector2 velocityBeforeFlightMovement;
     private readonly DrumBinding martialBinding = new();
     private readonly DrumBinding followUpBinding = new();
 
@@ -47,6 +51,7 @@ public sealed partial class YiCombatPlayer
     internal static int DrumOrdinaryMana(int tier) => tier >= DustTempering.PlanteraTier ? 12 : 0;
     internal static int DrumFlightMana(int tier) => tier >= DustTempering.PlanteraTier ? 36 : 0;
     internal bool ShowingBeat => action == YiAction.DrumBeat || FlightTicks > 0 && beatRecovery >= 10;
+    internal float FlightPoseBlend => Math.Clamp((FlightDuration - FlightTicks) / 12f, 0f, 1f);
 
     private bool CanUseDrum(YiInput input)
     {
@@ -91,7 +96,8 @@ public sealed partial class YiCombatPlayer
                 Begin(YiAction.DrumBeat, heading, snapshot, 19);
                 if (snapshot.Hardmode)
                     Protect(19);
-                int hit = DrumExplosion(Player.MountedCenter, 124f, snapshot, 1.22f, 13.5f, 100, new HashSet<int>());
+                int hit = DrumExplosion(Player.MountedCenter, 124f, snapshot, 1.22f, 13.5f, 100,
+                    new HashSet<int>(), YiEffectKind.DerivedDrumBurst);
                 GainRhythm(Math.Min(hit * 10, 40));
                 return true;
             default:
@@ -175,7 +181,7 @@ public sealed partial class YiCombatPlayer
     {
         Vector2 center = Player.MountedCenter;
         float reach = charged ? 95f : 150f;
-        YiEffect.Spawn(Source(), Player, YiEffectKind.Ribbon, center, direction, reach);
+        YiEffect.Spawn(Source(), Player, YiEffectKind.RibbonSweep, center, direction, reach);
         MartialHitPath path = MartialHitPath.Line(center, center + direction * reach, charged ? 55f : 46f, 27f);
         path.CutTiles();
         var roots = new HashSet<int>();
@@ -204,12 +210,14 @@ public sealed partial class YiCombatPlayer
             Begin(YiAction.DrumBeat, heading, snapshot, 17);
             if (snapshot.Plantera && !martial)
                 Protect(17);
+            YiEffect.Spawn(Source(), Player, YiEffectKind.DerivedBeatCue, Player.MountedCenter, Vector2.Zero, 0f);
 
             var roots = new HashSet<int>();
             YiTarget[] lit = binding.Targets.Where(target => target.IsCurrent).ToArray();
             int hit = 0;
             foreach (YiTarget target in lit)
-                hit += DrumExplosion(target.Entity.Center, martial ? 79f : 65f, binding.Attack, 1.23f, 7f, 0, roots);
+                hit += DrumExplosion(target.Entity.Center, martial ? 79f : 65f, binding.Attack, 1.23f, 7f, 0,
+                    roots, YiEffectKind.DrumBurst);
             GainRhythm(martial ? Math.Min(hit * 30, 60) : Math.Min(lit.Length * 10, 30));
             binding.Clear();
             if (martial)
@@ -236,6 +244,7 @@ public sealed partial class YiCombatPlayer
         binding.Attack = snapshot;
         binding.Expiry = BindingDuration;
         binding.Targets.AddRange(selected);
+        YiEffectKind ribbon = YiEffectKind.RibbonSweep;
         foreach (YiTarget target in selected)
         {
             NPC npc = target.Entity;
@@ -246,7 +255,8 @@ public sealed partial class YiCombatPlayer
                     YuLinks.ApplySilence(npc, BindingDuration);
             }
             Vector2 path = npc.Center - center;
-            YiEffect.Spawn(Source(), Player, YiEffectKind.Ribbon, center, path.SafeNormalize(heading), path.Length());
+            YiEffect.Spawn(Source(), Player, ribbon, center, path.SafeNormalize(heading), path.Length());
+            ribbon = YiEffectKind.Ribbon;
         }
         return true;
     }
@@ -261,7 +271,7 @@ public sealed partial class YiCombatPlayer
         flightAttack = snapshot;
         flightItem = Player.HeldItem;
         ordinaryBeat = 0;
-        Combat.SetVelocity(Vector2.Zero);
+        velocityBeforeFlightMovement = Player.velocity;
         if (snapshot.Hardmode)
         {
             foreach (Player ally in MartialCombatMath.Allies(Player))
@@ -284,11 +294,28 @@ public sealed partial class YiCombatPlayer
         return true;
     }
 
+    private void MoveDrumFlight()
+    {
+        Vector2 heading = new((Player.controlRight ? 1 : 0) - (Player.controlLeft ? 1 : 0),
+            (Player.controlDown ? 1 : 0) - (Player.controlUp || Player.controlJump ? 1 : 0));
+        Vector2 target = heading.SafeNormalize(Vector2.Zero) * FlightSpeed;
+        Vector2 current = velocityBeforeFlightMovement;
+        if (current.LengthSquared() > FlightSpeed * FlightSpeed)
+            current = current.SafeNormalize(Vector2.Zero) * FlightSpeed;
+
+        // Use the previous tick's collision-adjusted velocity before vanilla gravity and wing movement.
+        Vector2 change = target - current;
+        float step = heading == Vector2.Zero ? FlightBraking : FlightAcceleration;
+        Player.velocity = change.LengthSquared() <= step * step ? target : current + change.SafeNormalize(Vector2.Zero) * step;
+        Player.gravity = 0f;
+        Player.fallStart = (int)(Player.position.Y / 16f);
+    }
+
     private void PlayFlightBeat()
     {
         Vector2 center = Player.MountedCenter;
         float radius = flightAttack.Plantera ? 230f : 198f;
-        DrumExplosion(center, radius, flightAttack, 2.25f, 11f, 90, new HashSet<int>());
+        DrumExplosion(center, radius, flightAttack, 2.25f, 11f, 90, new HashSet<int>(), YiEffectKind.FlightDrumBurst);
         flightBeatsPlayed++;
         FlightBeatsLeft--;
         beatRecovery = 27;
@@ -315,9 +342,9 @@ public sealed partial class YiCombatPlayer
     }
 
     private int DrumExplosion(Vector2 center, float radius, MartialAttack snapshot, float power, float push,
-        int airborne, HashSet<int> roots)
+        int airborne, HashSet<int> roots, YiEffectKind effect)
     {
-        YiEffect.Spawn(Source(), Player, YiEffectKind.DrumBurst, center, Vector2.Zero, radius);
+        YiEffect.Spawn(Source(), Player, effect, center, Vector2.Zero, radius);
         int hits = 0;
         foreach (NPC npc in YiCombatMath.InCircle(center, radius))
         {
