@@ -131,7 +131,7 @@ internal static class YuFanCombat
 
 public sealed class YuFanTechnique : ModProjectile
 {
-    private const int PrimaryWindup = 42;
+    internal const int PrimaryWindup = 42;
     private const int MartialRelease = 9;
     private const int BackflipTicks = 26;
     private const int DashStart = 4;

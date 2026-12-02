@@ -36,7 +36,7 @@ public sealed class MartialCombatPlayer : ModPlayer
     private const int DustQuickThrowDuration = 210;
     private const int DustReturnPacketGrace = 18;
     private const int DustCatchResponseWait = 45;
-    private const int PrimaryBufferTicks = 12;
+    internal const int PrimaryBufferTicks = 12;
     private const int SwordFollowupWindow = 90;
     private const float MaximumAimDistance = 1500f;
 

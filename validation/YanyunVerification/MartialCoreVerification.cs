@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Content.Buffs;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
@@ -40,12 +41,17 @@ public sealed partial class SixSchoolsVerificationSystem
             CombatArena.Equip<YuFan>(arena.Player);
             arena.Player.statMana = arena.Player.statManaMax2 = 20;
             Require(arena.Combat.TryUseMartial(-CombatArena.Right), "Yu fan's separately timed X starts");
-            arena.Tick(10);
-            NPC yuTarget = arena.Enemy(0, new Vector2(75f, 0f));
+            int inputBufferWindow = MartialCombatPlayer.PrimaryBufferTicks;
+            arena.Tick(YuFanTechnique.MartialDuration - inputBufferWindow);
+            NPC yuTarget = arena.Enemy(0, new Vector2(160f, 0f));
             arena.Aim(CombatArena.Right * 100f);
             arena.UseItem();
-            Require(arena.WaitFor(() => yuTarget.life < CombatArena.EnemyLife && HasBone(yuTarget), 26) >= 0
-                && arena.Player.statMana == 14, "Yu fan buffers its normal attack and pays mana once at release");
+            int ticksBeforeRelease = inputBufferWindow + YuFanTechnique.PrimaryWindup - 2;
+            arena.Tick(ticksBeforeRelease);
+            Require(yuTarget.life == CombatArena.EnemyLife && arena.Player.statMana == 20,
+                "Yu fan keeps the queued primary through X recovery and charge without spending mana early");
+            Require(arena.WaitFor(() => yuTarget.life < CombatArena.EnemyLife && HasBone(yuTarget), 12) >= 0
+                && arena.Player.statMana == 14, "Yu fan releases the buffered attack and pays mana once");
 
             arena.Reset();
             CombatArena.Equip<LinFan>(arena.Player);
