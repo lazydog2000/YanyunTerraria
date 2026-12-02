@@ -71,7 +71,7 @@ Items: {
 
 	CloudRopeDart: {
 		DisplayName: 粟子行云
-		Tooltip: 先把小怪聚在面前，再沿一条线打击。
+		Tooltip: 点按左键蓄力，再点按甩镖。每五层失魂唤出幽灵，按 C 响指引爆。
 	}
 
 	ThousandJinCharm: {
@@ -186,9 +186,31 @@ Projectiles: {
 	YiGust.DisplayName: 杏游草野·扇风
 	// PairedTechnique.DisplayName: Paired Technique
 	// PairedImpact.DisplayName: Paired Impact
+	// DustDartEffect.DisplayName: Dust Dart Effect
+	// DustDartGhost.DisplayName: Dust Dart Ghost
 }
 
 Buffs: {
+	DustDartRecall: {
+		DisplayName: 回魂
+		Description: 下一个命中的绳镖伤害段为该段命中的敌人附加失魂落魄
+	}
+
+	DustDartLostSoul: {
+		DisplayName: 失魂
+		Description: 失魂由绳镖累积，每五层可唤出一个幽灵
+	}
+
+	DustDartSoulShock: {
+		DisplayName: 失魂落魄
+		Description: 幽灵优先追踪这个敌人，脱战六秒或响指会移除标记
+	}
+
+	DustDartSoulPoison: {
+		DisplayName: 魂毒
+		Description: 己方每个在场幽灵使首领多承受 0.5% 伤害，最多 10%
+	}
+
 	MightyLandingGuard: {
 		DisplayName: 万钧护身
 		Description: 受伤降低 25%
@@ -377,11 +399,11 @@ WeaponSkills: {
 	}
 
 	CloudRopeDart: {
-		Basic: 沿瞄准方向甩出绳镖。
-		Martial: 横扫前方一排敌人。
-		Special: 沿直线甩出绳镖再拉回，把前方的普通怪聚到面前。
-		Dungeon: 扩大聚怪范围。
-		Plantera: 拉拽后自动补一记横扫。
+		Basic: 点按蓄力，再点按甩出 3 至 6 段伤害。每段加一层失魂，每五层唤出一个幽灵。
+		Martial: 消耗 40 魔力，震击周围并获得回魂。回魂强化下一次命中的伤害段。
+		Special: 消耗 60 魔力，引爆屏内幽灵，并在准星处爆炸聚怪。
+		Dungeon: 响指幽灵击杀可续生，未击杀留下四层失魂；对首领每个幽灵造成双倍伤害并叠一层。
+		Plantera: 进一步提升伤害、范围和补给掉率。回魂时引爆有概率秒杀普通敌人，对首领施加魂毒。
 	}
 
 	LinFan: {
@@ -598,8 +620,8 @@ Hud: {
 		}
 
 		CloudRopeDart: {
-			Martial: 绳镖横扫
-			Special: 拽怪聚拢
+			Martial: 回魂（40 魔力）
+			Special: 响指（60 魔力）
 		}
 
 		LinFan: {

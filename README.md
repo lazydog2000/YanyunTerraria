@@ -8,6 +8,7 @@
 
 - v0.14.2 整合 PHOB-17 招式画面补改：修正樽拳饮酒姿势、翊鼓飞行飘带、无名枪枪尖火效、尘系聚怪与伞招像素效果、无名剑气命中画面，并保留尘绳镖横扫扫光。
 - v0.14.1 将模组更名为「燕云江湖模组 / Yanyun Journal Mod」，统一十二件旧武器的全称，并更换为书法像素字图标。
+- 源码预览加入尘绳镖蓄力叠失魂、回魂与响指引爆。玩法见[粟子行云](docs/weapon-player-guide.md#粟子行云)。
 - 当前源码版本为 **v0.14.2**，模组显示名为 **燕云江湖模组 / Yanyun Journal Mod**。内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，发行构建基线为 Terraria 1.4.4.9、tModLoader stable 2026.10.3.1。正式安装包见 [DrunkenTwinForms.tmod](releases/DrunkenTwinForms.tmod)。
 - 开发版缩短无名剑法的左键和 C 蓄力，增强剑气击退，延长 X 第一段冲刺和 C 后撤的距离。 [无名剑法招式](docs/weapon-player-guide.md#无名剑法)
 - 整版包含影、霆、威、钧、风、鸢六派及其十二门武学、十一件武器；合计十二个流派、二十三件武器。霆系长枪以右键切换轻重架。 [新增武学操作与配方](docs/weapon-player-guide.md#新增武学)

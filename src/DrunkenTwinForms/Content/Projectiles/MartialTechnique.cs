@@ -50,9 +50,6 @@ public sealed partial class MartialTechnique : ModProjectile
     private const float BladeDiveRiseSpeed = 10.5f;
     private const int BladeDiveLaunchAge = BladeDrink + 1;
     private const int BladeDiveDashAge = BladeDrink + BladeDiveRiseTicks + 1;
-    private const int DartPull = 11;
-    private const int DartFollowUp = 16;
-    private const float DartPullHalfAngle = MathHelper.Pi * .4f;
     private const int SwordRelease = 15;
     private const int SwordRetreatStart = SwordRelease + 4;
     private const int SwordRetreatEnd = SwordRetreatStart + 5;
@@ -121,7 +118,6 @@ public sealed partial class MartialTechnique : ModProjectile
         DustUmbrellaSpecial => DustUmbrellaRelease,
         _ => SupportRelease
     };
-    private float PullRadius => Dungeon ? 236f : 170f;
     private Vector2 Pivot => Projectile.Center;
 
     public int Duration => Kind switch
@@ -139,8 +135,7 @@ public sealed partial class MartialTechnique : ModProjectile
         DustUmbrellaBasic => 12,
         DustUmbrellaMartial => 25,
         DustUmbrellaSpecial => 22,
-        DustDartMartial => 26,
-        DustDartSpecial => Plantera ? 33 : 23,
+        DustDartBasic or DustDartMartial or DustDartSpecial => 0,
         HongSwordMartial => SwordDashLast + 6,
         HongSwordMartialFollowup => SwordCutFirst + 2 * SwordCutSpacing + SwordCutLength + 7,
         HongSpearMartial => 25,
@@ -204,7 +199,9 @@ public sealed partial class MartialTechnique : ModProjectile
     internal static MartialTechnique Spawn(IEntitySource source, Player owner, Vector2 center, Vector2 direction,
         MartialTechniqueKind kind, MartialAttack attack, Vector2 target, bool empowered)
     {
-        if (!MartialCombatMath.Authority || attack.Damage <= 0 || empowered != IsEmpowered(kind))
+        if (!MartialCombatMath.Authority || attack.Damage <= 0 || empowered != IsEmpowered(kind)
+            || (kind == DustDartSpecial && Main.netMode == NetmodeID.Server
+                && owner.GetModPlayer<DustDartPlayer>().Snap == null))
             return null;
 
         Vector2 aim = direction.SafeNormalize(Vector2.UnitX * owner.direction);
@@ -230,6 +227,11 @@ public sealed partial class MartialTechnique : ModProjectile
         }
         else
             technique.target = target;
+        if (technique.IsDustDart && !technique.StartDustDart(owner))
+        {
+            technique.Projectile.Kill();
+            return null;
+        }
         return technique;
     }
 
@@ -252,6 +254,8 @@ public sealed partial class MartialTechnique : ModProjectile
     public override void SendExtraAI(BinaryWriter writer)
     {
         writer.Write((ushort)Age);
+        if (Kind == DustDartBasic)
+            writer.Write(dartHits);
         if (Kind == HongSpearBasic)
         {
             writer.Write(flowSpinBoost);
@@ -269,6 +273,7 @@ public sealed partial class MartialTechnique : ModProjectile
     public override void ReceiveExtraAI(BinaryReader reader)
     {
         int age = reader.ReadUInt16();
+        byte dartSegmentCount = Kind == DustDartBasic ? reader.ReadByte() : (byte)0;
         bool flowBoost = Kind == HongSpearBasic && reader.ReadBoolean();
         int shield = Kind == HongSpearBasic ? reader.ReadUInt16() : 0;
         sbyte tapStart = Kind == HongSwordBasic ? reader.ReadSByte() : (sbyte)-1;
@@ -277,6 +282,7 @@ public sealed partial class MartialTechnique : ModProjectile
         if (!MartialCombatMath.Authority)
         {
             Age = age;
+            dartHits = dartSegmentCount;
             flowSpinBoost = flowBoost;
             spearSpinShield = shield;
             swordTapStart = tapStart;
@@ -294,6 +300,11 @@ public sealed partial class MartialTechnique : ModProjectile
         }
 
         Player owner = Main.player[OwnerId];
+        if (IsDustDart)
+        {
+            UpdateDustDart(owner);
+            return;
+        }
         if (Kind == HongSpearBasic)
         {
             if (!owner.controlUseItem || owner.HeldItem.ModItem is not HongSpear)
@@ -379,15 +390,6 @@ public sealed partial class MartialTechnique : ModProjectile
                 if (Age is >= 7 and <= 15)
                     Strike(owner, MartialHitPath.Circle(Pivot, DustUmbrellaSpinRadius), 1.22f, .85f);
                 break;
-            case DustDartMartial:
-                Sweep(owner, 6, 17, Direction, -1.25f, 1.25f, 174f, 20f, 1.26f);
-                break;
-            case DustDartSpecial:
-                if (Age == DartPull)
-                    PullEnemies(owner);
-                if (Plantera)
-                    Sweep(owner, DartFollowUp, 24, Forward, -1.3f, 1.3f, 155f, 24f, 1.34f);
-                break;
             case HongSwordMartial:
                 NamelessSwordDash(owner);
                 break;
@@ -442,7 +444,6 @@ public sealed partial class MartialTechnique : ModProjectile
                 -.82f, .68f, 78f, 21f, .60f, knockback: .72f)
             ?? SweepHit(owner, ZunBladeRearCutStart, ZunBladeRearCutEnd, Direction,
                 .72f, -.62f, 61f, 18f, .40f, phase: 1, knockback: .78f),
-        DustDartBasic => SweepHit(owner, 6, 12, Direction, -.88f, .88f, 112f, 17f, 1f),
         LinUmbrellaBasic => SweepHit(owner, 5, 10, Direction, -1.02f, .91f, 77f, 24f, 1f),
         LinFanBasic or YiFanBasic => SweepHit(owner, 5, 10, Direction, -.93f, .84f, 70f, 22f, 1f),
         YiDrumBasic => ThrustHit(5, 8, Direction, 58f, 25f, 1f, .85f),
@@ -720,23 +721,6 @@ public sealed partial class MartialTechnique : ModProjectile
         Vector2 result = Collision.TileCollision(owner.position, probe, owner.width, owner.height,
             fallThrough: false, fall2: false, gravDir: (int)owner.gravDir);
         return result.Y * owner.gravDir <= 0f;
-    }
-
-    private void PullEnemies(Player owner)
-    {
-        float radius = PullRadius;
-        foreach (NPC npc in Main.ActiveNPCs)
-        {
-            Vector2 offset = npc.Center - Pivot;
-            if (!MartialCombatMath.CanControl(npc) || Vector2.Dot(offset, Forward) <= offset.Length() * MathF.Cos(DartPullHalfAngle)
-                || !MartialCombatMath.Near(Pivot, radius, npc.Hitbox)
-                || !MartialCombatMath.Visible(Pivot, npc))
-                continue;
-
-            float height = npc.noGravity || owner.gravDir < 0f ? Pivot.Y : owner.Bottom.Y - npc.height * .5f;
-            Vector2 destination = new(Pivot.X + Facing * (57f + npc.whoAmI % 4 * 4f), height);
-            MartialCombatMath.Pull(npc, destination);
-        }
     }
 
     private void Drive(Player owner, int direction, float speed, int first, int last, bool brakeNearEnemy = false)

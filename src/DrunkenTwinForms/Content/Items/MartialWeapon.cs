@@ -88,7 +88,7 @@ public abstract class MartialWeapon : ModItem
     }
 
     public sealed override bool? CanAutoReuseItem(Player player) =>
-        Kind is MartialWeaponKind.DustUmbrella or MartialWeaponKind.YuFan or MartialWeaponKind.YuUmbrella
+        Kind is MartialWeaponKind.DustUmbrella or MartialWeaponKind.DustDart or MartialWeaponKind.YuFan or MartialWeaponKind.YuUmbrella
             or MartialWeaponKind.YiFan or MartialWeaponKind.YiDrum ? false : null;
 
     public sealed override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source,

@@ -71,7 +71,7 @@ Items: {
 
 	CloudRopeDart: {
 		DisplayName: Dust Rope Dart
-		Tooltip: Pull small enemies together so they can be attacked in a line.
+		Tooltip: Tap to charge, then tap to throw. Every five Lost Soul stacks summon a ghost. Press C to snap and detonate.
 	}
 
 	ThousandJinCharm: {
@@ -186,9 +186,31 @@ Projectiles: {
 	YiGust.DisplayName: Yi Fan Gust
 	PairedTechnique.DisplayName: Paired Technique
 	PairedImpact.DisplayName: Paired Impact
+	DustDartEffect.DisplayName: Dust Dart Effect
+	DustDartGhost.DisplayName: Dust Dart Ghost
 }
 
 Buffs: {
+	DustDartRecall: {
+		DisplayName: Soul Recall
+		Description: Your next landed rope dart pulse applies Soul Shock to every enemy it hits
+	}
+
+	DustDartLostSoul: {
+		DisplayName: Lost Soul
+		Description: The rope dart builds stacks. Every five stacks can summon a ghost
+	}
+
+	DustDartSoulShock: {
+		DisplayName: Soul Shock
+		Description: Ghosts favor this enemy. Snapping or six seconds out of combat removes the mark
+	}
+
+	DustDartSoulPoison: {
+		DisplayName: Soul Poison
+		Description: Each allied ghost in play increases damage taken by the boss by 0.5%, up to 10%
+	}
+
 	MightyLandingGuard: {
 		DisplayName: Mighty Landing Guard
 		Description: Take 25% less damage
@@ -377,11 +399,11 @@ WeaponSkills: {
 	}
 
 	CloudRopeDart: {
-		Basic: Cast the rope dart along your aim.
-		Martial: Sweep a row of enemies in front of you.
-		Special: Cast the rope dart out and pull it back in a straight line to gather ordinary enemies in front of you.
-		Dungeon: Pull enemies from a wider area.
-		Plantera: Automatically follow the pull with another sweep.
+		Basic: Tap to charge, then tap to throw for 3 to 6 hits. Each hit adds Lost Soul, and every five stacks summon a ghost.
+		Martial: Spend 40 mana to strike nearby enemies and gain Soul Recall. Recall empowers the first hit of your next throw that lands.
+		Special: Spend 60 mana to detonate ghosts on screen and gather enemies with a blast at the cursor.
+		Dungeon: Snapped ghosts replace themselves on a kill or leave four Lost Soul stacks on a survivor. Each deals double damage and adds one stack against a boss.
+		Plantera: Damage, range and supply drops improve. Snapping with Soul Recall can instantly kill ordinary enemies and applies Soul Poison to bosses.
 	}
 
 	LinFan: {
@@ -598,8 +620,8 @@ Hud: {
 		}
 
 		CloudRopeDart: {
-			Martial: Rope Dart Sweep
-			Special: Gathering Pull
+			Martial: Soul Recall (40 Mana)
+			Special: Snap (60 Mana)
 		}
 
 		LinFan: {
