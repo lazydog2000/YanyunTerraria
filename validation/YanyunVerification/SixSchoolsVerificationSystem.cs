@@ -838,6 +838,9 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
 
     private void VerifyYiDrum(CombatArena arena, YiCombatPlayer yi, YiCombatPlayer ally)
     {
+        int Effects(YiEffectKind kind) => arena.Attacks<YiEffect>()
+            .Count(effect => effect.Projectile.ai[0] == (float)kind);
+
         arena.Reset(6);
         CombatArena.Equip<YiDrum>(arena.Player, tier: 6);
         NPC[] enemies = Enumerable.Range(0, 5).Select(i => arena.Enemy(i, new Vector2(52f + 9f * i, -26f + i * 13f))).ToArray();
@@ -845,33 +848,56 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         Require(!arena.Combat.TryUseSpecial(CombatArena.Right), "flight requires full Rhythm");
         arena.Aim(CombatArena.Right * 150f);
         arena.UseItem();
-        arena.Tick(42);
+        arena.Tick(8);
+        Require(Effects(YiEffectKind.RibbonSweep) == 1, "the first tap lash sends a ribbon sound effect");
+        arena.Tick(34);
         Require(yi.HasOrdinaryBeat && enemies[2].HasBuff(ModContent.BuffType<YuSilenceBuff>())
             && Vector2.Distance(enemies[2].Center, arena.Player.Center) < 45f, "three tap lashes end in a silencing pull");
         Require(YiAlternate(arena, CombatArena.Right) && yi.Rhythm == 40 && HasAirborne(enemies[2])
             && yi.ImmuneTo(default, 0, true), "ordinary beat lifts, grants immunity and caps Rhythm at 40");
+        Require(Effects(YiEffectKind.DerivedDrumBurst) == 1, "the ordinary beat sends the derived drum sound effect");
         arena.Tick(20);
         Require(arena.Combat.TryUseMartial(CombatArena.Right) && yi.HasMartialBinding
             && enemies[2].HasBuff(ModContent.BuffType<YiRibbonBuff>()) && !boss.HasBuff(ModContent.BuffType<YiRibbonBuff>()),
             "drum X roots and silences ordinary enemies while leaving bosses mobile");
+        Require(Effects(YiEffectKind.RibbonSweep) == 1 && Effects(YiEffectKind.Ribbon) > 0,
+            "multi-target binding sends one ribbon sound effect and several ribbons");
         int mana = arena.Player.statMana;
         arena.Tick(17);
         Require(arena.Combat.TryUseMartial(CombatArena.Right) && !yi.HasMartialBinding
             && yi.Rhythm == 100 && arena.Player.statMana == mana && !enemies[2].HasBuff(ModContent.BuffType<YiRibbonBuff>()),
             "drum X recast releases ribbons and detonates markers with a 60-point cap");
+        Require(Effects(YiEffectKind.DerivedBeatCue) == 1, "detonating several ribbons sends one derived beat sound effect");
         arena.Tick(18);
 
         Require(arena.Combat.TryUseSpecial(CombatArena.Right) && yi.FlightBeatsLeft == 5 && ally.YiShield == 200
             && arena.Outsider.GetModPlayer<YiCombatPlayer>().YiShield == 0,
             "Plantera opens five beats and only shields nearby teammates");
+        Vector2 takeoff = arena.Player.Center;
         arena.Player.controlUp = true;
         arena.Tick(2, simulatePlayerMovement: true);
-        Require(arena.Player.velocity.Y < -7f && yi.ImmuneTo(default, 0, true), "flight moves upward and is immune at Plantera tier");
+        float climbing = arena.Player.velocity.Y;
+        Require(climbing < 0f && climbing > -4f && yi.ImmuneTo(default, 0, true),
+            "flight accelerates upward gradually and is immune at Plantera tier");
+        arena.Tick(10, simulatePlayerMovement: true);
+        float topSpeed = arena.Player.velocity.Length();
+        Require(topSpeed > 7f, "held flight input reaches cruising speed");
         arena.Player.controlUp = false;
+        arena.Player.controlRight = arena.Player.controlJump = true;
+        arena.Tick(15, simulatePlayerMovement: true);
+        Vector2 diagonal = arena.Player.velocity;
+        Require(diagonal.X > 0f && diagonal.Y < 0f && Math.Abs(diagonal.Length() - topSpeed) < .01f,
+            "jump steers upward and diagonal flight uses the same speed cap");
+        arena.Player.controlRight = arena.Player.controlJump = false;
         arena.Tick(1, simulatePlayerMovement: true);
-        Require(arena.Player.velocity == Vector2.Zero, "flight hovers when no direction is held");
+        float gliding = arena.Player.velocity.Length();
+        Require(gliding > 0f && gliding < topSpeed, "releasing movement keeps some momentum");
+        arena.Tick(13, simulatePlayerMovement: true);
+        Require(arena.Player.velocity == Vector2.Zero, "flight settles into a stationary hover");
+        arena.Player.Center = takeoff;
         Require(arena.Combat.TryUsePrimary(CombatArena.Right) && yi.FlightBeatsLeft == 4
             && arena.Attacks<YiField>().Any(field => field.Drum), "a flight beat leaves a golden field");
+        Require(Effects(YiEffectKind.FlightDrumBurst) == 1, "a manual flight beat sends the flight drum sound effect");
         arena.Player.statLife = 200;
         int priorLife = arena.Player.statLife;
         arena.Tick(28);
@@ -904,7 +930,8 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         Require(yi.FlightTicks == 1 && !arena.Attacks<YiField>().Any(field => field.Drum),
             "idle flight waits for the full twenty-second limit");
         arena.Tick();
-        Require(yi.FlightTicks == 0 && yi.Rhythm == 0 && arena.Attacks<YiField>().Count(field => field.Drum) == 1,
+        Require(yi.FlightTicks == 0 && yi.Rhythm == 0 && arena.Attacks<YiField>().Count(field => field.Drum) == 1
+            && Effects(YiEffectKind.FlightDrumBurst) == 1,
             "timeout with zero manual beats produces exactly one automatic final beat");
 
         arena.Reset(3);
@@ -943,7 +970,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         {
             Main.myPlayer = previousOwner;
         }
-        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yi drum tap and charge, ground- and mid-flight beats, team shielding, root and silence, two detonation caps, flight hover, stop and timeout");
+        Mod.Logger.Info("SIX_SCHOOLS_CHECK Yi drum tap and charge, distinct sound cues, team shielding, root and silence, two detonation caps, flight acceleration, glide, hover, stop and timeout");
     }
 
     private static bool YiAlternate(CombatArena arena, Vector2 aim)

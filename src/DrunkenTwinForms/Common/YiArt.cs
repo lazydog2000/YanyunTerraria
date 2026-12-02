@@ -9,6 +9,31 @@ using Terraria.ModLoader;
 
 namespace DrunkenTwinForms.Common;
 
+public sealed partial class YiCombatPlayer
+{
+    private void PoseDrumFlight()
+    {
+        float flutter = MathF.Sin((float)Main.GlobalTimeWrappedHourly * 5f) * .12f;
+        float strike = Math.Clamp((beatRecovery - 10f) / 13f, 0f, 1f);
+        float front = MathHelper.Lerp(-2.36f + flutter, -.47f, strike) * Player.direction;
+        float back = MathHelper.Lerp(2.04f - flutter, .68f, strike) * Player.direction;
+        Player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.ThreeQuarters, front);
+        Player.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, back);
+        // Keep the vanilla airborne leg frame while hovering with zero vertical speed.
+        Player.legFrame.Y = Player.legFrame.Height * 5;
+    }
+
+    public override void ModifyDrawInfo(ref PlayerDrawSet drawInfo)
+    {
+        if (FlightTicks <= 0 || !HoldingDrum || Player.mount.Active || drawInfo.rotation != 0f)
+            return;
+
+        float travel = Math.Clamp(Player.velocity.X / FlightSpeed, -1f, 1f);
+        drawInfo.rotationOrigin = Player.Size * .5f + new Vector2(0f, Player.gfxOffY);
+        drawInfo.rotation = (.18f * Player.direction + .22f * travel) * Player.gravDir * FlightPoseBlend;
+    }
+}
+
 internal static class YiArt
 {
     internal static readonly Color Gold = new(255, 187, 45);
@@ -89,7 +114,7 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
         bool flying = yi.FlightTicks > 0;
         Vector2 waist = center + new Vector2(3 * facing, 9 * gravity);
         for (int strand = 0; strand < 2; strand++)
-            DrawSilk(ref drawInfo, waist, strand, time, facing, gravity, flying, player.velocity, yi.ActionAge);
+            DrawSilk(ref drawInfo, waist, strand, time, facing, gravity, flying, player.velocity, yi.FlightPoseBlend);
 
         Texture2D drum = ModContent.Request<Texture2D>("DrunkenTwinForms/Assets/YiWaistDrum").Value;
         SpriteEffects flip = facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
@@ -102,7 +127,7 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
     }
 
     private static void DrawSilk(ref PlayerDrawSet drawInfo, Vector2 waist, int strand, float time, int facing,
-        int gravity, bool flying, Vector2 velocity, int age)
+        int gravity, bool flying, Vector2 velocity, float opening)
     {
         float light = Math.Max(.34f, drawInfo.colorArmorBody.ToVector3().Length() / 1.73f);
         Color tint = Color.White * light;
@@ -121,20 +146,21 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
 
         Vector2 start = waist + new Vector2((strand * 5 - 3) * facing, 0f);
         Vector2 previous = start;
-        float drift = Math.Clamp(-velocity.X * 4f, -36f, 36f);
-        float wave = time * 12f + strand * 1.8f;
-        Vector2 spread = new(-facing * (68f + strand * 10f) + drift,
-            gravity * (-13f - strand * 18f) - Math.Clamp(velocity.Y * 3.5f, -26f, 26f));
-        for (int part = 1; part <= 8; part++)
+        Vector2 drift = -velocity * new Vector2(2.4f, 2.2f);
+        float wave = time * 9f + strand * 1.9f;
+        Vector2 spread = new(-facing * (66f + strand * 14f), gravity * (-16f - strand * 23f));
+        spread = Vector2.Lerp(new Vector2(-16f * facing, 4f * gravity), spread + drift, opening);
+        for (int part = 1; part <= 10; part++)
         {
-            float fraction = part / 8f;
-            float flutter = MathF.Sin(wave - fraction * 7f) * fraction;
-            Vector2 next = start + spread * fraction
-                + new Vector2(flutter * 11f, flutter * 19f * gravity);
+            float fraction = part / 10f;
+            float arch = MathF.Sin(fraction * MathHelper.Pi) * (strand == 0 ? 18f : -22f);
+            float flutter = MathF.Sin(wave - fraction * 8f) * fraction;
+            Vector2 curve = new(flutter * 6f, (arch + flutter * 13f) * gravity);
+            Vector2 next = start + spread * fraction + curve * opening;
 
-            float width = MathHelper.Lerp(7f, 2f, fraction);
+            float width = MathHelper.Lerp(8f, 3f, fraction);
             drawInfo.DrawDataCache.Add(MartialTechniqueSprites.TextileData(TechniqueSprite.YiSilk, previous, next,
-                width + 2f, MartialTechniqueSprites.Loop(age + part * 2 + strand, 2), tint, flip));
+                width, MartialTechniqueSprites.Loop((int)(time * 30f) + part * 2 + strand, 2), tint, flip));
             previous = next;
         }
     }

@@ -454,7 +454,7 @@ WeaponSkills: {
 	YiDrum: {
 		Basic: Tap for three ribbon lashes. The last pulls and silences ordinary enemies. Hold to advance while reducing damage and resisting knockback. Both ready a beat.
 		Martial: Spend mana to bind nearby enemies, rooting and silencing ordinary ones. Recast to detonate for 30 Rhythm per target hit, up to 60.
-		Special: Full Rhythm unlocks 20 seconds of flight and hover. Left-click to drum up to three times. Waiting without drumming triggers one beat at the end.
+		Special: Full Rhythm unlocks 20 seconds of flight. Release movement controls to glide to a hover. Left-click to drum up to three times. Waiting without drumming triggers one beat at the end.
 		FollowUp: After a primary, drum to knock back and launch enemies for up to 40 Rhythm. Otherwise spend mana to bind Inked or Airborne enemies and recast for up to 30. In flight, stop and retain 60.
 		Dungeon: Each flight beat gives brief invulnerability and creates a field that grants allies Resonance.
 		Hardmode: Starting flight shields nearby teammates. Inked teammates receive a shield equal to current life with a one-minute cooldown. The ordinary follow-up grants invulnerability.
