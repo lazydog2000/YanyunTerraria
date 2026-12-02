@@ -5,10 +5,12 @@ using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
+using ArmStretch = Terraria.Player.CompositeArmStretchAmount;
 
 namespace DrunkenTwinForms.Common;
 
@@ -136,12 +138,21 @@ public sealed class YuFanTechnique : ModProjectile
     internal const int DashEnd = 20;
     private const int FollowUpHitInterval = 12;
     private const int FollowUpLastHit = FollowUpHitInterval * 3;
+    private const int FollowUpRecovery = 6;
     private const int MaximumDashStep = 21;
     private const float FollowUpStoppingGap = 30f;
     private const float FollowUpHitReach = 70f;
     internal const int PrimaryDuration = PrimaryWindup + 6;
     internal const int MartialDuration = MartialRelease + BackflipTicks + 1;
-    internal const int FollowUpDuration = DashEnd + FollowUpLastHit + 4;
+    internal const int FollowUpDuration = DashEnd + FollowUpLastHit + FollowUpRecovery + 2;
+
+    private static readonly (float Ready, float Contact, float Finish, float Lean)[] FanSwings =
+    {
+        (-1.35f, -.14f, .92f, .17f),
+        (1.48f, .16f, -1.05f, -.15f),
+        (-1.8f, -.48f, .55f, .22f),
+        (-1.24f, .06f, 1.48f, .34f)
+    };
 
     private readonly System.Collections.Generic.HashSet<int> struck = new();
     private MartialAttack attack;
@@ -153,7 +164,12 @@ public sealed class YuFanTechnique : ModProjectile
     private int comboStart;
     private int comboSide;
     private int followUpHitAge = -6;
+    private int playedHitAge = -6;
     private bool launched;
+    private bool dashMarked;
+    private bool playedDashMark;
+    private bool playedMoveCue;
+    private bool playedPrimaryRelease;
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
     private int OwnerId => (int)Projectile.ai[0];
@@ -200,6 +216,13 @@ public sealed class YuFanTechnique : ModProjectile
         writer.Write(followTarget.Y);
         writer.Write(launched);
         writer.Write((byte)followUpMana);
+        if (Move == YuMove.FollowUp)
+        {
+            writer.Write((byte)comboStart);
+            writer.Write((sbyte)followUpHitAge);
+        }
+        else if (Move == YuMove.Special)
+            writer.Write(dashMarked);
     }
 
     public override void ReceiveExtraAI(BinaryReader reader)
@@ -212,6 +235,16 @@ public sealed class YuFanTechnique : ModProjectile
         Vector2 target = new(reader.ReadSingle(), reader.ReadSingle());
         bool released = reader.ReadBoolean();
         int manaPaid = reader.ReadByte();
+        int windupEnd = 0;
+        int hitAge = -6;
+        bool marked = false;
+        if (Move == YuMove.FollowUp)
+        {
+            windupEnd = reader.ReadByte();
+            hitAge = reader.ReadSByte();
+        }
+        else if (Move == YuMove.Special)
+            marked = reader.ReadBoolean();
         if (MartialCombatMath.Authority)
             return;
 
@@ -221,8 +254,9 @@ public sealed class YuFanTechnique : ModProjectile
         followTarget = target;
         launched = released;
         followUpMana = manaPaid;
-        if (Move == YuMove.FollowUp && launched)
-            followUpHitAge = age;
+        comboStart = windupEnd;
+        followUpHitAge = hitAge;
+        dashMarked = marked;
     }
 
     public override void AI()
@@ -324,7 +358,7 @@ public sealed class YuFanTechnique : ModProjectile
         int facing = MathF.Abs(Projectile.velocity.X) < .01f ? castFacing : Math.Sign(Projectile.velocity.X);
         float progress = (age - MartialRelease) / (float)BackflipTicks;
         if (!Main.dedServ)
-            owner.GetModPlayer<YuFanDrawPlayer>().SetBackflip(-facing * owner.gravDir * MathHelper.TwoPi * progress);
+            owner.GetModPlayer<YuAerialDrawPlayer>().SetRotation(-facing * owner.gravDir * MathHelper.TwoPi * progress);
         if (!MartialCombatMath.Authority)
             return;
 
@@ -453,6 +487,11 @@ public sealed class YuFanTechnique : ModProjectile
             struck.Add(rootId);
             YuLinks.ApplyBone(npc, attack.Tier);
             YuLinks.ApplySilence(npc);
+            if (!dashMarked)
+            {
+                dashMarked = true;
+                Projectile.netUpdate = true;
+            }
             AddHitSpark(npc.Center);
         }
     }
@@ -462,6 +501,13 @@ public sealed class YuFanTechnique : ModProjectile
         Projectile.Center = owner.MountedCenter;
         if (!MartialCombatMath.Authority || age < DashStart)
             return;
+
+        if (comboStart > 0 && age - comboStart > FollowUpLastHit)
+        {
+            if (age - comboStart >= FollowUpLastHit + FollowUpRecovery)
+                EndPursuit(owner);
+            return;
+        }
 
         if ((uint)followTargetId >= Main.maxNPCs)
         {
@@ -496,6 +542,7 @@ public sealed class YuFanTechnique : ModProjectile
             }
             comboStart = age;
             comboSide = Projectile.velocity.X == 0f ? owner.direction : Math.Sign(Projectile.velocity.X);
+            Projectile.netUpdate = true;
         }
 
         int elapsed = age - comboStart;
@@ -523,7 +570,6 @@ public sealed class YuFanTechnique : ModProjectile
             {
                 AddHitSpark(target.Center);
                 followUpHitAge = age;
-                launched = true;
                 if (struck.Count == 0)
                     ResolveFirstFollowUpHit(owner, target);
                 if (MartialCombatMath.CanControl(target))
@@ -540,9 +586,6 @@ public sealed class YuFanTechnique : ModProjectile
                 Projectile.netUpdate = true;
             }
         }
-
-        if (elapsed >= FollowUpLastHit)
-            EndPursuit(owner);
     }
 
     private Vector2 MoveOwner(Player owner, Vector2 desired)
@@ -626,6 +669,37 @@ public sealed class YuFanTechnique : ModProjectile
 
     private void Animate(Player owner)
     {
+        if (Move == YuMove.FollowUp)
+        {
+            FollowUpPose(owner).Apply(owner);
+            if (playedHitAge != followUpHitAge)
+            {
+                playedHitAge = followUpHitAge;
+                bool finisher = followUpHitAge - comboStart == FollowUpLastHit;
+                SoundEngine.PlaySound(SoundID.Item1 with { Pitch = finisher ? -.34f : .15f,
+                    Volume = finisher ? .70f : .50f }, owner.Center);
+                if (!MartialCombatMath.Authority)
+                    AddHitSpark(Projectile.Center + Projectile.velocity * 32f);
+            }
+        }
+        if (!playedMoveCue && age >= (Move == YuMove.Martial ? MartialRelease + 1 : Move == YuMove.Primary ? 1 : DashStart))
+        {
+            playedMoveCue = true;
+            var cue = Move == YuMove.Primary
+                ? SoundID.Item29 with { Volume = .38f, Pitch = .42f }
+                : SoundID.Item1 with { Volume = .39f, Pitch = Move == YuMove.Martial ? -.14f : .38f };
+            SoundEngine.PlaySound(cue, owner.Center);
+        }
+        if (dashMarked && !playedDashMark)
+        {
+            playedDashMark = true;
+            SoundEngine.PlaySound(SoundID.Item8 with { Volume = .37f, Pitch = -.37f }, owner.Center);
+        }
+        if (Move == YuMove.Primary && launched && !playedPrimaryRelease)
+        {
+            playedPrimaryRelease = true;
+            SoundEngine.PlaySound(SoundID.Item29 with { Volume = .63f, Pitch = -.30f }, Projectile.Center);
+        }
         Color color = YuFanVisuals.Glow;
         Lighting.AddLight(Projectile.Center, color.ToVector3() * .32f);
         if (age % 3 != 0)
@@ -639,6 +713,26 @@ public sealed class YuFanTechnique : ModProjectile
             DustID.Cloud, -Projectile.velocity * .25f + across * Main.rand.NextFloat(-1f, 1f),
             100, color, .6f + age * .02f);
         dust.noGravity = true;
+    }
+
+    private YuAerialPose FollowUpPose(Player owner)
+    {
+        float heading = Projectile.velocity.ToRotation();
+        float side = MathF.Abs(Projectile.velocity.X) < .08f ? owner.direction : Math.Sign(Projectile.velocity.X);
+        float mirror = side * owner.gravDir;
+        if (comboStart == 0)
+            return new(.22f * mirror, heading - 1.35f * mirror, heading + 1.75f * mirror, ArmStretch.ThreeQuarters);
+
+        int elapsed = age - comboStart;
+        int index = Math.Clamp((elapsed + FollowUpHitInterval / 2) / FollowUpHitInterval, 0, FanSwings.Length - 1);
+        int swingTime = elapsed - index * FollowUpHitInterval;
+        var swing = FanSwings[index];
+        float stroke = swingTime < 0
+            ? MathHelper.SmoothStep(swing.Ready, swing.Contact, MathHelper.Clamp((swingTime + 6f) / 6f, 0f, 1f))
+            : MathHelper.SmoothStep(swing.Contact, swing.Finish, MathHelper.Clamp(swingTime / 5f, 0f, 1f));
+        float lean = MathHelper.Lerp(.4f, 1f, 1f - Math.Min(Math.Abs(swingTime), 6) / 6f);
+        return new(swing.Lean * lean * mirror, heading + stroke * mirror,
+            heading + (1.7f - stroke * .3f) * mirror, ArmStretch.Full, -.28f * mirror);
     }
 
     private static void AddHitSpark(Vector2 center)
@@ -670,16 +764,11 @@ public sealed class YuFanTechnique : ModProjectile
         {
             float aim = Projectile.velocity.ToRotation();
             Main.instance.LoadItem(owner.HeldItem.type);
-            Vector2 hand = owner.RotatedRelativePoint(owner.GetFrontHandPosition(
-                Player.CompositeArmStretchAmount.Full, owner.gravDir * aim - MathHelper.PiOver2));
-            if (Move == YuMove.Martial)
-            {
-                float backflip = owner.GetModPlayer<YuFanDrawPlayer>().BackflipRotation;
-                hand = owner.Center + (hand - owner.Center).RotatedBy(backflip);
-                aim += backflip;
-            }
-            MartialTechniqueSprites.DrawHeldItem(TextureAssets.Item[owner.HeldItem.type].Value,
-                hand, aim, owner.direction * owner.gravDir < 0f, Color.Lerp(lightColor, Color.White, .45f));
+            float rotation = Move == YuMove.Martial ? owner.GetModPlayer<YuAerialDrawPlayer>().Rotation : 0f;
+            YuAerialPose pose = Move == YuMove.FollowUp
+                ? FollowUpPose(owner) : new(rotation, aim, aim, ArmStretch.Full);
+            pose.DrawWeapon(owner, TextureAssets.Item[owner.HeldItem.type].Value,
+                Color.Lerp(lightColor, Color.White, .45f));
         }
 
         switch (Move)
@@ -701,30 +790,6 @@ public sealed class YuFanTechnique : ModProjectile
                 break;
         }
         return false;
-    }
-}
-
-public sealed class YuFanDrawPlayer : ModPlayer
-{
-    private ulong backflipTick;
-    private float rotation;
-
-    internal float BackflipRotation => Main.GameUpdateCount - backflipTick < 2 ? rotation : 0f;
-
-    internal void SetBackflip(float angle)
-    {
-        backflipTick = Main.GameUpdateCount;
-        rotation = angle;
-    }
-
-    public override void ModifyDrawInfo(ref PlayerDrawSet drawInfo)
-    {
-        float backflip = BackflipRotation;
-        if (backflip != 0f)
-        {
-            drawInfo.rotation += backflip;
-            drawInfo.rotationOrigin = Player.Size * .5f;
-        }
     }
 }
 

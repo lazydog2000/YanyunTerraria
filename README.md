@@ -6,7 +6,7 @@
 
 ## 当前版本
 
-- 开发版延长青山执笔的蓄力，加入四段浮空追击、流动风墙和出招后的高位后空翻。九重春色可悬空打完五发粉弹，粉炮弹体和爆炸范围更大。 [武学操作](docs/weapon-player-guide.md#青山执笔)
+- 开发版为青山执笔的四段浮空追击加入独立挥扇动作与音效，并为九重春色加入转体升空、按住左键悬空连射和松手前翻。 [武学操作](docs/weapon-player-guide.md#青山执笔)
 - v0.14.2 整合 PHOB-17 招式画面补改：修正樽拳饮酒姿势、翊鼓飞行飘带、无名枪枪尖火效、尘系聚怪与伞招像素效果、无名剑气命中画面，并保留尘绳镖横扫扫光。
 - v0.14.1 将模组更名为「燕云江湖模组 / Yanyun Journal Mod」，统一十二件旧武器的全称，并更换为书法像素字图标。
 - 当前源码版本为 **v0.14.2**，模组显示名为 **燕云江湖模组 / Yanyun Journal Mod**。内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，发行构建基线为 Terraria 1.4.4.9、tModLoader stable 2026.10.3.1。正式安装包见 [DrunkenTwinForms.tmod](releases/DrunkenTwinForms.tmod)。

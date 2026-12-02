@@ -16,6 +16,8 @@ internal static class YuUmbrellaCombat
     private const float CannonRadius = 104f;
     private const float DungeonCannonRadius = 156f;
 
+    internal static int PrimaryManaFor(MartialAttack attack) => attack.Dungeon ? PrimaryMana / 2 : PrimaryMana;
+
     internal static bool TryCast(Player owner, YuMove move, Vector2 direction, Vector2 target,
         MartialAttack attack, out int lockTicks)
     {
@@ -25,6 +27,8 @@ internal static class YuUmbrellaCombat
             return false;
 
         YuUmbrellaPlayer state = owner.GetModPlayer<YuUmbrellaPlayer>();
+        if (state.ActivePrimary != null)
+            return false;
         if (state.HasDeployedUmbrella && state.UsingBorrowedShortsword && move != YuMove.Primary)
             return false;
         direction = direction.SafeNormalize(Vector2.UnitX * owner.direction);
@@ -53,7 +57,9 @@ internal static class YuUmbrellaCombat
         switch (move)
         {
             case YuMove.Primary:
-                int primaryMana = attack.Dungeon ? PrimaryMana / 2 : PrimaryMana;
+                if (!owner.controlUseItem)
+                    return false;
+                int primaryMana = PrimaryManaFor(attack);
                 int paidForPrimary = YuCasting.ManaCost(owner, primaryMana);
                 if (!YuCasting.Pay(owner, primaryMana))
                     return false;
@@ -65,7 +71,8 @@ internal static class YuUmbrellaCombat
                     YuCasting.Restore(owner, paidForPrimary);
                     return false;
                 }
-                lockTicks = YuUmbrellaAttack.PrimaryDuration;
+                // The projectile releases this lock when the player finishes their descent.
+                lockTicks = ushort.MaxValue;
                 return true;
 
             case YuMove.Martial:

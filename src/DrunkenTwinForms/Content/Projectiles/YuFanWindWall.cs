@@ -2,6 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using DrunkenTwinForms.Common;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -12,6 +13,9 @@ public sealed class YuFanWindWall : ModProjectile
     private const int Duration = 100;
     private const float HalfLength = 142f;
     private const float Thickness = 20f;
+    private bool playedLaunch;
+    private int observedBlocks;
+    private int nextBlockCue;
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
     internal int OwnerId => (int)Projectile.ai[0];
@@ -73,6 +77,8 @@ public sealed class YuFanWindWall : ModProjectile
                 continue;
 
             YuLinks.BlockHostile(hostile);
+            Projectile.ai[2]++;
+            Projectile.netUpdate = true;
             if (elapsed % 8 == 0 && !Main.dedServ)
             {
                 Vector2 point = Vector2.Lerp(start, end, collisionPoint);
@@ -86,6 +92,21 @@ public sealed class YuFanWindWall : ModProjectile
 
     private void Animate(int elapsed)
     {
+        if (!playedLaunch)
+        {
+            playedLaunch = true;
+            SoundEngine.PlaySound(SoundID.Item29 with { Volume = .53f, Pitch = -.09f }, Projectile.Center);
+        }
+        int blockCount = (int)Projectile.ai[2];
+        if (observedBlocks != blockCount)
+        {
+            observedBlocks = blockCount;
+            if (elapsed >= nextBlockCue)
+            {
+                nextBlockCue = elapsed + 8;
+                SoundEngine.PlaySound(SoundID.Item27 with { Volume = .42f, Pitch = .10f }, Projectile.Center);
+            }
+        }
         Color color = YuFanVisuals.Glow;
         Lighting.AddLight(Projectile.Center, color.ToVector3() * .22f);
         if (elapsed % 5 == 0)
