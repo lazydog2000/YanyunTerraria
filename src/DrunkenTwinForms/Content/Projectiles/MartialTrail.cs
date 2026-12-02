@@ -231,8 +231,13 @@ public sealed class MartialTrail : ModProjectile
                 MartialTrailKind.HongSwordWave => 1.24f,
                 _ => .97f
             };
-            float knockback = IsTiger ? 1.1f : IsFalcon ? .55f
-                : IsHongSwordWave && attack.Hardmode ? .9f : .48f;
+            float knockback = Kind switch
+            {
+                MartialTrailKind.ZunTigerHead => 1.1f,
+                MartialTrailKind.ZunFalcon => .55f,
+                MartialTrailKind.HongSwordWave => attack.Hardmode ? 1.2f : .7f,
+                _ => .48f
+            };
             if (!MartialCombatMath.Strike(owner, npc, start, attack, power, knockback))
                 continue;
 

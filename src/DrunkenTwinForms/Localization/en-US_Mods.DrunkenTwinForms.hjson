@@ -440,12 +440,12 @@ WeaponSkills: {
 	}
 
 	HongSword: {
-		Basic: Tap for a close-range slash. Hold for 1.5 seconds to fire toward your cursor when the charge completes. Shield, damage reduction, or Flowing Cloud fires three waves in succession.
+		Basic: Tap for a close-range slash. Hold for 1.2 seconds to fire toward your cursor when the charge completes. Shield, damage reduction, or Flowing Cloud fires three waves in succession.
 		Martial: Dash toward the cursor with your sword raised. Press X again within 1.5 seconds after the dash to cut down, up, then down. Hits stack Imbalance. The three cuts grant a shield equal to their damage and restore 10% of that damage as life in Hardmode.
-		Special: Briefly charge and fire toward your cursor when the charge completes. Retreat and gain Flowing Cloud shared with Nameless Spear.
+		Special: Charge for 0.25 seconds and fire toward your cursor. Retreat opposite the shot and gain Flowing Cloud shared with Nameless Spear.
 		Dungeon: Damage nearby enemies while charging; gain wave critical chance from defense.
-		Hardmode: Charge faster and increase wave knockback.
-		Plantera: Keep firing without a buff; gain immunity during X and C and regenerate life while the special shield remains.
+		Hardmode: Left-click charge takes 0.8 seconds and waves knock enemies back harder.
+		Plantera: Left-click charge takes 0.4 seconds and fires continuously while held. Gain immunity during X and C and regenerate life while the special shield remains.
 	}
 
 	HongSpear: {

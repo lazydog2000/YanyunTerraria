@@ -126,7 +126,7 @@ public sealed partial class SixSchoolsVerificationSystem
                     Require(arena.Combat.TryUseSpecial(new Vector2(100f, 0f)), "C begins its short charge");
                 else
                     arena.UseItem(releaseAfter: false);
-                arena.Tick((special ? 18 : 90) - 2);
+                arena.Tick((special ? 15 : 72) - 2);
                 arena.Player.position += new Vector2(25f, 0f);
                 arena.Aim(new Vector2(-160f, -93f));
                 Vector2 expected = new Vector2(-160f, -90f).SafeNormalize(Vector2.UnitX);
@@ -148,8 +148,32 @@ public sealed partial class SixSchoolsVerificationSystem
                 MartialTrail wave = arena.Attacks<MartialTrail>().Single(trail => trail.Kind == MartialTrailKind.HongSwordWave);
                 Require(Vector2.Dot(wave.Projectile.velocity.SafeNormalize(Vector2.UnitX), expected) > .999f,
                     "a sword wave follows the final world cursor after movement and a change of side");
+
+                if (special)
+                {
+                    Vector2 releasePosition = arena.Player.Center;
+                    arena.Tick(3, simulatePlayerMovement: true);
+                    Require(arena.Player.Center == releasePosition, "C releases the wave before retreating");
+                    arena.Tick(6, simulatePlayerMovement: true);
+                    Require(Vector2.Distance(arena.Player.Center, releasePosition - expected * 63f) < 1f,
+                        "C retreats 63 pixels opposite the final aim over its six movement ticks");
+                    arena.Tick(7);
+                    Require(arena.Combat.HasNamelessFlow, "C grants Flowing Cloud after retreating");
+                }
             }
-            Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword native tap, interrupted charge, and final cursor for left-click and C");
+
+            arena.Reset();
+            CombatArena.Equip<HongSword>(arena.Player);
+            int wallColumn = (int)(CombatArena.Origin.X / 16f) - 3;
+            CombatArena.Wall(wallColumn, active: true);
+            float wallRight = (wallColumn + 1) * 16f;
+            float startX = arena.Player.position.X;
+            Require(arena.Combat.TryUseSpecial(CombatArena.Right), "C starts facing away from a wall");
+            arena.Tick(24, simulatePlayerMovement: true);
+            Require(arena.Player.position.X >= wallRight && arena.Player.position.X < startX,
+                "the longer C retreat stops at a solid wall");
+            CombatArena.Wall(wallColumn, active: false);
+            Mod.Logger.Info("SIX_SCHOOLS_CHECK Nameless Sword native tap, interrupted charge, final aim, and terrain-safe C retreat");
         }
         finally
         {
