@@ -35,6 +35,7 @@ public sealed class MartialSupportEffect : ModProjectile
     private readonly HashSet<int> affected = new();
     private MartialAttack attack;
     private int age;
+    private bool playedCannonBloom;
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
     public int OwnerId => (int)Projectile.ai[0];
@@ -215,7 +216,14 @@ public sealed class MartialSupportEffect : ModProjectile
     private void Animate()
     {
         if (Kind == MartialSupportEffectKind.YuCannonBloom)
+        {
+            if (!playedCannonBloom)
+            {
+                playedCannonBloom = true;
+                SoundEngine.PlaySound(SoundID.Item14 with { Volume = .54f, Pitch = .27f, MaxInstances = 2 }, Projectile.Center);
+            }
             return;
+        }
 
         if (age == 1 && Kind != MartialSupportEffectKind.LinHealRing)
         {

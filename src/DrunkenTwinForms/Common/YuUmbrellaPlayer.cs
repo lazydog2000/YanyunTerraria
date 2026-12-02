@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -15,6 +16,7 @@ public sealed class YuUmbrellaPlayer : ModPlayer
 
     private const byte BlossomState = 0;
     private const byte WeaponSelection = 1;
+    private const byte PrimaryAim = 2;
 
     private int blossom;
     private int blossomSyncTicks;
@@ -29,6 +31,11 @@ public sealed class YuUmbrellaPlayer : ModPlayer
     private bool clientHasUmbrella;
     private bool clientBorrowedShortsword;
     private bool clientFreeWeaponSwitching;
+    private YuUmbrellaAttack primary;
+    private ulong lastAimTick;
+    private Vector2 lastAim;
+
+    internal YuUmbrellaAttack ActivePrimary => primary?.Projectile.active == true ? primary : null;
 
     public int Blossom => Main.netMode == NetmodeID.MultiplayerClient ? clientBlossom : blossom;
     public bool HasDeployedUmbrella => Main.netMode == NetmodeID.MultiplayerClient
@@ -72,7 +79,54 @@ public sealed class YuUmbrellaPlayer : ModPlayer
         ResetState();
     }
 
-    public override bool CanUseItem(Item item) => item.damage <= 0 || AllowsCombatWithHeldItem(item);
+    public override bool CanUseItem(Item item) =>
+        !(ActivePrimary != null && item.ModItem is YuUmbrella)
+        && (item.damage <= 0 || AllowsCombatWithHeldItem(item));
+
+    internal void ObservePrimary(YuUmbrellaAttack cast)
+    {
+        if (ReferenceEquals(primary, cast))
+            return;
+        primary = cast;
+        lastAimTick = 0;
+        lastAim = Vector2.Zero;
+    }
+
+    internal void EndPrimary(YuUmbrellaAttack cast)
+    {
+        if (!ReferenceEquals(primary, cast))
+            return;
+        primary = null;
+        Player.GetModPlayer<MartialCombatPlayer>().EndHeldPrimaryAction();
+    }
+
+    public override bool PreItemCheck()
+    {
+        if (Player.whoAmI != Main.myPlayer || ActivePrimary is not { Channeling: true } cast
+            || !Player.controlUseItem || Player.mouseInterface || Main.mapFullscreen)
+            return true;
+
+        Vector2 aim = Main.MouseWorld;
+        if (!MartialCombatMath.Finite(aim))
+            return true;
+
+        if (MartialCombatMath.Authority)
+        {
+            cast.UpdatePrimaryAim(aim);
+        }
+        else if (Main.GameUpdateCount - lastAimTick >= 4 && Vector2.DistanceSquared(lastAim, aim) >= 4f)
+        {
+            lastAimTick = Main.GameUpdateCount;
+            lastAim = aim;
+            ModPacket packet = Mod.GetPacket();
+            packet.Write((byte)98);
+            packet.Write(PrimaryAim);
+            packet.Write(cast.Projectile.identity);
+            packet.WriteVector2(aim);
+            packet.Send();
+        }
+        return true;
+    }
 
     internal bool AllowsCombatWithHeldItem(Item item)
     {
@@ -265,6 +319,25 @@ public sealed class YuUmbrellaPlayer : ModPlayer
 
     public static void Receive(BinaryReader reader, int whoAmI)
     {
+        if (Main.netMode == NetmodeID.Server)
+        {
+            if ((uint)whoAmI >= Main.maxPlayers || !SharedEntryProtocol.ExactLength(reader, 13)
+                || reader.ReadByte() != PrimaryAim)
+                return;
+            int identity = reader.ReadInt32();
+            Vector2 aim = reader.ReadVector2();
+            Player sender = Main.player[whoAmI];
+            YuUmbrellaPlayer state = sender.GetModPlayer<YuUmbrellaPlayer>();
+            if (MartialCombatMath.Available(sender) && sender.controlUseItem && sender.HeldItem.ModItem is YuUmbrella
+                && MartialCombatMath.Finite(aim) && Main.GameUpdateCount - state.lastAimTick >= 4
+                && state.ActivePrimary is { Channeling: true } cast && cast.Projectile.identity == identity)
+            {
+                state.lastAimTick = Main.GameUpdateCount;
+                cast.UpdatePrimaryAim(aim);
+            }
+            return;
+        }
+
         if (Main.netMode != NetmodeID.MultiplayerClient)
             return;
 
@@ -305,6 +378,7 @@ public sealed class YuUmbrellaPlayer : ModPlayer
 
     private void ResetState()
     {
+        primary = null;
         blossom = 0;
         blossomSyncTicks = 0;
         hoverDrainTicks = 0;

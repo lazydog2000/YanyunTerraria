@@ -3,6 +3,7 @@ using System.IO;
 using DrunkenTwinForms.Common;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -146,6 +147,8 @@ public sealed class YuFanWindBlade : ModProjectile
 
     private void Animate(Vector2 direction)
     {
+        if (age == 1)
+            SoundEngine.PlaySound(SoundID.Item1 with { Volume = .43f, Pitch = .53f, MaxInstances = 2 }, Projectile.Center);
         Color color = YuFanVisuals.Glow;
         Lighting.AddLight(Projectile.Center, color.ToVector3() * .3f);
         if (age % 3 != 0)

@@ -316,6 +316,10 @@ public sealed class MartialUmbrella : ModProjectile
 
     public override void OnKill(int timeLeft)
     {
+        if (!Main.dedServ && observed && Kind == MartialUmbrellaKind.Yu
+            && (uint)OwnerId < Main.maxPlayers && MartialCombatMath.Available(Main.player[OwnerId]))
+            SoundEngine.PlaySound(SoundID.Item1 with { Volume = .36f, Pitch = -.36f }, Projectile.Center);
+
         if (observed && (uint)OwnerId < Main.maxPlayers)
         {
             Main.player[OwnerId].GetModPlayer<MartialCombatPlayer>().ClearUmbrella(this);

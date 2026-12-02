@@ -2,6 +2,7 @@ using System.IO;
 using DrunkenTwinForms.Common;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -13,6 +14,7 @@ public sealed class YuFanPellet : ModProjectile
 
     private MartialAttack attack;
     private int age;
+    private bool playedLaunch;
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
     private int OwnerId => (int)Projectile.ai[0];
@@ -67,6 +69,11 @@ public sealed class YuFanPellet : ModProjectile
             return;
         }
 
+        if (!Main.dedServ && !playedLaunch)
+        {
+            playedLaunch = true;
+            SoundEngine.PlaySound(SoundID.Item12 with { Volume = .29f, Pitch = -.14f, MaxInstances = 2 }, Projectile.Center);
+        }
         NPC target = (uint)TargetId < Main.maxNPCs ? Main.npc[TargetId] : null;
         if (target == null || !MartialCombatMath.CanAutoTarget(target)
             || !MartialCombatMath.Visible(Projectile.Center, target))
