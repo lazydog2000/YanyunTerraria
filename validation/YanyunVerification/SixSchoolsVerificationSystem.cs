@@ -438,11 +438,27 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         NPC target = arena.Enemy(0, new Vector2(155, 0));
         YuUmbrellaPlayer state = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
 
+        Require(!arena.Combat.TryUsePrimary(CombatArena.Right) && arena.Player.statMana == 20
+            && !YuUmbrellaAttacks(arena, 0).Any(),
+            "an unheld Yu umbrella primary is rejected without spending mana");
+        arena.Player.controlUseItem = true;
         Require(arena.Player.statManaMax2 == 20 && arena.Combat.TryUsePrimary(CombatArena.Right)
             && arena.Player.statMana == 16 && YuUmbrellaAttacks(arena, 0).Any(),
             "a fresh 20-mana character starts the Yu umbrella's 4-mana primary");
-        Require(arena.WaitFor(() => target.life < CombatArena.EnemyLife && state.Blossom > 0, 48) >= 0,
-            "the starter primary hits a real target and earns blossom");
+        arena.Tick(YuUmbrellaAttack.PrimaryFirstVolleyEnd);
+        Require(target.life < CombatArena.EnemyLife && state.Blossom > 0 && arena.Player.statMana == 16,
+            "the held first volley earns blossom from a real hit without charging for another volley");
+        arena.ReleasePrimary();
+        arena.Tick();
+        Require(state.ActivePrimary is { Channeling: false } && !arena.Combat.CanUsePrimary
+            && arena.Player.statMana == 16,
+            "releasing the first volley begins its descent without a second mana charge");
+        arena.Tick(YuUmbrellaAttack.PrimaryDescentTicks - 1);
+        Require(state.ActivePrimary != null && !arena.Combat.CanUsePrimary,
+            "the Yu umbrella remains locked through the first 17 descent ticks");
+        arena.Tick();
+        Require(state.ActivePrimary == null && arena.Combat.CanUsePrimary && arena.Player.statMana == 16,
+            "the 18-tick descent ends the primary lock without an extra volley charge");
         Require(arena.WaitFor(() => arena.Combat.CanUsePrimary, 20) >= 0
             && arena.Combat.TryUseMartial(CombatArena.Right)
             && arena.Player.statMana == 6,
@@ -590,25 +606,51 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         CombatArena.Equip<YuUmbrella>(arena.Player);
         NPC missed = arena.Enemy(0, new Vector2(130, -130));
         int mana = arena.Player.statMana;
+        arena.Player.controlUseItem = true;
         Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Yu umbrella's charged left click starts");
         Require(arena.Player.statMana == mana - 4 && YuUmbrellaAttacks(arena, 0).Any(),
             "left click consumes mana and begins its visible charge");
-        Require(arena.WaitFor(() => arena.Player.velocity.Y < 0f && YuUmbrellaAttacks(arena, 1).Any(), 16) >= 0,
-            "the full charge launches its fast volley as the player jumps");
+        int firstDartTick = arena.WaitFor(() => arena.Player.velocity.Y < 0f && YuUmbrellaAttacks(arena, 1).Any(),
+            YuUmbrellaAttack.PrimaryWindupTicks);
+        Require(firstDartTick == YuUmbrellaAttack.PrimaryWindupTicks,
+            "the first fast dart releases after the 18-tick ascent begins");
+        arena.Tick(YuUmbrellaAttack.PrimaryFirstVolleyEnd - firstDartTick);
+        Require(arena.Player.statMana == mana - 4,
+            "holding through all five darts does not charge for a second volley before tick 48");
+        YuUmbrellaPlayer missState = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
+        arena.ReleasePrimary();
+        arena.Tick();
+        Require(missState.ActivePrimary is { Channeling: false }, "releasing the left click starts the descent");
+        arena.Tick(YuUmbrellaAttack.PrimaryDescentTicks - 1);
+        Require(missState.ActivePrimary != null, "the primary stays active for the first 17 descent ticks");
+        arena.Tick();
+        Require(missState.ActivePrimary == null, "the primary ends after 18 descent ticks");
         arena.Tick(48);
-        Require(missed.life == CombatArena.EnemyLife && arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom == 0,
-            "left click grants no blossom when its darts miss");
+        Require(missed.life == CombatArena.EnemyLife && missState.Blossom == 0
+            && arena.Player.statMana == mana - 4,
+            "missed darts grant no blossom and never charge for an unfired second volley");
 
         arena.Reset();
         ClearInventory();
         arena.Player.statMana = 200;
         CombatArena.Equip<YuUmbrella>(arena.Player);
-        NPC primaryTarget = arena.Enemy(0, new Vector2(155, 0));
+        NPC primaryTarget = arena.Enemy(0, new Vector2(550, 0));
+        arena.Player.controlUseItem = true;
+        mana = arena.Player.statMana;
         Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Yu umbrella launches its aimed short volley");
-        Require(arena.WaitFor(() => primaryTarget.life < CombatArena.EnemyLife, 42) >= 0
-            && arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom > 0
-            && arena.Player.GetModPlayer<YuUmbrellaPlayer>().Blossom <= 15,
-            "only hits from the five fast darts add small amounts of blossom");
+        YuUmbrellaPlayer primaryState = arena.Player.GetModPlayer<YuUmbrellaPlayer>();
+        arena.Tick(YuUmbrellaAttack.PrimaryFirstVolleyEnd);
+        Require(primaryTarget.life == CombatArena.EnemyLife && primaryState.Blossom == 0
+            && arena.Player.statMana == mana - 4,
+            "the launched darts grant no blossom before they reach a real enemy");
+        arena.ReleasePrimary();
+        arena.Tick();
+        arena.Tick(YuUmbrellaAttack.PrimaryDescentTicks);
+        arena.Tick(16);
+        Require(primaryTarget.life < CombatArena.EnemyLife && primaryState.Blossom > 0
+            && primaryState.Blossom <= YuUmbrellaAttack.PrimaryShots * 3
+            && arena.Player.statMana == mana - 4,
+            "only real hits from the five-dart volley add up to 15 blossom without repeat charging");
 
         void GrantCannonBlossom(int tier, int count)
         {

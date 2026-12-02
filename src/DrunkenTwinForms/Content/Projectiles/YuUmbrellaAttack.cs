@@ -25,10 +25,11 @@ internal enum YuUmbrellaAttackKind : byte
 
 public sealed class YuUmbrellaAttack : ModProjectile
 {
-    private const int PrimaryWindupTicks = 18;
-    private const int PrimaryShots = 5;
-    private const int PrimaryShotInterval = 6;
-    private const int PrimaryDescentTicks = 18;
+    internal const int PrimaryWindupTicks = 18;
+    internal const int PrimaryShots = 5;
+    internal const int PrimaryShotInterval = 6;
+    internal const int PrimaryFirstVolleyEnd = PrimaryWindupTicks + (PrimaryShots - 1) * PrimaryShotInterval;
+    internal const int PrimaryDescentTicks = 18;
     internal const int ProxyStabTicks = 12;
 
     private const int BlossomPerPrimaryHit = 3;
