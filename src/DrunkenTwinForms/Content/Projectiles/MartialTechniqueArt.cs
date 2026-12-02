@@ -337,7 +337,7 @@ public sealed partial class MartialTechnique
                 Player.CompositeArmStretchAmount.ThreeQuarters, owner.gravDir * offHandAngle - MathHelper.PiOver2));
             Vector2 drinkingHand = owner.RotatedRelativePoint(owner.GetFrontHandPosition(
                 FrontArmStretch, owner.gravDir * angle - MathHelper.PiOver2));
-            DrawFist(offHand, offHandAngle, light, fade);
+            DrawFist(owner, offHand, offHandAngle, light, fade);
             ZunCombatArt.DrawDrinkingGourd(drinkingHand, Facing, owner.gravDir, DrinkLift, light, fade);
             return;
         }
@@ -348,9 +348,9 @@ public sealed partial class MartialTechnique
             {
                 float progress = Unit((Age - 4f) / 12f);
                 MartialTechniqueSprites.Draw(TechniqueSprite.ZunImpact, Pivot + Forward * (22f + progress * 16f),
-                    progress, new Vector2(116f, 92f), Forward.ToRotation(),
-                    Color.White * (fade * MathF.Sin(progress * MathF.PI)));
-                DrawFist(Pivot + Forward * 12f, angle, light, fade);
+                    progress, new Vector2(84f, 66f), Forward.ToRotation(),
+                    Color.White * (.78f * fade * MathF.Sin(progress * MathF.PI)));
+                DrawFist(owner, Pivot + Forward * 12f, angle, light, fade);
                 return;
             }
 
@@ -359,10 +359,7 @@ public sealed partial class MartialTechnique
             Vector2 origin = PunchHand(owner, angle);
             var move = Kind == ZunKnucklesBasic ? ZunMove.FistLight
                 : launchesTiger ? ZunMove.Dragon : ZunMove.DrunkLight;
-            DrawFist(origin, angle, light, fade);
-            if (!launchesTiger && punchAge is >= 0 and < 7)
-                MartialTechniqueSprites.Draw(TechniqueSprite.ZunImpact, origin + angle.ToRotationVector2() * 19f,
-                    punchAge / 7f, new Vector2(68f), angle, Color.White * (fade * (1f - punchAge / 8f)));
+            DrawFist(owner, origin, angle, light, fade);
             ZunCombatArt.Draw(owner, move, Age, Duration, phase, angle, launchesTiger ? -1 : punchAge, origin,
                 blades: false, tigerScale: TigerHeadScale);
             if (launchesTiger)
@@ -400,10 +397,12 @@ public sealed partial class MartialTechnique
         _ => (-1, -1)
     };
 
-    private static void DrawFist(Vector2 center, float angle, Color light, float fade)
+    private void DrawFist(Player owner, Vector2 hand, float angle, Color light, float fade)
     {
-        Texture2D glove = ModContent.Request<Texture2D>("DrunkenTwinForms/Content/Projectiles/KnuckleJab").Value;
-        DustArt.Sprite(glove, center, angle, .76f, Color.Lerp(light, ZunGold, .27f) * fade);
+        Texture2D glove = ModContent.Request<Texture2D>("DrunkenTwinForms/Assets/KilnKnucklesHeld").Value;
+        bool mirror = Facing * owner.gravDir < 0f;
+        Main.EntitySpriteDraw(glove, hand - Main.screenPosition, null, Color.Lerp(light, ZunGold, .27f) * fade,
+            angle, glove.Size() * .5f, .76f, mirror ? SpriteEffects.FlipVertically : SpriteEffects.None);
     }
 
     private float DartAngle(Player owner, int age) => Kind switch
@@ -632,12 +631,18 @@ public sealed partial class MartialTechnique
             {
                 float progress = Unit((Age - 5f) / 8f);
                 Vector2 end = hit.Path.End;
-                MartialTechniqueSprites.Draw(TechniqueSprite.LinWind, end, progress, new Vector2(90f, 68f),
-                    (end - hit.Path.Origin).ToRotation(), Color.White * (fade * (1f - progress)),
+                MartialTechniqueSprites.Draw(TechniqueSprite.LinWind, end, progress, new Vector2(64f, 48f),
+                    (end - hit.Path.Origin).ToRotation(), Color.White * (.78f * fade * (1f - progress)),
                     new Vector2(46f / 64f, .5f), mirror);
             }
-            MartialTechniqueSprites.DrawHeldItem(sprite, hand, angle, mirror,
-                Color.Lerp(light, Color.White, .4f) * fade);
+            var held = MartialTechniqueSprites.HeldItem(sprite, hand, angle, mirror, Color.Lerp(light, Color.White, .4f) * fade);
+            if (Kind is LinFanBasic or LinFanMartial or LinFanSpecial)
+            {
+                // The upright fan has its wooden grip on the centerline, 37 pixels down the 50-pixel sprite.
+                held.origin = new Vector2(sprite.Width * .5f, sprite.Height * (mirror ? .26f : .74f));
+                held.rotation = angle + (mirror ? -MathHelper.PiOver2 : MathHelper.PiOver2);
+            }
+            Main.EntitySpriteDraw(held);
             return;
         }
         Vector2 center = Pivot + direction * reach;

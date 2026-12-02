@@ -412,13 +412,11 @@ public sealed class MartialUmbrella : ModProjectile
         Color color = Kind == MartialUmbrellaKind.Lin ? MartialSupportEffect.LinColor : MartialSupportEffect.YuColor;
         float tilt = MathF.Sin(age * .1f) * .14f;
         Rectangle frame = SpinFrame(0);
-        DustArt.Sprite(texture, Projectile.Center + new Vector2(0, 3f), tilt, 1.11f, color * .44f, frame);
-        DustArt.Sprite(texture, Projectile.Center, tilt, 1.01f, Color.Lerp(lightColor, Color.White, .55f), frame);
-        DustArt.Ring(Projectile.Center, 28f, 12, color * .62f, 1.5f, age * .06f);
+        DustArt.Sprite(texture, Projectile.Center, tilt, 1f, Color.Lerp(lightColor, Color.White, .46f), frame);
         if (Kind == MartialUmbrellaKind.Lin)
         {
             float pulse = age % LinPulseInterval / (float)LinPulseInterval;
-            DustArt.Ring(Projectile.Center, 30f + (HealRadius - 30f) * pulse, 22, color * (.25f - pulse * .14f), 1.7f, age * .012f);
+            DustArt.Ring(Projectile.Center, 30f + (HealRadius - 30f) * pulse, 16, color * (.22f - pulse * .12f), 1.4f, age * .012f);
             if (age >= LinPulseInterval && pulse < .4f)
                 MartialTechniqueSprites.Pulse(TechniqueSprite.LinPetals, Projectile.Center,
                     MathHelper.Lerp(26f, HealRadius, MathF.Sqrt(pulse / .4f)), pulse / .4f, (.4f - pulse) * 1.8f);

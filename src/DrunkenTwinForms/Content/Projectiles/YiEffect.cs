@@ -72,12 +72,12 @@ public sealed class YiEffect : ModProjectile
                 break;
             case YiEffectKind.FanThrow:
                 MartialTechniqueSprites.Draw(TechniqueSprite.YiFanSpin, center + Projectile.velocity * (Radius * time),
-                    time, new Vector2(95f), Projectile.velocity.ToRotation(), Color.White * (.52f + .48f * opacity));
+                    time, new Vector2(54f), Projectile.velocity.ToRotation(), Color.White * (.56f + .30f * opacity));
                 break;
             case YiEffectKind.FanDash:
                 MartialTechniqueSprites.Draw(TechniqueSprite.YiWind, center + Projectile.velocity * Radius,
-                    time, new Vector2(Radius * (64f / 44f), 42f), Projectile.velocity.ToRotation(),
-                    Color.White * (opacity * .8f), new Vector2(46f / 64f, .5f));
+                    time, new Vector2(Radius * (64f / 54f), 30f), Projectile.velocity.ToRotation(),
+                    Color.White * (opacity * .66f), new Vector2(46f / 64f, .5f));
                 break;
             case YiEffectKind.Ribbon:
                 MartialTechniqueSprites.Whip(center, center + Projectile.velocity * (Radius * Math.Min(1f, time * 3.8f)),

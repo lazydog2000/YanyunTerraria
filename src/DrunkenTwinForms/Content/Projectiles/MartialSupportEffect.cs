@@ -248,8 +248,8 @@ public sealed class MartialSupportEffect : ModProjectile
         {
             case MartialSupportEffectKind.LinGust:
                 MartialTechniqueSprites.Draw(TechniqueSprite.LinWind, center,
-                    MartialTechniqueSprites.Loop(age, 3), new Vector2(105f, 99f), direction.ToRotation(),
-                    Color.White * fade, new Vector2(46f / 64f, .5f));
+                    MartialTechniqueSprites.Loop(age, 3), new Vector2(76f, 64f), direction.ToRotation(),
+                    Color.White * (.80f * fade), new Vector2(46f / 64f, .5f));
                 break;
             case MartialSupportEffectKind.LinMend:
                 Vector2 target = center + Projectile.velocity;
@@ -317,14 +317,14 @@ public sealed class MartialSupportEffect : ModProjectile
         DustArt.Line(center + up * LaneHalfWidth, center + path + up * LaneHalfWidth, color * (.27f * fade), 2f);
 
         float drift = (age % 16) / 16f;
-        for (int i = 0; i < 12; i++)
+        for (int i = 0; i < 7; i++)
         {
-            float along = (i + drift) / 12f;
-            Vector2 tip = center + path * along + up * MathF.Sin(along * 21f + age * .1f) * 13f;
+            float along = (i + drift) / 7f;
+            Vector2 tip = center + path * along + up * MathF.Sin(along * 14f + age * .1f) * 11f;
             if (along > .05f)
             {
-                DustArt.Line(tip - direction * 13f + up * 5f, tip, color * (.66f * fade), 2f);
-                DustArt.Line(tip - direction * 13f - up * 5f, tip, color * (.66f * fade), 2f);
+                DustArt.Line(tip - direction * 9f + up * 4f, tip, color * (.52f * fade), 1.7f);
+                DustArt.Line(tip - direction * 9f - up * 4f, tip, color * (.52f * fade), 1.7f);
             }
         }
 

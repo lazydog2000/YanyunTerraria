@@ -107,13 +107,13 @@ public sealed class YiGust : ModProjectile
     public override bool PreDraw(ref Color lightColor)
     {
         float travel = Math.Max(6f, Progress * Reach);
-        float halfWidth = Width(travel);
+        float halfWidth = Math.Min(Width(travel), 44f);
         Vector2 front = Projectile.Center + Heading * travel;
         // Keep the leading edge on the original traveling front and scale the arc with its width.
-        float depth = Math.Max(46f, halfWidth * .66f);
+        float depth = Math.Max(42f, halfWidth * 1.15f);
         MartialTechniqueSprites.Draw(TechniqueSprite.YiWind, front, Progress,
             new Vector2(depth, halfWidth * (64f / 24f)), Heading.ToRotation(),
-            Color.White * (1f - Progress * .70f), new Vector2(46f / 64f, .5f));
+            Color.White * (.76f * (1f - Progress * .70f)), new Vector2(46f / 64f, .5f));
         return false;
     }
 }

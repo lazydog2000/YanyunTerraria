@@ -57,7 +57,7 @@ public sealed class ZunCombatArt : ModSystem
             Player.CompositeArmStretchAmount.ThreeQuarters, gravity * smallAngle - MathHelper.PiOver2));
 
         bool mirror = (player.direction < 0) != (gravity < 0f);
-        DrawHeldScimitar(smallHand, smallAngle, .69f, Color.Lerp(light, Jade, .48f), fade,
+        DrawHeldScimitar(smallHand, smallAngle, .65f, Color.Lerp(light, Jade, .42f), fade,
             smallSparkleAge, !mirror);
         DrawHeldScimitar(largeHand, largeAngle, .94f, Color.Lerp(light, Color.White, .42f), fade,
             largeSparkleAge, mirror);
@@ -79,9 +79,11 @@ public sealed class ZunCombatArt : ModSystem
         {
             float progress = sweepAge / 7f;
             Vector2 tip = position + (new Vector2(60f, mirror ? 14f : -14f) * scale).RotatedBy(angle);
-            MartialTechniqueSprites.Draw(TechniqueSprite.ZunSweep, tip, progress, new Vector2(94f, 76f) * scale,
-                angle, Color.White * (fade * (.92f - progress * .48f)), new Vector2(49f / 64f, .5f), mirror);
-            PixelFxArt.Draw(PixelFxCue.HitSpark, tip, progress, .64f * scale, angle,
+            float trailOpacity = scale > .8f ? .72f : .52f;
+            MartialTechniqueSprites.Draw(TechniqueSprite.ZunSweep, tip, progress, new Vector2(68f, 52f) * scale,
+                angle, Color.White * (fade * trailOpacity * (.88f - progress * .40f)),
+                new Vector2(49f / 64f, .5f), mirror);
+            PixelFxArt.Draw(PixelFxCue.HitSpark, tip, progress, (scale > .8f ? .48f : .30f) * scale, angle,
                 Color.Lerp(Gold, Color.White, .4f) * fade);
         }
         var origin = new Vector2(10f, mirror ? texture.Height - 16f : 16f);
@@ -178,18 +180,14 @@ public sealed class ZunCombatArt : ModSystem
         int tigerDuration = Math.Min(move == ZunMove.Dragon ? 13 : 10, remainingActionTicks);
         bool empoweredTigerPunch = move == ZunMove.DrunkLight && tigerScale > 0f;
         int punchStep = Math.Clamp(variant, 0, 2);
-        if (particles != null && punchAge >= 0 && punchAge <= (empoweredTigerPunch ? 6 : 5)
+        if (particles != null && !empoweredTigerPunch && punchAge >= 0 && punchAge <= 5
             && move is ZunMove.FistLight or ZunMove.DrunkLight)
         {
-            float sparkProgress = empoweredTigerPunch ? punchAge / 7f : punchAge / 5f;
-            float sparkScale = empoweredTigerPunch
-                ? .72f + punchStep * .24f
-                : .29f + punchStep * .045f;
-            Vector2 sparkPosition = punchOrigin + forward * (empoweredTigerPunch ? 19f : 17f)
+            float sparkProgress = punchAge / 5f;
+            float sparkScale = .27f + punchStep * .035f;
+            Vector2 sparkPosition = punchOrigin + forward * 17f
                 - Vector2.UnitY * (2f * gravity);
-            Color sparkColor = empoweredTigerPunch
-                ? Color.Lerp(Gold, Color.White, .68f) * .98f
-                : Color.Lerp(light, Color.White, .55f) * .76f;
+            Color sparkColor = Color.Lerp(light, Color.White, .48f) * .68f;
             PixelFxArt.Draw(PixelFxCue.HitSpark, sparkPosition, sparkProgress, sparkScale,
                 angle, sparkColor);
         }
@@ -214,15 +212,6 @@ public sealed class ZunCombatArt : ModSystem
                 ? Color.Lerp(Color.White, Gold, .24f)
                 : Color.Lerp(tigerLight, Gold, 0.86f);
 
-            if (particles != null)
-            {
-                DrawTigerParticle(2, tigerPosition - forward * (22f + 5f * progress), tigerAngle,
-                    particleColor * (opacity * (empoweredTigerPunch ? .84f : .52f)),
-                    empoweredTigerPunch ? 1.00f + punchStep * .10f : .64f, tigerEffects);
-            }
-
-            if (empoweredTigerPunch)
-                DrawTigerHead(tigerPosition, tigerAngle, Gold * (opacity * .36f), tigerSize * 1.08f, tigerEffects);
             Color headColor = empoweredTigerPunch
                 ? Color.Lerp(Gold, Color.White, .28f)
                 : Color.Lerp(tigerLight, Gold, .82f);
@@ -230,34 +219,20 @@ public sealed class ZunCombatArt : ModSystem
 
             if (particles != null)
             {
-                float flashOpacity = empoweredTigerPunch
-                    ? .96f * Math.Clamp(1f - progress / .78f, 0f, 1f)
-                    : .72f * Math.Clamp(1f - progress / 0.34f, 0f, 1f);
-                if (flashOpacity > 0f)
+                if (empoweredTigerPunch)
                 {
-                    Color flashColor = (empoweredTigerPunch
-                        ? Color.Lerp(Color.White, Gold, .16f)
-                        : Color.Lerp(tigerLight, Color.White, 0.72f)) * flashOpacity;
-                    Vector2 mainFlash = punchOrigin + up * 3f;
-                    Vector2 offsetFlash = punchOrigin + forward * 9f - up * 7f;
-                    DrawTigerParticle(0, mainFlash, tigerAngle, flashColor,
-                        empoweredTigerPunch ? .62f + punchStep * .08f : .32f, tigerEffects);
-                    DrawTigerParticle(0, offsetFlash, tigerAngle, flashColor * 0.68f,
-                        empoweredTigerPunch ? .46f + punchStep * .06f : .23f, tigerEffects);
+                    float flashOpacity = .62f * Math.Clamp(1f - progress / .78f, 0f, 1f);
+                    if (flashOpacity > 0f)
+                        DrawTigerParticle(0, punchOrigin + up * 3f, tigerAngle,
+                            Color.Lerp(Color.White, Gold, .16f) * flashOpacity,
+                            .42f + punchStep * .05f, tigerEffects);
                 }
 
-                float sparkOpacity = opacity * (empoweredTigerPunch ? .94f : .68f);
-                Vector2 upperSpark = tigerPosition + forward * (20f + 11f * progress) + up * (13f + 7f * progress);
-                Vector2 lowerSpark = tigerPosition + forward * (18f + 14f * progress) - up * (12f + 8f * progress);
                 Vector2 leadingEmber = tigerPosition + forward * (29f + 13f * progress);
-                float sparkSize = empoweredTigerPunch ? .58f + punchStep * .11f : .33f;
-                DrawTigerParticle(1, upperSpark, tigerAngle, particleColor * sparkOpacity,
-                    sparkSize, tigerEffects);
-                DrawTigerParticle(1, lowerSpark, tigerAngle, particleColor * sparkOpacity,
-                    empoweredTigerPunch ? sparkSize * .91f : .30f, tigerEffects);
+                float sparkOpacity = opacity * (empoweredTigerPunch ? .64f : .44f);
                 DrawTigerParticle(3, leadingEmber, tigerAngle,
-                    particleColor * (sparkOpacity * (empoweredTigerPunch ? .92f : .86f)),
-                    empoweredTigerPunch ? .78f + punchStep * .10f : .42f, tigerEffects);
+                    particleColor * sparkOpacity,
+                    empoweredTigerPunch ? .58f + punchStep * .07f : .34f, tigerEffects);
             }
         }
     }
@@ -283,11 +258,7 @@ public sealed class ZunCombatArt : ModSystem
         float fade = .98f * (1f - age / 7f);
         float angle = direction.ToRotation();
         PixelFxArt.Draw(PixelFxCue.HitSpark, fistPosition + direction * 14f,
-            age / 6f, 1.08f, angle, Color.Lerp(Color.White, Gold, .24f) * fade);
-        DrawTigerParticle(0, fistPosition + direction * 4f, angle, Color.White * fade,
-            1.02f + age * .035f, SpriteEffects.None);
-        DrawTigerParticle(2, fistPosition - direction * 9f, angle, Gold * (.96f * fade),
-            1.02f + age * .035f, SpriteEffects.None);
+            age / 6f, .68f, angle, Color.Lerp(Color.White, Gold, .24f) * fade);
     }
 
     internal static void DrawFlyingTiger(Vector2 position, Vector2 direction, float scale, float distance,

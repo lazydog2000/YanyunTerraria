@@ -80,7 +80,7 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
                 float progress = MartialTechniqueSprites.Loop(yi.ActionAge, 4);
                 float strength = MathHelper.Clamp(yi.ActionAge / 18f, .2f, .85f);
                 drawInfo.DrawDataCache.Add(MartialTechniqueSprites.SpriteData(TechniqueSprite.YiCharge, rim,
-                    progress, new Vector2(45f + strength * 27f), aim, Color.White * strength));
+                    progress, new Vector2(32f + strength * 17f), aim, Color.White * (.72f * strength)));
             }
             drawInfo.DrawDataCache.Add(MartialTechniqueSprites.HeldItem(fan, hand, aim, mirror, drawInfo.colorArmorBody));
             return;
@@ -125,16 +125,16 @@ public sealed class YiWeaponDrawLayer : PlayerDrawLayer
         float wave = time * 12f + strand * 1.8f;
         Vector2 spread = new(-facing * (68f + strand * 10f) + drift,
             gravity * (-13f - strand * 18f) - Math.Clamp(velocity.Y * 3.5f, -26f, 26f));
-        for (int part = 1; part <= 14; part++)
+        for (int part = 1; part <= 8; part++)
         {
-            float fraction = part / 14f;
+            float fraction = part / 8f;
             float flutter = MathF.Sin(wave - fraction * 7f) * fraction;
             Vector2 next = start + spread * fraction
                 + new Vector2(flutter * 11f, flutter * 19f * gravity);
 
             float width = MathHelper.Lerp(7f, 2f, fraction);
             drawInfo.DrawDataCache.Add(MartialTechniqueSprites.TextileData(TechniqueSprite.YiSilk, previous, next,
-                width + 2f, MartialTechniqueSprites.Loop(age + part + strand, 2), tint, flip));
+                width + 2f, MartialTechniqueSprites.Loop(age + part * 2 + strand, 2), tint, flip));
             previous = next;
         }
     }

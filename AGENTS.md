@@ -5,13 +5,18 @@
 - 游戏模组在 `src/DrunkenTwinForms`，保留内部名称以兼容旧存档。
 - 新增招式时同时更新简体中文和英文本地化。武学资料在 `docs/research`。
 - `art` 存放美术源图，`docs` 存放玩家指南和验证记录。
+- 设计、修改或评审武器像素图与招式特效时，可以使用本机的 `yanyun-pixel-art` 技能，入口为 `.agents/skills/yanyun-pixel-art/SKILL.md`。绘制武器时先打开《燕云十六声》可辨认的原作图标或整器图，把图片作为生成输入，注明同名武学标识、具体装备或通用器型；用《泰拉瑞亚》原版同类物品校准像素尺寸。动作和特效另找原作官方实机或用户指定的同招式片段，记录版本、作者与时间点，校对握点、方向和特效时序。可复用片段集中记录在本机的 `docs/research/gameplay-motion-references.md`。
 - `tools` 存放构建和验证脚本，`validation` 存放引擎回归测试与测试世界。临时构建、验证存档和本机运行时放在 `.local`。
 - `releases/DrunkenTwinForms.tmod` 是唯一的当前安装包，`archive` 保存历史版本。
+- `wiki` 是简体中文与英文 VitePress 玩家百科；物品数据以发行版为基线，调整条目时检查双语路由、分类分页与既有攻略的链接。
+- 新增或修改 Wiki 物品、获取方式、配方或图标时，先读 [Wiki 内容与配方规范](docs/wiki-format.md)。物品详情和专题使用同一套配方数据与组件。
+- 提交前用 `git status --short` 核对文件范围。Wiki 源码和 `.github/workflows` 部署配置按项目文件管理，本机技能、内部参考、日志、缓存和临时构建按 `.gitignore` 留在本地。
 
 ## 验证
 
 - 开发任务在 PowerShell 7 中执行 `./tools/Build-Mod.ps1 -Verify -SandboxDirectory .local/mod-verification`，用各任务自己的沙箱运行无界面专服，记录源码快照、专服日志与验证包的 SHA-256。
 - 验证界面或特效时用 `./tools/Start-ValidationClient.ps1 -SandboxDirectory .local/client-verification` 启动，将示例目录换成当前任务的验证目录。启动器会在游戏打开前将测试存档的音乐、音效和环境音设为零。
+- Wiki 从仓库根目录执行 `npm --prefix wiki run docs:build`；预览用 `npm --prefix wiki run docs:dev`，打开 `/YanyunTerraria/`。
 
 ## 打包与发布
 

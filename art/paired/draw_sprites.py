@@ -356,13 +356,24 @@ SHAPES = ("sweep", "thrust", "burst", "guard", "rope", "companion")
 
 def save(image, source, destination):
     source.parent.mkdir(parents=True, exist_ok=True)
-    destination.parent.mkdir(parents=True, exist_ok=True)
     image.save(source, optimize=True)
+    export_texture(image, destination)
+
+
+def export_texture(image, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
     image.resize((image.width * 2, image.height * 2), Image.Resampling.NEAREST).save(destination, optimize=True)
 
 
 def main():
     for name, (school, form) in WEAPONS.items():
+        if name in {"JunSabre", "WeiGreatblade", "JunGreatblade", "YuanGauntlets"}:
+            # Export the two reviewed masters on their original pixel grids.
+            for suffix, destination in [("", GAME / "Content" / "Items"), ("Held", ASSETS)]:
+                filename = name + suffix + ".png"
+                with Image.open(ART / school.lower() / filename) as source:
+                    export_texture(source, destination / filename)
+            continue
         held = weapon(school, form)
         save(held, ART / school.lower() / (name + "Held.png"), ASSETS / (name + "Held.png"))
         save(inventory(held, school, form), ART / school.lower() / (name + ".png"),

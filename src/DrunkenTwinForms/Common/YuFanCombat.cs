@@ -629,11 +629,11 @@ internal static class YuFanVisuals
     {
         float rotation = facing.SafeNormalize(Vector2.UnitX).ToRotation();
         MartialTechniqueSprites.Draw(TechniqueSprite.YuVortex, center, progress,
-            Vector2.Lerp(new Vector2(64f, 49f), new Vector2(35f, 26f), progress), rotation,
-            Color.White * (opacity * (.55f + .45f * progress)));
+            Vector2.Lerp(new Vector2(54f, 42f), new Vector2(31f, 24f), progress), rotation,
+            Color.White * (opacity * (.50f + .42f * progress)));
     }
 
     internal static void DrawWhirl(Vector2 center, Vector2 direction, int age, float opacity) =>
         MartialTechniqueSprites.Draw(TechniqueSprite.YuVortex, center, MartialTechniqueSprites.Loop(age, 3),
-            new Vector2(72f, 64f), direction.ToRotation(), Color.White * opacity);
+            new Vector2(58f, 50f), direction.ToRotation(), Color.White * (opacity * .78f));
 }

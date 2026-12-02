@@ -137,26 +137,26 @@ public sealed class YuFanGust : ModProjectile
     private void Animate(Vector2 direction)
     {
         Color color = YuFanVisuals.Glow;
-        Lighting.AddLight(Projectile.Center, color.ToVector3() * .42f);
-        if (age % 3 != 0)
+        Lighting.AddLight(Projectile.Center, color.ToVector3() * .32f);
+        if (age % 4 != 0)
             return;
 
         Vector2 perpendicular = direction.RotatedBy(MathHelper.PiOver2);
         Vector2 offset = perpendicular * Main.rand.NextFloat(-HalfWidth, HalfWidth);
         Dust dust = Dust.NewDustPerfect(Projectile.Center + offset, DustID.Cloud,
-            -direction * Main.rand.NextFloat(.6f, 2f), 70, color, Main.rand.NextFloat(.72f, 1.08f));
+            -direction * Main.rand.NextFloat(.6f, 1.8f), 70, color, Main.rand.NextFloat(.62f, .88f));
         dust.noGravity = true;
     }
 
     private static void AddHitParticles(Vector2 center, Vector2 direction)
     {
         Vector2 perpendicular = direction.SafeNormalize(Vector2.UnitX).RotatedBy(MathHelper.PiOver2);
-        for (int i = -2; i <= 2; i++)
+        for (int i = -1; i <= 1; i++)
         {
             Dust dust = Dust.NewDustPerfect(center + perpendicular * (i * 3f), DustID.Cloud,
                 -direction.SafeNormalize(Vector2.UnitX) * 1.2f
-                    + perpendicular * Main.rand.NextFloat(-1.4f, 1.4f), 35,
-                YuFanVisuals.Glow, .84f);
+                    + perpendicular * Main.rand.NextFloat(-1.1f, 1.1f), 35,
+                YuFanVisuals.Glow, .70f);
             dust.noGravity = true;
         }
     }
@@ -166,7 +166,8 @@ public sealed class YuFanGust : ModProjectile
         Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
         float fade = MathHelper.Clamp(Projectile.timeLeft / 6f, 0f, 1f);
         MartialTechniqueSprites.Draw(TechniqueSprite.YuVortex, Projectile.Center,
-            MartialTechniqueSprites.Loop(age, 3), new Vector2(90f, 80f), direction.ToRotation(), Color.White * fade);
+            MartialTechniqueSprites.Loop(age, 3), new Vector2(68f, 58f), direction.ToRotation(),
+            Color.White * (fade * .82f));
         return false;
     }
 }

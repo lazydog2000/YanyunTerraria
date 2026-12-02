@@ -5,6 +5,9 @@
 /.codex/
 /.aws/
 
+# 本机像素草稿与对照图
+/art/reviews/
+
 # 构建产物、依赖和 IDE 缓存
 **/bin/
 **/obj/

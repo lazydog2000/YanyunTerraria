@@ -2,7 +2,7 @@
 
 《泰拉瑞亚》非官方 tModLoader 模组 **燕云江湖模组 / Yanyun Journal Mod**。本版包含十二个武学流派、二十三件武器、千斤坠挂坠、界碑镇守挑战和 PixelFX 招式特效。江湖手札可查看招式、配方并整备武学。支持简体中文和英文。
 
-玩家可从 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3847858159) 获取模组，作者为 **LazyDog**。
+玩家可从 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3847858159) 获取模组，作者为 **慵懒的狗子（LazyDog）**。
 
 ## 当前版本
 
@@ -10,6 +10,8 @@
 - v0.14.1 将模组更名为「燕云江湖模组 / Yanyun Journal Mod」，统一十二件旧武器的全称，并更换为书法像素字图标。
 - 当前源码版本为 **v0.14.2**，模组显示名为 **燕云江湖模组 / Yanyun Journal Mod**。内部名称为 `DrunkenTwinForms`，作者字段为 `LazyDog`，发行构建基线为 Terraria 1.4.4.9、tModLoader stable 2026.10.3.1。正式安装包见 [DrunkenTwinForms.tmod](releases/DrunkenTwinForms.tmod)。
 - 整版包含影、霆、威、钧、风、鸢六派及其十二门武学、十一件武器；合计十二个流派、二十三件武器。霆系长枪以右键切换轻重架。 [新增武学操作与配方](docs/weapon-player-guide.md#新增武学)
+- 开发版按《泰拉瑞亚》原版同类武器校准了持握大小。斩雪横刀采用《燕云十六声》唐横刀的金环首、窄直刃，嗟夫陌刀和十方陌刀采用长柄单刃。背包图与战斗持握图来自同一套已确认的像素稿。[三把刀的图源与编译记录](docs/verification.md#唐横刀与陌刀开发稿) · [其余武器的尺寸参照](docs/verification.md#开发版武器比例与像素特效)
+- 开发版的明川药典换为浅青折扇，扇骨和短柄沿中央轴钉对齐。天志手甲保留钢灰甲片和铜金腕箍，悬身拳法保留棕色皮甲和浅银腕箍。三件的背包和战斗持握都采用确认稿。[贴图与编译记录](docs/verification.md#明川药典与两件手甲开发稿)
 - v0.10.6 补齐 tModLoader 工坊发布需要的作者元数据，并按当时 Steam 稳定版 tModLoader 重新构建验证，玩法和像素内容沿用 v0.10.5。
 - 听风辨位共有四重。默认按 **G** 寻找未点亮的界碑。三重可局部寻珍和识破，四重可短暂获得原版洞穴探险视野并标记首领破绽。 [玩家指南](docs/weapon-player-guide.md#听风辨位)
 - 江湖药匣有五阶合成，包含丹霞驱散、碧落护体与服务端确认的乾坤金匣精元回复。 [玩家指南](docs/weapon-player-guide.md#江湖药匣)
@@ -41,7 +43,9 @@ v0.10.0 重做牵丝翊。翊扇以掷扇、扶风法阵和流风追击辅助队
 
 ## 游玩
 
-左键普攻，点按 X、C、V 分别使出武学技、特殊技和卸势。无名剑法、无名枪法按住左键蓄力。樽系饮酒在点按 C 后自动完成。青山执笔可右键追击浮空或滞骨敌人。整版候选的单人世界按 **F6**，会在脚边生成二十三件武器、一本江湖手札和千斤坠挂坠，共 25 件物品，每种各一件。武学、特殊技和卸势的键位可在「设置 → 控制 → 模组控制」修改。
+左键普攻，点按 X、C、V 分别使出武学技、特殊技和卸势。无名剑法、无名枪法按住左键蓄力。樽系饮酒在点按 C 后自动完成。青山执笔可右键追击浮空或滞骨敌人。武学、特殊技和卸势的键位可在「设置 → 控制 → 模组控制」修改。
+
+在单人世界按一次 **F6**，角色脚边会出现 23 件流派武器、江湖手札和千斤坠挂坠，共 25 件，每种一件。
 
 杏游草野和文动霓裳使用右键派生。文动霓裳飞行时用方向键移动，向上键或跳跃可升空，松开方向键即可悬停。左键敲鼓，右键提前结束飞行。
 
@@ -60,6 +64,21 @@ v0.10.0 重做牵丝翊。翊扇以掷扇、扶风法阵和流风追击辅助队
 
 [完整操作与锻造指南](docs/weapon-player-guide.md)
 
+## 玩家 Wiki
+
+[双语 Wiki 源码](wiki/)以 v0.14.2 发行版为基线，提供物品分类、可直接打开的分页和单件物品条目。武器按伤害类型与器型归类，条目可跳到相应的配方、流派或玩法攻略。
+
+在项目根目录启动本地预览，打开终端显示的 `/YanyunTerraria/` 地址。
+
+```powershell
+npm --prefix wiki ci
+npm --prefix wiki run docs:dev
+```
+
+执行 `npm --prefix wiki run docs:build` 可验证静态站点构建。
+
+物品与配方的维护方法见 [Wiki 内容与配方规范](docs/wiki-format.md)。
+
 ## 与朋友协作
 
 朋友要直接向仓库推送改动，请在仓库设置中邀请其加入并等对方接受。也可以由朋友 Fork 仓库、在自己的分支修改，再向这里提交 Pull Request。建议按功能新建分支，并在 Pull Request 中附上改动说明和验证结果。
@@ -74,6 +93,8 @@ v0.10.0 重做牵丝翊。翊扇以掷扇、扶风法阵和流风追击辅助队
 - [断垣守·砾钺开发验证](docs/rampart-warden-verification.md)
 
 ## 后续开发
+
+做武器贴图和招式特效时，可以使用本机的 `$yanyun-pixel-art` 技能。先查《燕云十六声》官方实机或用户指定的同招式参考，记录来源版本、作者和时间戳，再把关键姿势、握点、运动方向与特效时序整理成侧视像素帧，最后在本模组实机录制同招式作对照。本机动作参考索引记录可复用片段，技能附有尘伞伞形、无名剑弧光的改稿对照和逐帧图集脚本。
 
 | 目录 | 内容 |
 | --- | --- |
@@ -117,4 +138,4 @@ python -B tools/package_mod.py --sandbox-directory .local/release
 
 B 站和抖音的剪映草稿、实机素材和审片视频保存在 F 盘，媒体缓存和代理文件放在 D 盘。剪映界面操作与最终投稿由本机处理，按工单约定的审片或投稿范围执行。
 
-重新导入伞与绳镖美术时执行 `./tools/Import-DustSprites.ps1`。醉梦游春的物品、飞行与伞面源图分别是 `art/dust/umbrella.png`、`art/dust/umbrella-flight.png` 和 `art/dust/paper-canopy.png`。千香引魂蛊和九重春色的源图在 `art/lin` 和 `art/yu`。三套飞行或挂伞源图均从上到下排列八帧，每帧 28×24，导入时将每个像素放大为 2×2。 [tModLoader 官方 ExampleMod](https://github.com/tModLoader/tModLoader/tree/v2025.12.3.0/ExampleMod)
+重新导入明川药典、伞与绳镖美术时执行 `./tools/Import-DustSprites.ps1`。明川药典的折扇源图为 `art/lin/lin-fan.png`。醉梦游春的物品、飞行与伞面源图分别是 `art/dust/umbrella.png`、`art/dust/umbrella-flight.png` 和 `art/dust/paper-canopy.png`。千香引魂蛊和九重春色的源图在 `art/lin` 和 `art/yu`。三套飞行或挂伞源图均从上到下排列八帧，每帧 28×24，导入时将每个像素放大为 2×2。 [tModLoader 官方 ExampleMod](https://github.com/tModLoader/tModLoader/tree/v2025.12.3.0/ExampleMod)

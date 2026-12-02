@@ -64,6 +64,7 @@ function Import-PixelSprite($imagePath, $relative) {
 Import-PixelSprite (Join-Path $ArtSource 'umbrella.png') 'Content/Items/SpringUmbrella.png'
 Import-PixelSprite (Join-Path $ArtSource 'umbrella-flight.png') 'Assets/DustUmbrellaFlight.png'
 Import-PixelSprite (Join-Path $ArtSource 'paper-canopy.png') 'Assets/DustPaperCanopy.png'
+Import-PixelSprite (Join-Path $project 'art/lin/lin-fan.png') 'Content/Items/LinFan.png'
 Import-PixelSprite (Join-Path $project 'art/lin/lin-umbrella.png') 'Content/Items/LinUmbrella.png'
 Import-PixelSprite (Join-Path $project 'art/lin/lin-umbrella-hover.png') 'Assets/LinUmbrellaHover.png'
 Import-PixelSprite (Join-Path $project 'art/yu/yu-umbrella.png') 'Content/Items/YuUmbrella.png'
