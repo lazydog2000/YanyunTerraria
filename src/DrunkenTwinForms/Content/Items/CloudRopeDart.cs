@@ -9,6 +9,7 @@ public sealed class CloudRopeDart : MartialWeapon
     protected override void SetWeaponDefaults()
     {
         base.SetWeaponDefaults();
+        Item.useTime = Item.useAnimation = 1;
         Item.damage = 16;
         Item.knockBack = 2.7f;
     }

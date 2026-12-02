@@ -276,6 +276,11 @@ public sealed partial class SixSchoolsVerificationSystem
             TileAt(2, 0, TileID.Plants);
             TileAt(2, 1, TileID.Grass);
             Require(arena.Combat.TryUsePrimary(CombatArena.Right), $"{weapon.Name} starts a normal attack");
+            if (weapon == typeof(CloudRopeDart))
+            {
+                arena.Tick();
+                Require(arena.Combat.TryUsePrimary(CombatArena.Right), "a second dart press releases the tile-cutting throw");
+            }
             Require(arena.WaitFor(() => !HasTile(2, 0), 154) >= 0 && HasTile(2, 1),
                 $"{weapon.Name} cuts a vanilla plant while retaining its solid support");
         }
@@ -328,6 +333,11 @@ public sealed partial class SixSchoolsVerificationSystem
             NPC outside = Probe(1, reach + 26f);
             Require(martial ? arena.Combat.TryUseMartial(direction) : arena.Combat.TryUsePrimary(direction),
                 $"{typeof(T).Name} starts a range check toward side {side}");
+            if (typeof(T) == typeof(CloudRopeDart))
+            {
+                arena.Tick();
+                Require(arena.Combat.TryUsePrimary(direction), "a second dart press releases the range-check throw");
+            }
             arena.Tick(30);
             Require(inside.life < CombatArena.EnemyLife && outside.life == CombatArena.EnemyLife,
                 $"{typeof(T).Name} hits {reach - 4f}px but misses {reach + 26f}px on side {side}");

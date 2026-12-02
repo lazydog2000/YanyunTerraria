@@ -24,7 +24,6 @@ public sealed partial class MartialTechnique
 
     private bool Fist => Kind is ZunKnucklesBasic or ZunKnucklesMartial or ZunKnucklesSpecial or ZunKnucklesEmpowered;
     private bool Blades => Kind is ZunBladesBasic or ZunBladesMartial or ZunBladesSpecial or ZunBladesEmpowered;
-    private bool Dart => Kind is DustDartBasic or DustDartMartial or DustDartSpecial;
     private bool IsHongSword => Kind is HongSwordBasic or HongSwordMartial or HongSwordMartialFollowup or HongSwordSpecial;
     private bool IsHongSpear => Kind is HongSpearBasic or HongSpearMartial or HongSpearSpecial;
     internal bool ShowsHongSword => IsHongSword && Age > 0 && Age < Duration;
@@ -45,7 +44,6 @@ public sealed partial class MartialTechnique
         YiFanBasic or YiFanMartial or YiFanSpecial or YiDrumBasic or YiDrumMartial or YiDrumSpecial => YiAmber,
         HongSwordBasic or HongSwordMartial or HongSwordMartialFollowup or HongSwordSpecial => HongSwordArt.LightBlue,
         HongSpearBasic or HongSpearMartial or HongSpearSpecial => HongRed,
-        DustDartMartial or DustDartSpecial => DustArt.Violet,
         _ => Fist || Blades ? ZunGold : DustArt.Jade
     };
 
@@ -91,9 +89,9 @@ public sealed partial class MartialTechnique
         var sound = Fist || Kind == YiDrumBasic ? SoundID.Item7 : SoundID.Item1;
         bool tigerRelease = Kind == ZunKnucklesEmpowered && Age == LastPunch;
         float volume = tigerRelease ? .75f : .55f;
-        float pitch = tigerRelease ? -.33f : Fist || Dart ? -.16f : .2f;
+        float pitch = tigerRelease ? -.33f : Fist ? -.16f : .2f;
         SoundEngine.PlaySound(sound with { Volume = volume, Pitch = pitch }, Pivot);
-        if (Duration >= 22 && !IsHongSpear && !Dart
+        if (Duration >= 22 && !IsHongSpear
             && Kind is not (ZunBladesBasic or HongSwordMartialFollowup or DustUmbrellaMartial))
         {
             int dust = Fist || Blades ? DustID.GoldFlame : DustID.Cloud;
@@ -146,8 +144,6 @@ public sealed partial class MartialTechnique
         ZunBladesSpecial => Age is 19 or 28,
         ZunBladesEmpowered => Age is BladeDiveLaunchAge or BladeDiveDashAge,
         DustUmbrellaMartial or HongSpearSpecial => Age == 7,
-        DustDartSpecial => Age == DartPull || (Plantera && Age == 16),
-        DustDartBasic or DustDartMartial => Age == 6,
         HongSpearBasic => SpearSpinAge == 1 || (SpearSpinAge > 0 && SpearSpinAge % 20 == 0),
         HongSwordBasic => swordTapStart >= 0 ? Age == swordTapStart + SwordTapFirst : SwordWaveFlashAge == 0,
         HongSwordSpecial => Age == SwordRelease,
@@ -215,8 +211,6 @@ public sealed partial class MartialTechnique
                     : Forward.ToRotation() - .76f * side;
             case DustUmbrellaMartial:
                 return ahead + Age * .38f * side;
-            case DustDartBasic or DustDartMartial or DustDartSpecial:
-                return DartAngle(owner, Age);
             case HongSwordBasic when swordTapStart >= 0:
                 if (Age <= swordTapStart + SwordTapLast)
                     return SwingAngle(owner, Age, swordTapStart + SwordTapFirst,
@@ -284,6 +278,12 @@ public sealed partial class MartialTechnique
         if (!MartialCombatMath.Available(owner))
             return false;
 
+        if (IsDustDart)
+        {
+            DrawDustDart(owner);
+            return false;
+        }
+
         float fade = Unit((Duration - Age) / 6f);
         float angle = PoseAngle(owner);
         if (Kind == Parry)
@@ -296,8 +296,6 @@ public sealed partial class MartialTechnique
         }
         else if (Fist || Blades)
             DrawZun(owner, angle, fade, lightColor);
-        else if (Dart)
-            DrawDart(owner, fade);
         else if (Kind == DustUmbrellaMartial)
             DrawSpinningUmbrella(owner, lightColor, fade);
         else if (IsHongSword)
@@ -403,115 +401,6 @@ public sealed partial class MartialTechnique
         bool mirror = Facing * owner.gravDir < 0f;
         Main.EntitySpriteDraw(glove, hand - Main.screenPosition, null, Color.Lerp(light, ZunGold, .27f) * fade,
             angle, glove.Size() * .5f, .76f, mirror ? SpriteEffects.FlipVertically : SpriteEffects.None);
-    }
-
-    private float DartAngle(Player owner, int age) => Kind switch
-    {
-        DustDartMartial => SwingAngle(owner, age, 6, 17, Direction, -1.25f, 1.25f),
-        DustDartSpecial when Plantera && Age >= DartFollowUp => SwingAngle(owner, age, DartFollowUp, 24, Forward, -1.3f, 1.3f),
-        DustDartSpecial => Forward.ToRotation(),
-        _ => SwingAngle(owner, age, 6, 12, Direction, -.88f, .88f)
-    };
-
-    private void DrawDart(Player owner, float fade)
-    {
-        if (Kind == DustDartSpecial && (!Plantera || Age < DartFollowUp))
-        {
-            DrawGatheringDart(fade);
-            return;
-        }
-
-        float length = Kind switch
-        {
-            DustDartMartial => 174f,
-            DustDartSpecial => 155f,
-            _ => 112f
-        };
-        float extension = .35f + .65f * MathF.Sin(MathF.PI * Unit((Age + 3f) / (Duration + 1f)));
-        if (Kind == DustDartBasic && BasicMelee(owner) is MeleeHit hit)
-            extension = Vector2.Distance(hit.Path.Origin, hit.Path.End) / length;
-        Vector2 start = Pivot + Forward * 9f;
-        Vector2 end = DartTip(owner, Age, length * extension);
-        Vector2 middle = Vector2.Lerp(start, end, .53f) + Vector2.UnitY * (9f * owner.gravDir);
-        float angle = DartAngle(owner, Age);
-        DrawRope(start, middle, fade);
-        DrawRope(middle, DartTail(end, angle), fade);
-        int sweepStart = Kind == DustDartSpecial ? DartFollowUp : 6;
-        if (Age >= sweepStart)
-        {
-            bool mirror = Facing * owner.gravDir < 0f;
-            Vector2 anchor = new(49f / 64f, .5f);
-
-            if (Kind == DustDartMartial)
-            {
-                if (Age - 4 >= sweepStart)
-                    DrawSweepAt(owner, Age - 4, sweepStart, length * extension,
-                        new Vector2(86f, 62f), fade, .16f, anchor, mirror);
-                if (Age - 2 >= sweepStart)
-                    DrawSweepAt(owner, Age - 2, sweepStart, length * extension,
-                        new Vector2(98f, 70f), fade, .30f, anchor, mirror);
-                DrawSweepAt(owner, Age, sweepStart, length * extension,
-                    new Vector2(112f, 78f), fade, .82f, anchor, mirror);
-            }
-            else
-                DrawSweepAt(owner, Age, sweepStart, length * extension,
-                    new Vector2(80f, 57f), fade, 1f, anchor, mirror);
-        }
-        DrawDartHead(end, angle, fade);
-    }
-
-    private void DrawSweepAt(Player owner, int tick, int sweepStart, float reach, Vector2 size,
-        float fade, float opacity, Vector2 anchor, bool mirror)
-    {
-        float frame = Unit((tick - sweepStart) / 12f);
-        Vector2 tip = DartTip(owner, tick, reach);
-        Vector2 sweep = tip - DartTip(owner, tick - 1, reach);
-        MartialTechniqueSprites.Draw(TechniqueSprite.DustSweep, tip, frame, size,
-            sweep.SafeNormalize(Forward).ToRotation(), Color.White * (fade * (1f - frame) * opacity), anchor, mirror);
-    }
-
-    private Vector2 DartTip(Player owner, int age, float reach) => Pivot + DartAngle(owner, age).ToRotationVector2() * reach;
-
-    private void DrawGatheringDart(float fade)
-    {
-        var (start, tip) = GatheringDartLine();
-        float angle = Forward.ToRotation();
-        float fraction = Age <= DartPull ? Unit(Age / (float)DartPull) : 1f - Unit((Age - DartPull) / 11f);
-        float radius = MathHelper.Lerp(48f, PullRadius, fraction);
-        MartialTechniqueSprites.Pulse(TechniqueSprite.DustGather, Pivot, radius, Age / (float)Duration,
-            fade * (.25f + .55f * fraction), angle);
-        DustArt.PetalRing(tip, 12f + 26f * fraction, MartialTechniqueSprites.Loop(Age, 3),
-            .64f * fade, -Age * .11f, DustArt.Gold);
-        DrawRope(start, DartTail(tip, angle), fade);
-        DrawDartHead(tip, angle, fade);
-    }
-
-    private void DrawDartHead(Vector2 tip, float angle, float fade)
-    {
-        Texture2D texture = TextureAssets.Projectile[Type].Value;
-        Main.EntitySpriteDraw(texture, tip - Main.screenPosition, null, Color.White * fade, angle,
-            new Vector2(30f, 9f), .82f, SpriteEffects.None);
-    }
-
-    private static Vector2 DartTail(Vector2 tip, float angle) => tip - angle.ToRotationVector2() * (27f * .82f);
-
-    private void DrawRope(Vector2 from, Vector2 to, float fade)
-    {
-        int sections = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(from, to) / 22f));
-        for (int section = 0; section < sections; section++)
-            MartialTechniqueSprites.Textile(TechniqueSprite.DustRope, Vector2.Lerp(from, to, section / (float)sections),
-                Vector2.Lerp(from, to, (section + 1f) / sections), 5f,
-                MartialTechniqueSprites.Loop(Age + section * 2, 2), Color.White * fade);
-    }
-
-    private (Vector2 Start, Vector2 Tip) GatheringDartLine()
-    {
-        const float handReach = 25f;
-        int returnTick = Plantera ? DartFollowUp : Duration;
-        float reach = Age <= DartPull
-            ? MathHelper.Lerp(handReach, PullRadius, Unit(Age / (float)DartPull))
-            : MathHelper.Lerp(PullRadius, handReach, Unit((Age - DartPull) / (float)(returnTick - DartPull)));
-        return (Pivot + Forward * 9f, Pivot + Forward * reach);
     }
 
     private void DrawSpinningUmbrella(Player owner, Color light, float fade)

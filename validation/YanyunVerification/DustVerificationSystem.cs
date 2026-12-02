@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Reflection;
 using DrunkenTwinForms.Common;
 using DrunkenTwinForms.Content.Items;
 using DrunkenTwinForms.Content.Projectiles;
@@ -8,6 +7,7 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.Utilities;
 
 namespace YanyunVerification;
 
@@ -292,73 +292,167 @@ public sealed partial class DustVerificationSystem : ModSystem
 
     private void RopeDart(CombatArena arena)
     {
-        arena.Reset();
-        CombatArena.Equip<CloudRopeDart>(arena.Player);
-        NPC horizontal = arena.Enemy(0, new Vector2(92, 0));
-        NPC behind = arena.Enemy(1, new Vector2(-92, 0));
-        Require(arena.Combat.TryUseMartial(CombatArena.Right), "rope X starts its sweep");
-        arena.Tick(38);
-        Require(horizontal.life < CombatArena.EnemyLife && behind.life == CombatArena.EnemyLife,
-            "rope X reaches horizontally and leaves a target outside its sweep untouched");
-
-        VerifyStraightGather(arena, 0, 170f, 23);
-        VerifyStraightGather(arena, 6, 236f, 16);
-
-        float Pull(int tier, bool useBoss)
+        for (int stage = 0; stage <= 3; stage++)
         {
-            arena.Reset(tier);
-            CombatArena.Equip<CloudRopeDart>(arena.Player, tier: tier);
-            NPC enemy = arena.Enemy(0, new Vector2(205, 0), useBoss ? NPCID.KingSlime : NPCID.BlueSlime);
-            float distance = Vector2.Distance(enemy.Center, arena.Player.Center);
-            Require(arena.Combat.TryUseSpecial(CombatArena.Right * 205), "rope C starts at tier " + tier);
-            arena.Tick(32);
-            return distance - Vector2.Distance(enemy.Center, arena.Player.Center);
+            arena.Reset(2);
+            CombatArena.Equip<CloudRopeDart>(arena.Player, tier: 2);
+            NPC target = arena.Enemy(0, new Vector2(92, 0));
+            NPC close = arena.Enemy(1, new Vector2(-22, 0));
+            Require(arena.Combat.TryUsePrimary(CombatArena.Right), "rope first press starts charging");
+            arena.Tick(stage * 60);
+            Require(target.life == CombatArena.EnemyLife && close.life == CombatArena.EnemyLife,
+                "rope charge deals no damage");
+            if (stage != 0)
+                Require(close.velocity.X < 0, "charging weakly pushes a nearby enemy");
+            Require(arena.Combat.TryUsePrimary(CombatArena.Right), "rope second press throws");
+            arena.Tick(40);
+            var state = target.GetGlobalNPC<DustDartSouls>();
+            int segments = 3 + stage;
+            Require(state.Stacks == segments % 5 && (state.Mark != 0) == (segments >= 5)
+                && arena.Attacks<DustDartGhost>().Count() == segments / 5,
+                "charge stage " + stage + " resolves its damage pulses and conversion separately");
         }
 
-        Require(Pull(0, false) < 5f && Pull(2, false) > 30f, "Dungeon forging extends the rope's pull to a farther enemy");
-        Require(Pull(2, true) < 5f, "rope C leaves bosses in place");
+        arena.Reset(2);
+        CombatArena.Equip<CloudRopeDart>(arena.Player, tier: 2);
+        NPC first = arena.Enemy(0, new Vector2(85, 0));
+        NPC second = arena.Enemy(1, new Vector2(100, 0));
+        var combat = arena.Player.GetModPlayer<DustDartPlayer>();
+        arena.Player.statMana = 39;
+        Require(!arena.Combat.TryUseMartial(CombatArena.Right) && !combat.HasRecall, "X requires its mana payment");
+        arena.Player.statMana = 200;
+        Require(arena.Combat.TryUseMartial(CombatArena.Right) && combat.HasRecall && arena.Player.statMana == 160,
+            "X damages nearby targets and grants recall");
+        Require(first.life < CombatArena.EnemyLife && second.life < CombatArena.EnemyLife,
+            "Dungeon X deals damage in its circle");
+        int oldPlayer = Main.myPlayer;
+        try
+        {
+            Main.myPlayer = arena.Player.whoAmI;
+            arena.Aim(CombatArena.Right * 120);
+            arena.UseItem(releaseAfter: false);
+            arena.Tick(10);
+            arena.UseItem(justPressed: false);
+            Require(first.GetGlobalNPC<DustDartSouls>().Stacks == 0 && combat.HasRecall,
+                "holding the native attack input does not release the dart");
+            arena.UseItem();
+            arena.Tick(36);
+            Require(!combat.HasRecall && arena.Attacks<DustDartGhost>().Count() == 2
+                && first.GetGlobalNPC<DustDartSouls>().Stacks == 3 && second.GetGlobalNPC<DustDartSouls>().Stacks == 3,
+                "native taps spend recall once and affect all targets of the first landed pulse");
+            arena.Tick(250);
+            Require(!arena.Attacks<DustDartGhost>().Any() && first.GetGlobalNPC<DustDartSouls>().Mark != 0,
+                "natural ghost bursts leave the mark");
+        }
+        finally
+        {
+            Main.myPlayer = oldPlayer;
+        }
+        arena.Tick(360);
+        first.GetGlobalNPC<DustDartSouls>().PostAI(first);
+        Require(first.GetGlobalNPC<DustDartSouls>().Stacks == 0 && first.GetGlobalNPC<DustDartSouls>().Mark == 0,
+            "six seconds out of combat clears both soul statuses");
+
+        arena.Reset(2);
+        CombatArena.Equip<CloudRopeDart>(arena.Player, tier: 2);
+        NPC surviving = arena.Enemy(0, new Vector2(158, 0));
+        var survivingSouls = surviving.GetGlobalNPC<DustDartSouls>();
+        var snapshot = MartialAttack.From(arena.Player);
+        var ghostSource = arena.Player.GetSource_Misc("DartVerification");
+        survivingSouls.Add(surviving, 4);
+        survivingSouls.PrimaryHit(surviving, arena.Player, snapshot, recalled: false, ghostSource);
+        survivingSouls.Add(surviving, 4);
+        survivingSouls.PrimaryHit(surviving, arena.Player, snapshot, recalled: false, ghostSource);
+        Require(survivingSouls.Mark != 0 && survivingSouls.Stacks == 0 && arena.Attacks<DustDartGhost>().Count() == 2,
+            "a marked target can create additional ghosts");
+
+        Vector2 cursor = CombatArena.Origin + new Vector2(435, 0);
+        Vector2 viewCenter = CombatArena.Origin + new Vector2(100, 0);
+        var view = new DustDartView(viewCenter, new Vector2(420, 210));
+        NPC gathered = arena.Enemy(1, new Vector2(490, 0));
+        NPC boss = arena.Enemy(2, new Vector2(385, 125), NPCID.KingSlime);
+        for (int i = 0; i < 8; i++)
+            DustDartGhost.Spawn(ghostSource, arena.Ally, snapshot, boss.Center, boss);
+        DustDartGhost.Spawn(ghostSource, arena.Player, snapshot, CombatArena.Origin + new Vector2(565, 0));
+        Require(!combat.TrySnap(cursor + new Vector2(500, 0), view) && arena.Player.statMana == 200,
+            "a cursor beyond the submitted view is rejected without mana payment");
+        Require(combat.TrySnap(cursor, view) && arena.Player.statMana == 140, "a valid screen snapshot casts C for mana");
+        Require(arena.Attacks<DustDartGhost>().Count(ghost => ghost.Snapped) == 10
+            && arena.Attacks<DustDartGhost>().Count(ghost => !ghost.Snapped) == 1,
+            "C selects every ghost in view and leaves one beyond the screen edge");
+        Require(survivingSouls.Mark == 0 && gathered.life < CombatArena.EnemyLife
+            && Vector2.Distance(gathered.Center, cursor) < 20f, "C clears the selected mark and gathers at a remote cursor");
+        arena.Tick(60);
+        Require(survivingSouls.Stacks == 8 && boss.GetGlobalNPC<DustDartSouls>().Stacks == 8,
+            "surviving mobs get four stacks per burst and a boss gets one per burst");
+
+        arena.Reset(2);
+        CombatArena.Equip<CloudRopeDart>(arena.Player, tier: 2);
+        NPC killed = arena.Enemy(0, new Vector2(273, 0));
+        killed.life = 1;
+        DustDartGhost.Spawn(ghostSource, arena.Player, snapshot, killed.Center, killed);
+        Require(combat.TrySnap(CombatArena.Origin, view), "C begins a kill-chain check");
+        arena.Tick(40);
+        Require(!killed.active && arena.Attacks<DustDartGhost>().Single().Snapped == false,
+            "a snapped ghost that kills an ordinary enemy creates one fresh ghost");
 
         arena.Reset(6);
         CombatArena.Equip<CloudRopeDart>(arena.Player, tier: 6);
-        NPC close = arena.Enemy(0, new Vector2(124, 0));
-        NPC behindCaster = arena.Enemy(1, new Vector2(-110, 0));
-        Require(arena.Combat.TryUseSpecial(CombatArena.Right * 124), "Plantera rope C starts");
-        Require(arena.WaitFor(() => Vector2.Distance(close.Center, arena.Player.Center) < 80f, 36) >= 0,
-            "Plantera rope C pulls its target");
-        int lifeAfterPull = close.life;
-        Require(arena.WaitFor(() => close.life < lifeAfterPull, 35) >= 0, "Plantera rope C follows the pull with a damaging sweep");
-        Require(behindCaster.Center == CombatArena.Origin + new Vector2(-110, 0), "the aimed pull ignores enemies behind the caster");
-        Mod.Logger.Info("DUST_CHECK straight aimed dart throw and return, Dungeon pull range, boss immunity, and Plantera follow-up hit");
-    }
+        snapshot = MartialAttack.From(arena.Player);
+        boss = arena.Enemy(0, new Vector2(335, -60), NPCID.KingSlime);
+        NPC fieldTarget = arena.Enemy(1, new Vector2(115, 0));
+        arena.Ally.Center = CombatArena.Origin + new Vector2(-235, 0);
+        Require(arena.Combat.TryUseMartial(CombatArena.Right), "hardmode X places a field");
+        arena.Tick(16);
+        arena.Ally.Center = CombatArena.Origin + new Vector2(-44, 0);
+        arena.Tick(17);
+        Require(arena.Ally.GetModPlayer<DustDartPlayer>().HasRecall
+            && fieldTarget.GetGlobalNPC<DustDartSouls>().Stacks == 2
+            && Vector2.Distance(fieldTarget.Center, CombatArena.Origin) < 80f,
+            "field stacks, gathers and grants recall on entering during a boss fight");
 
-    private static void VerifyStraightGather(CombatArena arena, int tier, float radius, int returnTick)
-    {
-        arena.Reset(tier);
-        CombatArena.Equip<CloudRopeDart>(arena.Player, tier: tier);
-        Vector2 aim = new(tier == 0 ? 120f : -120f, -90f);
-        Require(arena.Combat.TryUseSpecial(aim), "rope C starts when facing the pointer");
-        MartialTechnique cast = arena.Attacks<MartialTechnique>().Single();
-        MethodInfo line = typeof(MartialTechnique).GetMethod("GatheringDartLine", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("Cannot inspect the gathering dart segment.");
+        DustDartGhost.Spawn(ghostSource, arena.Player, snapshot, boss.Center, boss);
+        for (int i = 0; i < 22; i++)
+            DustDartGhost.Spawn(ghostSource, arena.Ally, snapshot, CombatArena.Origin - new Vector2(640, 0));
+        Require(combat.TrySnap(CombatArena.Origin, view), "Plantera C snapshots recall");
+        arena.Tick(32);
+        var poisoned = boss.GetGlobalNPC<DustDartSouls>();
+        Require(combat.HasRecall && Math.Abs(poisoned.PoisonMultiplier() - 1.10f) < .0001f,
+            "Plantera boss poison counts live allied ghosts and caps at 10 percent");
+        int lifeBefore = boss.life;
+        arena.Ally.ApplyDamageToNPC(boss, 1000, 0f, 1, false, damageVariation: false);
+        int allyDamage = lifeBefore - boss.life;
+        lifeBefore = boss.life;
+        arena.Outsider.ApplyDamageToNPC(boss, 1000, 0f, 1, false, damageVariation: false);
+        Require(allyDamage == 1100 && lifeBefore - boss.life == 1000, "poison boosts allied damage only");
+        foreach (DustDartGhost ghost in arena.Attacks<DustDartGhost>().ToArray())
+            ghost.Projectile.Kill();
+        Require(poisoned.PoisonMultiplier() == 1f, "poison bonus follows the current live ghost count");
 
-        float ReachAlongFacing()
+        arena.Reset(6);
+        CombatArena.Equip<CloudRopeDart>(arena.Player, tier: 6);
+        snapshot = MartialAttack.From(arena.Player);
+        NPC executionTarget = arena.Enemy(0, new Vector2(265, 0));
+        combat.GrantRecall();
+        DustDartGhost.Spawn(ghostSource, arena.Player, snapshot, executionTarget.Center, executionTarget);
+        DustDartGhost executionGhost = arena.Attacks<DustDartGhost>().Single();
+        Require(combat.TrySnap(CombatArena.Origin, view), "recall enables a Plantera execution roll");
+        executionGhost.Projectile.Center = executionTarget.Center;
+        UnifiedRandom original = Main.rand;
+        try
         {
-            var (start, tip) = ((Vector2, Vector2))line.Invoke(cast, null);
-            Vector2 direction = Vector2.UnitX * Math.Sign(aim.X);
-            Require(Vector2.Distance(start, cast.Projectile.Center + direction * 9f) < .01f
-                && Vector2.Distance(Vector2.Normalize(tip - start), direction) < .001f,
-                "the gathering rope is a single segment along the locked horizontal facing");
-            return Vector2.Distance(tip, cast.Projectile.Center);
+            int seed = Enumerable.Range(0, 128).First(value => new UnifiedRandom(value).Next(10) == 0);
+            Main.rand = new UnifiedRandom(seed);
+            executionGhost.AI();
         }
+        finally
+        {
+            Main.rand = original;
+        }
+        Require(!executionTarget.active && arena.Attacks<DustDartGhost>().Count() == 2,
+            "a successful execution kills a full-health ordinary target and spawns two new ghosts");
 
-        arena.Tick(4);
-        float outbound = ReachAlongFacing();
-        arena.Tick(7);
-        float furthest = ReachAlongFacing();
-        arena.Tick(returnTick - 12);
-        float returning = ReachAlongFacing();
-        Require(outbound > 25f && Math.Abs(furthest - radius) < .01f && returning < outbound,
-            "the dart extends to the pull radius and returns along the same line before the follow-up or end");
+        Mod.Logger.Info("DUST_CHECK rope tap charge, 3-6 pulses, recall, six-second expiry, screen snap, ghost kills, field, team poison and execution");
     }
 
     private static void Require(bool condition, string label)

@@ -97,7 +97,7 @@ internal static class SharedEntryProtocol
         bool request = opcode is <= Parry or JingyuanProtocol.Profile or JingyuanProtocol.Drink
             or WindSenseProtocol.Request or MedicineBoxProtocol.Request or InnerWayProtocol.Profile or InnerWayProtocol.Action
             or CombatMysticProtocol.Profile or CombatMysticProtocol.Action or ExplorationProtocol.Request or BoundaryAction
-            or TuningProtocol.Profile or TuningProtocol.Action;
+            or TuningProtocol.Profile or TuningProtocol.Action or DustDartPlayer.SnapRequest;
         if ((request ? mode != NetmodeID.Server : mode != NetmodeID.MultiplayerClient) || !Remaining(reader, 17)
             || reader.ReadByte() != Version)
             return;
@@ -165,6 +165,8 @@ internal static class SharedEntryProtocol
                 return JingyuanProtocol.ReadRequest(opcode, reader);
             case WindSenseProtocol.Request:
                 return WindSenseProtocol.ReadRequest(reader);
+            case DustDartPlayer.SnapRequest:
+                return DustDartPlayer.ReadSnap(reader);
             case MedicineBoxProtocol.Request:
                 return MedicineBoxProtocol.ReadRequest(reader);
             case InnerWayProtocol.Profile:
