@@ -77,8 +77,9 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
                 NPC behind = SmallTarget(3, new Vector2(-46f * side, 0f));
                 arena.Aim(new Vector2(100f * side, 0f));
                 arena.UseItem();
+                int contactWait = typeof(T) == typeof(YuFan) ? YuFanTechnique.PrimaryWindup + 6 : 18;
                 if (arena.WaitFor(() => overlapping.life < CombatArena.EnemyLife
-                    && touching.life < CombatArena.EnemyLife, 18) < 0)
+                    && touching.life < CombatArena.EnemyLife, contactWait) < 0)
                     failures.Add($"{typeof(T).Name} side {side}: overlap damage {CombatArena.EnemyLife - overlapping.life}, contact damage {CombatArena.EnemyLife - touching.life}");
 
                 int overlapLife = overlapping.life;
@@ -116,7 +117,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
             NPC throughWall = arena.Enemy(1, new Vector2(40f, 0f));
             arena.Aim(Vector2.UnitX * 100f);
             arena.UseItem();
-            Require(arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), 18) >= 0
+            Require(arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), YuFanTechnique.PrimaryWindup + 6) >= 0
                 && arena.Attacks<YuFanGust>().Single().Projectile.Center.X < CombatArena.Origin.X,
                 "Yu fan's launch position stays on the caster's side of a one-tile wall");
             Require(arena.WaitFor(() => wallContact.life < CombatArena.EnemyLife && HasBone(wallContact), 18) >= 0,
@@ -244,8 +245,8 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         NPC far = arena.Enemy(1, new Vector2(185, height));
         int mana = arena.Player.statMana;
         Require(arena.Combat.TryUsePrimary(CombatArena.Right), "Yu fan's charged left click starts");
-        Require(arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), 18) == 12,
-            "the fan gust releases after its short charge");
+        Require(arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), YuFanTechnique.PrimaryWindup + 6)
+            == YuFanTechnique.PrimaryWindup, "the fan gust releases at the end of its 42-tick charge");
         Require(arena.Player.statMana == mana - 6,
             "the charged shot consumes mana once, when it releases");
         Require(arena.WaitFor(() => near.life < CombatArena.EnemyLife && HasBone(near)
@@ -261,7 +262,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         NPC behindWall = arena.Enemy(1, new Vector2(172, 0));
         CombatArena.Wall(168, active: true);
         Require(arena.Combat.TryUsePrimary(CombatArena.Right)
-            && arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), 18) >= 0,
+            && arena.WaitFor(() => arena.Attacks<YuFanGust>().Any(), YuFanTechnique.PrimaryWindup + 6) >= 0,
             "the charged gust can be fired at a solid wall");
         Require(arena.WaitFor(() => beforeWall.life < CombatArena.EnemyLife, 8) >= 0
             && behindWall.life == CombatArena.EnemyLife,
@@ -397,7 +398,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         NPC[] marked = Enumerable.Range(1, 10).Select(index =>
             arena.Enemy(index, new Vector2(116 + index * 8, index % 2 == 0 ? 20 : -20))).ToArray();
         Require(arena.Combat.TryUsePrimary(CombatArena.Right)
-            && arena.WaitFor(() => marked.All(HasBone) && HasBone(planteraPrimary), 40) >= 0,
+            && arena.WaitFor(() => marked.All(HasBone) && HasBone(planteraPrimary), YuFanTechnique.PrimaryWindup + 28) >= 0,
             "the Plantera gust applies real universal bone marks before the follow-up");
         int primaryBeforeFollowUp = planteraPrimary.life;
         int[] markedLifeBeforeFollowUp = marked.Select(target => target.life).ToArray();
@@ -481,7 +482,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         CombatArena.Equip<YuFan>(arena.Player);
         NPC fanTarget = arena.Enemy(0, new Vector2(115, 0));
         Require(arena.Combat.TryUsePrimary(CombatArena.Right)
-            && arena.WaitFor(() => fanTarget.life < CombatArena.EnemyLife && HasBone(fanTarget), 30) >= 0
+            && arena.WaitFor(() => fanTarget.life < CombatArena.EnemyLife && HasBone(fanTarget), YuFanTechnique.PrimaryWindup + 18) >= 0
             && arena.Player.statMana == 14,
             "a fresh 20-mana character casts and hits a real target with the 6-mana Yu fan gust");
         int lifeBeforeFollowUp = fanTarget.life;
@@ -496,7 +497,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         CombatArena.Equip<YuFan>(arena.Player, tier: 2);
         NPC dungeonTarget = arena.Enemy(0, new Vector2(92, 0));
         Require(arena.Combat.TryUsePrimary(CombatArena.Right)
-            && arena.WaitFor(() => dungeonTarget.life < CombatArena.EnemyLife && HasBone(dungeonTarget), 24) >= 0
+            && arena.WaitFor(() => dungeonTarget.life < CombatArena.EnemyLife && HasBone(dungeonTarget), YuFanTechnique.PrimaryWindup + 12) >= 0
             && arena.Player.statMana == 14,
             "the Dungeon Yu fan gust retains its 6-mana cost");
         Require(arena.WaitFor(() => arena.Combat.CanUsePrimary, 20) >= 0
@@ -562,7 +563,7 @@ public sealed partial class SixSchoolsVerificationSystem : ModSystem
         CombatArena.Equip<YuFan>(arena.Player, tier: 6);
         target = arena.Enemy(0, new Vector2(75, 0));
         Require(arena.Combat.TryUsePrimary(CombatArena.Right)
-            && arena.WaitFor(() => target.life < CombatArena.EnemyLife && HasBone(target), 24) >= 0,
+            && arena.WaitFor(() => target.life < CombatArena.EnemyLife && HasBone(target), YuFanTechnique.PrimaryWindup + 12) >= 0,
             "Plantera fan tags a target for universal damage");
         var universal = new NPC.HitModifiers { FinalDamage = StatModifier.Default };
         target.GetGlobalNPC<YuLinkGlobalNPC>().ModifyIncomingHit(target, ref universal);
