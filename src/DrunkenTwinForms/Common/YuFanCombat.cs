@@ -19,9 +19,6 @@ internal static class YuFanCombat
     internal const int PrimaryMana = 6;
     internal const int FollowUpRange = 360;
 
-    private const int PrimaryLock = 18;
-    private const int FollowUpLock = 24;
-    private const int FollowUpDuration = 21;
     private const float AcquireRange = FollowUpRange;
     private const float AimPriorityRange = 270f;
 
@@ -61,15 +58,15 @@ internal static class YuFanCombat
                 return false;
         }
 
+        int targetOrFacing = followTarget?.whoAmI ?? (owner.direction < 0 ? 1 : 0);
         int index = Projectile.NewProjectile(owner.GetSource_ItemUse(owner.HeldItem),
             owner.MountedCenter, direction, ModContent.ProjectileType<YuFanTechnique>(), 0, 0f,
-            Main.myPlayer, owner.whoAmI, (int)move, (attack.Tier << 12) | (followTarget?.whoAmI ?? 0));
+            Main.myPlayer, owner.whoAmI, (int)move, (attack.Tier << 12) | targetOrFacing);
         if ((uint)index >= Main.maxProjectiles
             || Main.projectile[index].ModProjectile is not YuFanTechnique technique)
             return false;
 
-        technique.Configure(attack, target, followTarget?.whoAmI ?? -1,
-            YuCasting.ManaCost(owner, pay));
+        technique.Configure(attack, target, followTarget, YuCasting.ManaCost(owner, pay));
         Main.projectile[index].netUpdate = true;
         if (move != YuMove.Primary && !YuCasting.Pay(owner, pay))
         {
@@ -80,17 +77,17 @@ internal static class YuFanCombat
         switch (move)
         {
             case YuMove.Primary:
-                lockTicks = PrimaryLock;
+                lockTicks = YuFanTechnique.PrimaryDuration;
                 break;
             case YuMove.Martial:
-                lockTicks = 12;
+                lockTicks = YuFanTechnique.MartialDuration;
                 break;
             case YuMove.Special:
                 lockTicks = 30;
                 break;
             case YuMove.FollowUp:
-                lockTicks = FollowUpLock;
-                owner.GetModPlayer<MartialCombatPlayer>().GrantYuInvulnerability(FollowUpDuration);
+                lockTicks = YuFanTechnique.FollowUpDuration;
+                owner.GetModPlayer<MartialCombatPlayer>().GrantYuInvulnerability(YuFanTechnique.DashEnd + 1);
                 break;
         }
         return true;
@@ -132,19 +129,30 @@ internal static class YuFanCombat
 
 public sealed class YuFanTechnique : ModProjectile
 {
-    private const int PrimaryWindup = 12;
+    private const int PrimaryWindup = 42;
     private const int MartialRelease = 9;
+    private const int BackflipTicks = 26;
     private const int DashStart = 4;
-    private const int DashEnd = 20;
+    internal const int DashEnd = 20;
+    private const int FollowUpHitInterval = 12;
+    private const int FollowUpLastHit = FollowUpHitInterval * 3;
     private const int MaximumDashStep = 21;
-    private const float FollowUpStoppingGap = 36f;
+    private const float FollowUpStoppingGap = 30f;
+    private const float FollowUpHitReach = 70f;
+    internal const int PrimaryDuration = PrimaryWindup + 6;
+    internal const int MartialDuration = MartialRelease + BackflipTicks + 1;
+    internal const int FollowUpDuration = DashEnd + FollowUpLastHit + 4;
 
     private readonly System.Collections.Generic.HashSet<int> struck = new();
     private MartialAttack attack;
     private Vector2 followTarget;
     private int followTargetId = -1;
+    private ulong followTargetIdentity;
     private int followUpMana;
     private int age;
+    private int comboStart;
+    private int comboSide;
+    private int followUpHitAge = -6;
     private bool launched;
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
@@ -152,12 +160,16 @@ public sealed class YuFanTechnique : ModProjectile
     private YuMove Move => (YuMove)(int)Projectile.ai[1];
     private int Tier => (int)Projectile.ai[2] >> 12;
 
-    internal void Configure(MartialAttack cast, Vector2 target, int targetId, int manaPaid)
+    internal void Configure(MartialAttack cast, Vector2 target, NPC enemy, int manaPaid)
     {
         attack = cast;
         followTarget = target;
-        followTargetId = targetId;
-        followUpMana = targetId >= 0 ? manaPaid : 0;
+        if (enemy != null)
+        {
+            followTargetId = enemy.whoAmI;
+            followTargetIdentity = enemy.GetGlobalNPC<ZunSnakeIdentityGlobalNPC>().EnsureIdentity();
+            followUpMana = manaPaid;
+        }
     }
 
     public override void SetStaticDefaults() => ProjectileID.Sets.DrawScreenCheckFluff[Type] = 500;
@@ -209,6 +221,8 @@ public sealed class YuFanTechnique : ModProjectile
         followTarget = target;
         launched = released;
         followUpMana = manaPaid;
+        if (Move == YuMove.FollowUp && launched)
+            followUpHitAge = age;
     }
 
     public override void AI()
@@ -229,6 +243,8 @@ public sealed class YuFanTechnique : ModProjectile
             case YuMove.Martial:
                 if (MartialCombatMath.Authority && age == MartialRelease)
                     ReleaseMartial(owner);
+                if (age > MartialRelease && age < MartialDuration)
+                    Backflip(owner);
                 Projectile.Center = owner.MountedCenter;
                 break;
             case YuMove.Special:
@@ -241,12 +257,11 @@ public sealed class YuFanTechnique : ModProjectile
 
         if (!Projectile.active)
             return;
-        if (age >= (Move == YuMove.Primary ? 18 : Move == YuMove.Martial ? 14
-            : Move == YuMove.Special ? DashEnd + 3 : YuFanCombat.FollowUpRange / 18 + 6))
+        if (age >= (Move == YuMove.Primary ? PrimaryDuration : Move == YuMove.Martial ? MartialDuration
+            : Move == YuMove.Special ? DashEnd + 3 : FollowUpDuration))
         {
-            if (Move == YuMove.FollowUp && struck.Count == 0 && followUpMana > 0
-                && MartialCombatMath.Authority)
-                YuCasting.Restore(owner, followUpMana);
+            if (Move == YuMove.FollowUp && struck.Count == 0 && MartialCombatMath.Authority)
+                RefundFollowUp(owner);
             if (Move == YuMove.Special && Tier >= DustTempering.PlanteraTier && launched
                 && MartialCombatMath.Authority)
                 YuCasting.Restore(owner, 40);
@@ -301,6 +316,22 @@ public sealed class YuFanTechnique : ModProjectile
         }
         launched = true;
         Projectile.netUpdate = true;
+    }
+
+    private void Backflip(Player owner)
+    {
+        int castFacing = ((int)Projectile.ai[2] & 1) == 0 ? 1 : -1;
+        int facing = MathF.Abs(Projectile.velocity.X) < .01f ? castFacing : Math.Sign(Projectile.velocity.X);
+        float progress = (age - MartialRelease) / (float)BackflipTicks;
+        if (!Main.dedServ)
+            owner.GetModPlayer<YuFanDrawPlayer>().SetBackflip(-facing * owner.gravDir * MathHelper.TwoPi * progress);
+        if (!MartialCombatMath.Authority)
+            return;
+
+        float previous = progress - 1f / BackflipTicks;
+        // Take the difference between adjacent points on the arc, so a blocked step never jumps through a tile.
+        float heightStep = 62f * 4f * (progress * (1f - progress) - previous * (1f - previous));
+        MoveOwner(owner, new Vector2(-facing * (84f / BackflipTicks), -owner.gravDir * heightStep));
     }
 
     private void SpawnWindWall(Player owner)
@@ -429,75 +460,114 @@ public sealed class YuFanTechnique : ModProjectile
     private void Pursue(Player owner)
     {
         Projectile.Center = owner.MountedCenter;
-        if (!MartialCombatMath.Authority)
+        if (!MartialCombatMath.Authority || age < DashStart)
             return;
-        if ((uint)followTargetId >= Main.maxNPCs || age < DashStart || age > DashEnd)
+
+        if ((uint)followTargetId >= Main.maxNPCs)
         {
-            if (age == DashEnd + 1)
-                owner.GetModPlayer<MartialCombatPlayer>().SyncPositionAndStop();
+            EndPursuit(owner);
             return;
         }
-
         NPC target = Main.npc[followTargetId];
-        if (!YuLinks.CanPursue(target) || !MartialCombatMath.Visible(owner.MountedCenter, target))
+        if (!MartialCombatMath.CanStrike(target)
+            || target.GetGlobalNPC<ZunSnakeIdentityGlobalNPC>().EnsureIdentity() != followTargetIdentity
+            || !MartialCombatMath.Visible(owner.MountedCenter, target)
+            || (comboStart == 0 && (!YuLinks.CanPursue(target) || age > DashEnd)))
         {
-            RefundFollowUp(owner);
-            Projectile.Kill();
+            EndPursuit(owner);
             return;
         }
 
         Vector2 from = owner.MountedCenter;
         Vector2 displacement = target.Center - from;
         float distance = displacement.Length();
-        if (distance <= FollowUpStoppingGap + MaximumDashStep)
+        if (comboStart == 0)
         {
-            Vector2 desired = displacement.SafeNormalize(Projectile.velocity) * Math.Max(0f, distance - FollowUpStoppingGap);
-            Vector2 safe = Collision.TileCollision(owner.position, desired, owner.width, owner.height,
-                fallThrough: true, gravDir: (int)owner.gravDir);
-            owner.position += safe;
-            owner.GetModPlayer<MartialCombatPlayer>().SyncPositionAndStop();
-            ResolveFollowUp(owner, target);
-            if (struck.Count == 0)
-                RefundFollowUp(owner);
-            Projectile.Kill();
+            Projectile.velocity = displacement.SafeNormalize(Projectile.velocity);
+            Vector2 desired = Projectile.velocity * MathHelper.Clamp(distance - FollowUpStoppingGap, 0f, MaximumDashStep);
+            Vector2 step = MoveOwner(owner, desired);
+            if (distance > FollowUpStoppingGap + MaximumDashStep)
+            {
+                if (Vector2.DistanceSquared(step, desired) > .25f)
+                    EndPursuit(owner);
+                else
+                    Projectile.netUpdate = age % 3 == 0;
+                return;
+            }
+            comboStart = age;
+            comboSide = Projectile.velocity.X == 0f ? owner.direction : Math.Sign(Projectile.velocity.X);
+        }
+
+        int elapsed = age - comboStart;
+        if (distance > FollowUpHitReach * 1.5f)
+        {
+            EndPursuit(owner);
             return;
         }
 
-        Vector2 direction = displacement.SafeNormalize(Projectile.velocity);
-        Vector2 desiredStep = direction * MaximumDashStep;
-        Vector2 step = Collision.TileCollision(owner.position, desiredStep, owner.width, owner.height,
-            fallThrough: true, gravDir: (int)owner.gravDir);
-        if (Vector2.DistanceSquared(step, desiredStep) > .25f)
+        // Stay beside the lifted target while keeping the later hits inside melee reach.
+        float gap = comboSide * FollowUpStoppingGap;
+        Vector2 offset = target.Center - owner.MountedCenter - new Vector2(gap, owner.gravDir * 16f);
+        MoveOwner(owner, Vector2.Clamp(offset * .45f, new Vector2(-7f, -9f), new Vector2(7f, 9f)));
+        Projectile.velocity = (target.Center - owner.MountedCenter).SafeNormalize(Projectile.velocity);
+        MartialCombatPlayer combat = owner.GetModPlayer<MartialCombatPlayer>();
+        if (combat.YuInvulnerabilityTicks <= 1)
+            combat.GrantYuInvulnerability(4);
+
+        if (elapsed % FollowUpHitInterval == 0 && MartialCombatMath.Near(owner.MountedCenter, FollowUpHitReach, target.Hitbox)
+            && MartialCombatMath.Visible(owner.MountedCenter, target))
         {
-            owner.GetModPlayer<MartialCombatPlayer>().SyncPositionAndStop();
-            RefundFollowUp(owner);
-            Projectile.Kill();
-            return;
+            bool finisher = elapsed == FollowUpLastHit;
+            if (MartialCombatMath.Strike(owner, target, owner.MountedCenter, attack,
+                finisher ? .44f : .27f, 0f, ballistic: true))
+            {
+                AddHitSpark(target.Center);
+                followUpHitAge = age;
+                launched = true;
+                if (struck.Count == 0)
+                    ResolveFirstFollowUpHit(owner, target);
+                if (MartialCombatMath.CanControl(target))
+                {
+                    YuLinks.ApplyAirborne(target);
+                    if (finisher)
+                        MartialCombatMath.Push(target, new Vector2(owner.Center.X, target.Center.Y), 11f);
+                    else
+                    {
+                        target.velocity.Y = Math.Min(target.velocity.Y, elapsed == 0 ? -6.5f : -2.8f);
+                        target.netUpdate = true;
+                    }
+                }
+                Projectile.netUpdate = true;
+            }
         }
 
+        if (elapsed >= FollowUpLastHit)
+            EndPursuit(owner);
+    }
+
+    private Vector2 MoveOwner(Player owner, Vector2 desired)
+    {
+        Vector2 step = Collision.TileCollision(owner.position, desired, owner.width, owner.height,
+            fallThrough: desired.Y * owner.gravDir <= 0f, gravDir: (int)owner.gravDir);
         owner.position += step;
         owner.GetModPlayer<MartialCombatPlayer>().SyncPositionAndStop();
         Projectile.Center = owner.MountedCenter;
-        Projectile.velocity = direction;
-        Projectile.netUpdate = age % 3 == 0;
+        return step;
     }
 
-    private void ResolveFollowUp(Player owner, NPC primary)
+    private void EndPursuit(Player owner)
     {
-        if (!MartialCombatMath.CanStrike(primary) || !YuLinks.CanPursue(primary)
-            || !MartialCombatMath.Visible(owner.MountedCenter, primary))
-            return;
+        if (struck.Count == 0)
+            RefundFollowUp(owner);
+        Projectile.Kill();
+    }
 
-        int primaryRoot = MartialCombatMath.Root(primary).whoAmI;
-        if (!struck.Contains(primaryRoot)
-            && MartialCombatMath.Strike(owner, primary, owner.MountedCenter, attack, 1.25f, .75f, ballistic: true))
-        {
-            struck.Add(primaryRoot);
-            YuLinks.ApplyBone(primary, attack.Tier);
-            AddHitSpark(primary.Center);
-            if (attack.Hardmode)
-                SpawnFollowUpPellets(owner, primary);
-        }
+    private void ResolveFirstFollowUpHit(Player owner, NPC primary)
+    {
+        struck.Add(MartialCombatMath.Root(primary).whoAmI);
+        YuLinks.ApplyBone(primary, attack.Tier);
+        if (attack.Hardmode)
+            SpawnFollowUpPellets(owner, primary);
 
         if (Tier < DustTempering.PlanteraTier)
             return;
@@ -573,6 +643,9 @@ public sealed class YuFanTechnique : ModProjectile
 
     private static void AddHitSpark(Vector2 center)
     {
+        if (Main.dedServ)
+            return;
+
         for (int i = 0; i < 5; i++)
         {
             Vector2 velocity = Vector2.UnitX.RotatedBy(MathHelper.TwoPi * i / 5f) * 3.2f;
@@ -591,7 +664,7 @@ public sealed class YuFanTechnique : ModProjectile
         Vector2 center = Move == YuMove.Primary
             ? owner.MountedCenter + Projectile.velocity * (27f + Math.Min(age, PrimaryWindup) * 1.4f)
             : Projectile.Center;
-        float progress = MathHelper.Clamp(age / (float)Math.Max(1, Move == YuMove.Primary ? PrimaryWindup : 14), 0f, 1f);
+        float progress = MathHelper.Clamp(age / (float)PrimaryWindup, 0f, 1f);
 
         if (!owner.invis && (Move != YuMove.Primary || !launched) && owner.HeldItem.ModItem is YuFan)
         {
@@ -599,6 +672,12 @@ public sealed class YuFanTechnique : ModProjectile
             Main.instance.LoadItem(owner.HeldItem.type);
             Vector2 hand = owner.RotatedRelativePoint(owner.GetFrontHandPosition(
                 Player.CompositeArmStretchAmount.Full, owner.gravDir * aim - MathHelper.PiOver2));
+            if (Move == YuMove.Martial)
+            {
+                float backflip = owner.GetModPlayer<YuFanDrawPlayer>().BackflipRotation;
+                hand = owner.Center + (hand - owner.Center).RotatedBy(backflip);
+                aim += backflip;
+            }
             MartialTechniqueSprites.DrawHeldItem(TextureAssets.Item[owner.HeldItem.type].Value,
                 hand, aim, owner.direction * owner.gravDir < 0f, Color.Lerp(lightColor, Color.White, .45f));
         }
@@ -608,16 +687,44 @@ public sealed class YuFanTechnique : ModProjectile
             case YuMove.Primary when !launched:
                 YuFanVisuals.DrawGather(center, Projectile.velocity, progress, .95f);
                 break;
-            case YuMove.Martial when age >= MartialRelease - 3:
+            case YuMove.Martial when age >= MartialRelease - 3 && age <= MartialRelease:
                 YuFanVisuals.DrawGather(center, Projectile.velocity, (age - (MartialRelease - 3)) / 3f, .78f);
                 break;
-            case YuMove.Special:
             case YuMove.FollowUp:
+                float flash = MathHelper.Clamp(1f - (age - followUpHitAge) / 6f, 0f, 1f);
+                Vector2 facing = Projectile.velocity.SafeNormalize(Vector2.UnitX);
+                YuFanVisuals.DrawWhirl(center + facing * (flash * 19f), facing, age, .66f + flash * .34f);
+                break;
+            case YuMove.Special:
                 Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
                 YuFanVisuals.DrawWhirl(center, direction, age, .8f);
                 break;
         }
         return false;
+    }
+}
+
+public sealed class YuFanDrawPlayer : ModPlayer
+{
+    private ulong backflipTick;
+    private float rotation;
+
+    internal float BackflipRotation => Main.GameUpdateCount - backflipTick < 2 ? rotation : 0f;
+
+    internal void SetBackflip(float angle)
+    {
+        backflipTick = Main.GameUpdateCount;
+        rotation = angle;
+    }
+
+    public override void ModifyDrawInfo(ref PlayerDrawSet drawInfo)
+    {
+        float backflip = BackflipRotation;
+        if (backflip != 0f)
+        {
+            drawInfo.rotation += backflip;
+            drawInfo.rotationOrigin = Player.Size * .5f;
+        }
     }
 }
 

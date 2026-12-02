@@ -401,18 +401,18 @@ WeaponSkills: {
 	}
 
 	YuFan: {
-		Basic: Briefly charge and spend mana on a tornado that hits and Staggers enemies at point-blank range and along its path.
-		Martial: Raise a wind wall against hostile shots, and fire fast wind blades that Stagger on impact.
+		Basic: Charge and spend mana on a tornado that hits and Staggers enemies at point-blank range and along its path.
+		Martial: Raise a wind wall against hostile shots, fire fast wind blades that Stagger on impact, then backflip away.
 		Special: Dash toward the cursor, silencing and Staggering enemies along the route.
-		FollowUp: Spend mana to close on a visible Airborne or Staggered target and deal projectile damage while invulnerable.
+		FollowUp: Spend mana to close on a visible Airborne or Staggered target and deal four hits of projectile damage while invulnerable. Lift enemies susceptible to knockback and send them flying with the last hit.
 		Dungeon: Wind blades can aim at up to three enemies. Pursuit costs less mana.
 		Hardmode: Wind blades home in. A landed pursuit fires a wind bolt.
 		Plantera: X and C grant brief immunity and restore mana. Free pursuit can hit up to ten marked enemies. Stagger boosts all damage.
 	}
 
 	YuUmbrella: {
-		Basic: Charge and spend mana to leap and fire pink shots toward the cursor. Hits restore Blossom.
-		Martial: Spend mana on a pink shell. Its splash applies Chain Hit and restores Blossom. Chain Hit boosts projectiles and Blossom gained from shots.
+		Basic: Spend mana to rise while charging, then hover and fire five pink shots toward the cursor. Hits restore Blossom.
+		Martial: Spend mana on a heavy pink shell with a wide blast. Its splash applies Chain Hit and restores Blossom. Chain Hit boosts projectiles and Blossom gained from shots.
 		Special: Spend mana to deploy the umbrella. It follows and shoots while there is Blossom, leaving you with a fan or copper shortsword.
 		Dungeon: A cheaper, higher basic leap. Shells gain splash radius and grant brief immunity on hit.
 		Hardmode: Switch freely while the umbrella is deployed. The original umbrella is selected on natural return.

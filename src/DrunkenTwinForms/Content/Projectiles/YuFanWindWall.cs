@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using DrunkenTwinForms.Common;
 using Terraria;
@@ -14,7 +15,6 @@ public sealed class YuFanWindWall : ModProjectile
 
     public override string Texture => "DrunkenTwinForms/Assets/Wave";
     internal int OwnerId => (int)Projectile.ai[0];
-    private int Tier => (int)Projectile.ai[1];
 
     public override void SetStaticDefaults() => ProjectileID.Sets.DrawScreenCheckFluff[Type] = 340;
 
@@ -92,13 +92,12 @@ public sealed class YuFanWindWall : ModProjectile
         {
             Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
             Vector2 across = direction.RotatedBy(MathHelper.PiOver2);
-            Vector2 start = Projectile.Center - across * HalfLength;
-            Vector2 end = Projectile.Center + across * HalfLength;
-            Vector2 position = Vector2.Lerp(start, end, Main.rand.NextFloat());
-            float edge = Main.rand.NextBool() ? -1f : 1f;
-            Dust dust = Dust.NewDustPerfect(position + direction * edge * 8f, DustID.Cloud,
-                direction * edge * Main.rand.NextFloat(1f, 2.5f), 65,
-                color, .76f);
+            float side = Main.rand.NextBool() ? 1f : -1f;
+            Vector2 position = Projectile.Center + across * Main.rand.NextFloat(-HalfLength, HalfLength)
+                + direction * Main.rand.NextFloat(-Thickness * .5f, Thickness * .5f);
+            Dust dust = Dust.NewDustPerfect(position, DustID.Cloud,
+                across * side * Main.rand.NextFloat(2f, 4f) + direction * Main.rand.NextFloat(-.5f, .5f),
+                75, color, .68f);
             dust.noGravity = true;
         }
     }
@@ -109,16 +108,42 @@ public sealed class YuFanWindWall : ModProjectile
         float fadeIn = MathHelper.Clamp(elapsed / 7f, .14f, 1f);
         float fadeOut = MathHelper.Clamp(Projectile.timeLeft / 15f, 0f, 1f);
         float fade = fadeIn * fadeOut;
-        Color color = YuFanVisuals.Glow;
         Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX);
         Vector2 across = direction.RotatedBy(MathHelper.PiOver2);
-        Vector2 start = Projectile.Center - across * HalfLength;
-        Vector2 end = Projectile.Center + across * HalfLength;
+
+        // Taper the wall at either end and carry the highlights along its length.
+        Color body = new(153, 119, 239);
+        Color crest = new(237, 217, 255);
+        const int segments = 24;
+        for (int i = 0; i < segments; i++)
+        {
+            float start = i / (float)segments;
+            float end = (i + 1) / (float)segments;
+            float middle = (start + end) * .5f;
+            float taper = MathF.Sin(MathHelper.Pi * middle);
+            Vector2 from = Projectile.Center + across * MathHelper.Lerp(-HalfLength, HalfLength, start);
+            Vector2 to = Projectile.Center + across * MathHelper.Lerp(-HalfLength, HalfLength, end);
+            float width = 9f + 19f * taper;
+            DustArt.Line(from, to, body * (.24f * fade * taper), width);
+            DustArt.Line(from, to, YuFanVisuals.Glow * (.16f * fade * taper), width * .54f);
+        }
+
         for (int strand = -1; strand <= 1; strand++)
         {
-            float offset = strand * 7f;
-            DustArt.Line(start + direction * offset, end - direction * offset,
-                color * ((strand == 0 ? .66f : .35f) * fade), strand == 0 ? 3.4f : 2.2f);
+            float time = elapsed * (strand == 0 ? -.29f : .23f);
+            float offset = strand * 10f;
+            Vector2 previous = Projectile.Center - across * HalfLength;
+            for (int i = 1; i <= segments; i++)
+            {
+                float progress = i / (float)segments;
+                float phase = progress * MathHelper.TwoPi * 2f + time + strand * 1.7f;
+                float taper = MathF.Sin(MathHelper.Pi * progress);
+                Vector2 point = Projectile.Center + across * MathHelper.Lerp(-HalfLength, HalfLength, progress)
+                    + direction * ((offset + MathF.Sin(phase) * 5f) * taper);
+                float flow = .25f + .75f * MathF.Pow(.5f + .5f * MathF.Cos(phase * 1.5f), 2f);
+                DustArt.Line(previous, point, crest * (fade * taper * flow * .74f), strand == 0 ? 2.8f : 1.7f);
+                previous = point;
+            }
         }
         return false;
     }

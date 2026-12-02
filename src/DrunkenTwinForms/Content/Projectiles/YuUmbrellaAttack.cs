@@ -23,8 +23,10 @@ internal enum YuUmbrellaAttackKind : byte
 
 public sealed class YuUmbrellaAttack : ModProjectile
 {
-    internal const int PrimaryWindupTicks = 14;
-    internal const int PrimaryShots = 5;
+    private const int PrimaryWindupTicks = 14;
+    private const int PrimaryShots = 5;
+    private const int PrimaryShotInterval = 6;
+    internal const int PrimaryDuration = PrimaryWindupTicks + (PrimaryShots - 1) * PrimaryShotInterval + 1;
     internal const int ProxyStabTicks = 12;
 
     private const int BlossomPerPrimaryHit = 3;
@@ -39,12 +41,15 @@ public sealed class YuUmbrellaAttack : ModProjectile
     private const float HoverPower = .44f;
     private const float CannonPower = .56f;
     private const float ProxyPower = .76f;
+    private const int CannonTileSize = 22;
     private static readonly Color Pink = new(244, 143, 249);
     private static readonly Color PalePink = new(255, 221, 251);
 
     private readonly HashSet<int> hitRoots = new();
     private MartialAttack attack;
     private int age;
+    private Vector2? primaryAim;
+    private float takeoffY;
     private float blastRadius;
     private uint castId;
     private bool initialized;
@@ -80,7 +85,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
 
     internal static bool Spawn(IEntitySource source, Player owner, YuUmbrellaAttackKind kind,
         Vector2 position, Vector2 velocity, MartialAttack weaponAttack, float power,
-        NPC targetNpc = null, uint castId = 0, float blastRadius = 0f)
+        NPC targetNpc = null, uint castId = 0, float blastRadius = 0f, Vector2? primaryAim = null)
     {
         if (!MartialCombatMath.Authority || !MartialCombatMath.Available(owner))
             return false;
@@ -99,6 +104,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
         attackProjectile.attack = weaponAttack with { Damage = damage };
         attackProjectile.blastRadius = blastRadius;
         attackProjectile.castId = castId;
+        attackProjectile.primaryAim = primaryAim;
         attackProjectile.initialized = true;
         attackProjectile.Projectile.netUpdate = true;
         return true;
@@ -159,22 +165,24 @@ public sealed class YuUmbrellaAttack : ModProjectile
     {
         Projectile.timeLeft = 2;
         Projectile.Center = owner.MountedCenter;
-        if (age == PrimaryWindupTicks)
-        {
-            float jumpPower = attack.Dungeon ? 10f : 8f;
-            owner.GetModPlayer<MartialCombatPlayer>().SetVelocity(
-                new Vector2(owner.velocity.X, -jumpPower * owner.gravDir));
-        }
-        if (age < PrimaryWindupTicks || (age - PrimaryWindupTicks) % 2 != 0)
+        if (!MartialCombatMath.Authority)
             return;
 
-        int shotIndex = (age - PrimaryWindupTicks) / 2;
-        if (shotIndex >= PrimaryShots)
-        {
-            Projectile.Kill();
-            return;
-        }
+        if (age == 1)
+            takeoffY = owner.Center.Y;
+        float rise = MathHelper.SmoothStep(0f, attack.Dungeon ? 50f : 36f,
+            MathHelper.Clamp(age / (float)PrimaryWindupTicks, 0f, 1f));
+        float hoverY = takeoffY - owner.gravDir * rise;
+        float lift = MathHelper.Clamp((hoverY - owner.Center.Y) * .55f - .35f * owner.gravDir, -5.5f, 5.5f);
+        owner.GetModPlayer<MartialCombatPlayer>().SetVelocity(new Vector2(owner.velocity.X, lift));
 
+        if (age < PrimaryWindupTicks || (age - PrimaryWindupTicks) % PrimaryShotInterval != 0)
+            return;
+
+        int shotIndex = (age - PrimaryWindupTicks) / PrimaryShotInterval;
+        Vector2 facing = Projectile.velocity.SafeNormalize(Vector2.UnitX * owner.direction);
+        if (primaryAim is Vector2 aim)
+            Projectile.velocity = (aim - owner.MountedCenter).SafeNormalize(facing);
         float spread = (shotIndex - (PrimaryShots - 1) * .5f) * .085f;
         Vector2 velocity = Projectile.velocity.SafeNormalize(Vector2.UnitX * owner.direction)
             .RotatedBy(spread) * PrimarySpeed;
@@ -183,6 +191,8 @@ public sealed class YuUmbrellaAttack : ModProjectile
             velocity, attack, PrimaryPower);
         if (shotIndex + 1 >= PrimaryShots)
             Projectile.Kill();
+        else
+            Projectile.netUpdate = true;
     }
 
     private void UpdateFlyingAttack(Player owner)
@@ -192,8 +202,12 @@ public sealed class YuUmbrellaAttack : ModProjectile
 
         Vector2 start = Projectile.Center;
         Vector2 requested = Projectile.velocity;
-        Vector2 safeVelocity = Collision.TileCollision(start - new Vector2(4f), requested,
-            Projectile.width, Projectile.height, fallThrough: true);
+        bool cannon = Kind == YuUmbrellaAttackKind.Cannon;
+        int tileWidth = cannon ? CannonTileSize : Projectile.width;
+        int tileHeight = cannon ? CannonTileSize : Projectile.height;
+        float tileOffset = cannon ? CannonTileSize * .5f : 4f;
+        Vector2 safeVelocity = Collision.TileCollision(start - new Vector2(tileOffset), requested,
+            tileWidth, tileHeight, fallThrough: true);
         Vector2 end = MartialCombatMath.KeepInWorld(start + safeVelocity);
         bool blocked = Vector2.DistanceSquared(end - start, requested) > .1f;
         NPC impacted = FindFirstTarget(start, end);
@@ -206,7 +220,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
         if (MartialCombatMath.Authority && impacted != null)
         {
             HitTarget(owner, impacted);
-            if (Kind == YuUmbrellaAttackKind.Cannon)
+            if (cannon)
                 BurstAt(owner, impacted.Center);
             Projectile.Kill();
             return;
@@ -214,7 +228,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
 
         if (blocked || Vector2.DistanceSquared(end, start) < .01f)
         {
-            if (Kind == YuUmbrellaAttackKind.Cannon)
+            if (cannon && MartialCombatMath.Authority)
                 BurstAt(owner, end);
             Projectile.Kill();
         }
@@ -261,7 +275,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
         Projectile.velocity = steered;
     }
 
-    private float FlightHitWidth => Kind == YuUmbrellaAttackKind.Cannon ? 22f : 15f;
+    private float FlightHitWidth => Kind == YuUmbrellaAttackKind.Cannon ? 34f : 15f;
 
     private NPC FindFirstTarget(Vector2 start, Vector2 end)
     {
@@ -271,7 +285,8 @@ public sealed class YuUmbrellaAttack : ModProjectile
         {
             if (!MartialCombatMath.CanStrike(npc)
                 || hitRoots.Contains(MartialCombatMath.Root(npc).whoAmI)
-                || !MartialCombatMath.Along(start, end, FlightHitWidth, npc.Hitbox))
+                || !MartialCombatMath.Along(start, end, FlightHitWidth, npc.Hitbox)
+                || (Kind == YuUmbrellaAttackKind.Cannon && !MartialCombatMath.Visible(start, npc)))
                 continue;
 
             float along = Vector2.DistanceSquared(start, ClosestPointOnSegment(start, end, npc.Center));
@@ -444,7 +459,7 @@ public sealed class YuUmbrellaAttack : ModProjectile
         }
 
         float ageFade = MathHelper.Clamp(1f - age / 48f, .3f, 1f);
-        Vector2 size = Kind == YuUmbrellaAttackKind.Cannon ? new(54f, 38f) : new(39f, 28f);
+        Vector2 size = Kind == YuUmbrellaAttackKind.Cannon ? new(58f, 66f) : new(39f, 28f);
         MartialTechniqueSprites.Draw(TechniqueSprite.YuBolt, Projectile.Center,
             MartialTechniqueSprites.Loop(age, 2), size, direction.ToRotation(), Color.White * ageFade,
             new Vector2(42f / 64f, .5f));
